@@ -5,14 +5,14 @@
 .EXAMPLE
     .\scripts\deploy-cloudflare.ps1
     .\scripts\deploy-cloudflare.ps1 -BackendUrl "https://banana-slides-backend.<subdomain>.workers.dev"
-    .\scripts\deploy-cloudflare.ps1 -VerifyOnly -FrontendUrl "https://banana-slides-4h7.pages.dev"
+    .\scripts\deploy-cloudflare.ps1 -VerifyOnly -FrontendUrl "https://bananaslides.app"
 #>
 
 [CmdletBinding()]
 param(
     [switch]$VerifyOnly,
     [switch]$SkipTypecheck,
-    [string]$FrontendUrl = "https://banana-slides-4h7.pages.dev",
+    [string]$FrontendUrl = "https://bananaslides.app",
     [string]$BackendUrl = ""
 )
 

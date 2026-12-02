@@ -98,4 +98,4 @@ Disallow: /project/
 Disallow: /settings
 Disallow: /history
 
-Sitemap: /sitemap.xml
+Sitemap: https://bananaslides.app/sitemap.xml

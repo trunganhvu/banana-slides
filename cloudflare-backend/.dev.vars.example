@@ -13,7 +13,7 @@ GOOGLE_CLIENT_ID=your-google-client-id.apps.googleusercontent.com
 ADMIN_EMAILS=vutrunganh1@gmail.com
 
 # Origin Frontend được phép gọi CORS (URL Cloudflare Pages / domain chính thức)
-CORS_ORIGINS=https://banana-slides-4h7.pages.dev
+CORS_ORIGINS=https://bananaslides.app,https://banana-slides-4h7.pages.dev
 
 # Khóa API AI mặc định (hoặc để trống nếu người dùng tự nhập key trên trình duyệt)
 AI_PROVIDER_FORMAT=gemini
