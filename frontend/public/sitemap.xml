@@ -3,25 +3,61 @@
   <url>
     <loc>https://bananaslides.app/</loc>
     <lastmod>2026-12-02</lastmod>
-    <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://bananaslides.app/landing</loc>
+    <loc>https://bananaslides.app/guide.html</loc>
     <lastmod>2026-12-02</lastmod>
-    <changefreq>weekly</changefreq>
     <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://bananaslides.app/ai-tao-slide-powerpoint.html</loc>
+    <lastmod>2026-12-02</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://bananaslides.app/thiet-ke-pitch-deck-goi-von.html</loc>
+    <lastmod>2026-12-02</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://bananaslides.app/chuyen-pdf-word-thanh-slide.html</loc>
+    <lastmod>2026-12-02</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://bananaslides.app/quy-tac-thiet-ke-slide-chuyen-nghiep.html</loc>
+    <lastmod>2026-12-02</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://bananaslides.app/faq.html</loc>
+    <lastmod>2026-12-02</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://bananaslides.app/about.html</loc>
+    <lastmod>2026-12-02</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://bananaslides.app/contact.html</loc>
+    <lastmod>2026-12-02</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://bananaslides.app/privacy.html</loc>
+    <lastmod>2026-12-02</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://bananaslides.app/terms.html</loc>
+    <lastmod>2026-12-02</lastmod>
+    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://bananaslides.app/llms.txt</loc>
     <lastmod>2026-12-02</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://bananaslides.app/llms-full.txt</loc>
-    <lastmod>2026-12-02</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <priority>0.5</priority>
   </url>
 </urlset>

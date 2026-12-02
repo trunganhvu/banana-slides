@@ -9,6 +9,12 @@ Disallow: /project/
 Disallow: /settings
 Disallow: /history
 
+User-agent: Mediapartners-Google
+Allow: /
+
+User-agent: AdsBot-Google
+Allow: /
+
 User-agent: Bingbot
 Allow: /
 Disallow: /api/
@@ -97,5 +103,7 @@ Disallow: /admin
 Disallow: /project/
 Disallow: /settings
 Disallow: /history
+
+Sitemap: https://bananaslides.app/sitemap.xml
 
 Sitemap: https://bananaslides.app/sitemap.xml
