@@ -13,12 +13,13 @@ i18n
       zh: { translation: vi },
       en: { translation: en },
     },
-    fallbackLng: 'vi',
+    fallbackLng: 'en',
     interpolation: {
       escapeValue: false,
     },
     detection: {
-      order: ['localStorage'],
+      order: ['querystring', 'localStorage', 'navigator'],
+      lookupQuerystring: 'lang',
       lookupLocalStorage: 'banana-slides-language',
       caches: ['localStorage'],
     },

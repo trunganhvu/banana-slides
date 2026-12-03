@@ -28,6 +28,11 @@
 - [Câu hỏi thường gặp (FAQ)](https://bananaslides.app/faq): Giải đáp chi tiết về tiếng Việt, PPTX gốc, khoanh vùng vẽ lại và bảo mật.
 - [Tài liệu đầy đủ dành cho AI](https://bananaslides.app/llms-full.txt): Mô tả chi tiết quy trình hoạt động, bảng so sánh hiệu quả và FAQ song ngữ Việt - Anh.
 
-## English Summary
+## English Summary & Tier-1 Guides
 
-Banana Slides is a next-generation AI presentation generator for managers, educators, founders, and content creators. Turn a short prompt, raw outline, or uploaded reference file (PDF, DOCX, PPTX) into a design-perfect slide deck in 30 seconds, refine individual slides or masked regions in natural language, and download 100% editable native PowerPoint (.pptx) files.
+Banana Slides is a next-generation AI presentation generator for founders, consultants, educators, and analysts. Turn a short prompt, raw outline, or uploaded reference file (PDF, DOCX, PPTX, Markdown) into a studio-grade slide deck in 30 seconds, refine individual slides or masked regions in natural language, and download 100% editable native PowerPoint (.pptx) files.
+
+- [Banana Slides vs Gamma AI vs Tome (2026 Comparison)](https://bananaslides.app/en/banana-slides-vs-gamma): Why native PPTX export, two-stage outline control, region inpainting, and optional self-hosting set Banana Slides apart.
+- [Free AI Presentation Maker With Native Editable PPTX Export](https://bananaslides.app/en/editable-pptx-ai-generator): 4-element prompt formula and 4 built-in studio templates.
+- [Convert PDF, Word (DOCX) & Markdown to PowerPoint AI](https://bananaslides.app/en/pdf-to-powerpoint-ai): How to summarize long reports into structured slides while keeping metrics intact.
+- [Official English Documentation & Comparison](https://docs.bananaslides.app/comparison): Mintlify technical docs, Docker/Cloudflare deployment, and MCP endpoint (`https://docs.bananaslides.app/mcp`).

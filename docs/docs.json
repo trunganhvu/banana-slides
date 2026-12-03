@@ -2,7 +2,7 @@
   "$schema": "https://mintlify.com/docs.json",
   "theme": "mint",
   "name": "Banana Slides",
-  "description": "Tài liệu hướng dẫn chính thức Banana Slides — Nền tảng tạo bài thuyết trình AI thế hệ mới và xuất PowerPoint (PPTX) chỉnh sửa tự do 100%.",
+  "description": "Official Banana Slides Documentation — AI-native presentation maker that turns prompts, outlines, and PDF/DOCX files into 100% editable native PowerPoint (.pptx) decks.",
   "colors": {
     "primary": "#F59E0B",
     "light": "#FBBF24",
@@ -36,19 +36,19 @@
       {
         "header": "Banana Slides",
         "items": [
-          { "label": "Mở Ứng Dụng", "href": "https://bananaslides.app" },
-          { "label": "Cẩm nang Slide AI", "href": "https://bananaslides.app/guide" },
-          { "label": "Pitch Deck 10 Slide", "href": "https://bananaslides.app/thiet-ke-pitch-deck-goi-von" },
-          { "label": "Câu hỏi thường gặp", "href": "https://bananaslides.app/faq" }
+          { "label": "Open Web App", "href": "https://bananaslides.app" },
+          { "label": "vs Gamma AI Comparison", "href": "https://bananaslides.app/en/banana-slides-vs-gamma" },
+          { "label": "Editable PPTX Guide", "href": "https://bananaslides.app/en/editable-pptx-ai-generator" },
+          { "label": "PDF to PowerPoint AI", "href": "https://bananaslides.app/en/pdf-to-powerpoint-ai" }
         ]
       },
       {
-        "header": "Pháp lý & Hỗ trợ",
+        "header": "Resources & Legal",
         "items": [
-          { "label": "Giới thiệu", "href": "https://bananaslides.app/about" },
-          { "label": "Liên hệ", "href": "https://bananaslides.app/contact" },
-          { "label": "Chính sách Bảo mật", "href": "https://bananaslides.app/privacy" },
-          { "label": "Điều khoản Sử dụng", "href": "https://bananaslides.app/terms" }
+          { "label": "About", "href": "https://bananaslides.app/about" },
+          { "label": "Contact", "href": "https://bananaslides.app/contact" },
+          { "label": "Privacy Policy", "href": "https://bananaslides.app/privacy" },
+          { "label": "Terms of Service", "href": "https://bananaslides.app/terms" }
         ]
       }
     ]
@@ -62,7 +62,7 @@
     ],
     "primary": {
       "type": "button",
-      "label": "Mở Ứng Dụng",
+      "label": "Open App",
       "href": "https://bananaslides.app"
     }
   },
@@ -70,7 +70,6 @@
     "languages": [
       {
         "language": "vi",
-        "default": true,
         "groups": [
           {
             "group": "Bắt đầu",
@@ -118,12 +117,14 @@
       },
       {
         "language": "en",
+        "default": true,
         "groups": [
           {
             "group": "Getting Started",
             "pages": [
               "index",
               "quickstart",
+              "comparison",
               "deployment",
               "configuration",
               "features/desktop"
