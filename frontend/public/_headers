@@ -42,3 +42,7 @@
 /site.webmanifest
   Content-Type: application/manifest+json; charset=utf-8
   Cache-Control: public, max-age=3600
+
+/f3a9c8e17b4d20569e1a4c7b8d3f2e61.txt
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=3600

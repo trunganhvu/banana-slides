@@ -318,10 +318,10 @@ export const Landing: React.FC = () => {
           {/* Right Action Controls */}
           <div className="flex items-center gap-2 sm:gap-4">
             <nav className="hidden md:flex items-center gap-4 text-xs font-semibold text-slate-600 dark:text-slate-300 mr-1" aria-label="Tài liệu hướng dẫn">
-              <a href="/guide.html" className="hover:text-amber-600 dark:hover:text-amber-400 transition-colors">
+              <a href="/guide" className="hover:text-amber-600 dark:hover:text-amber-400 transition-colors">
                 Cẩm nang
               </a>
-              <a href="/faq.html" className="hover:text-amber-600 dark:hover:text-amber-400 transition-colors">
+              <a href="/faq" className="hover:text-amber-600 dark:hover:text-amber-400 transition-colors">
                 FAQ
               </a>
             </nav>
@@ -722,17 +722,17 @@ export const Landing: React.FC = () => {
       <footer className="relative z-10 border-t border-slate-200 dark:border-slate-800/80 py-8 sm:py-10 text-center text-xs text-slate-500 dark:text-slate-400">
         <div className="max-w-7xl mx-auto px-4 flex flex-col items-center justify-center gap-4">
           <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-medium text-slate-600 dark:text-slate-300">
-            <a href="/guide.html" className="hover:text-amber-600 dark:hover:text-amber-400 transition-colors">Cẩm nang</a>
-            <a href="/ai-tao-slide-powerpoint.html" className="hover:text-amber-600 dark:hover:text-amber-400 transition-colors">Tạo PPTX 30s</a>
-            <a href="/thiet-ke-pitch-deck-goi-von.html" className="hover:text-amber-600 dark:hover:text-amber-400 transition-colors">Pitch Deck</a>
-            <a href="/chuyen-pdf-word-thanh-slide.html" className="hover:text-amber-600 dark:hover:text-amber-400 transition-colors">PDF sang Slide</a>
-            <a href="/quy-tac-thiet-ke-slide-chuyen-nghiep.html" className="hover:text-amber-600 dark:hover:text-amber-400 transition-colors">Quy tắc Thiết kế</a>
-            <a href="/faq.html" className="hover:text-amber-600 dark:hover:text-amber-400 transition-colors">FAQ</a>
+            <a href="/guide" className="hover:text-amber-600 dark:hover:text-amber-400 transition-colors">Cẩm nang</a>
+            <a href="/ai-tao-slide-powerpoint" className="hover:text-amber-600 dark:hover:text-amber-400 transition-colors">Tạo PPTX 30s</a>
+            <a href="/thiet-ke-pitch-deck-goi-von" className="hover:text-amber-600 dark:hover:text-amber-400 transition-colors">Pitch Deck</a>
+            <a href="/chuyen-pdf-word-thanh-slide" className="hover:text-amber-600 dark:hover:text-amber-400 transition-colors">PDF sang Slide</a>
+            <a href="/quy-tac-thiet-ke-slide-chuyen-nghiep" className="hover:text-amber-600 dark:hover:text-amber-400 transition-colors">Quy tắc Thiết kế</a>
+            <a href="/faq" className="hover:text-amber-600 dark:hover:text-amber-400 transition-colors">FAQ</a>
             <a href="https://docs.bananaslides.app" className="font-mono hover:text-amber-600 dark:hover:text-amber-400 transition-colors">docs.bananaslides.app</a>
-            <a href="/about.html" className="hover:text-amber-600 dark:hover:text-amber-400 transition-colors">Giới thiệu</a>
-            <a href="/contact.html" className="hover:text-amber-600 dark:hover:text-amber-400 transition-colors">Liên hệ</a>
-            <a href="/privacy.html" className="hover:text-amber-600 dark:hover:text-amber-400 transition-colors">Chính sách Bảo mật</a>
-            <a href="/terms.html" className="hover:text-amber-600 dark:hover:text-amber-400 transition-colors">Điều khoản</a>
+            <a href="/about" className="hover:text-amber-600 dark:hover:text-amber-400 transition-colors">Giới thiệu</a>
+            <a href="/contact" className="hover:text-amber-600 dark:hover:text-amber-400 transition-colors">Liên hệ</a>
+            <a href="/privacy" className="hover:text-amber-600 dark:hover:text-amber-400 transition-colors">Chính sách Bảo mật</a>
+            <a href="/terms" className="hover:text-amber-600 dark:hover:text-amber-400 transition-colors">Điều khoản</a>
           </div>
           <div className="flex items-center gap-2">
             <img src={logoUrl} alt="Logo" className="w-5 h-5 object-contain" />

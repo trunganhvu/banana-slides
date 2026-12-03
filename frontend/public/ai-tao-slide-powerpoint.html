@@ -6,7 +6,7 @@
   <meta name="google-adsense-account" content="ca-pub-6502646030432677" />
   <title>Hướng Dẫn Biến Ý Tưởng &amp; Dàn Ý Thành Slide PowerPoint Trong 30 Giây - Banana Slides</title>
   <meta name="description" content="Cách viết prompt hiệu quả để AI tạo dàn ý logic, chọn phong cách đồ họa đồng bộ và xuất file PowerPoint (.pptx) chỉnh sửa từng phần tử trên Banana Slides." />
-  <link rel="canonical" href="https://bananaslides.app/ai-tao-slide-powerpoint.html" />
+  <link rel="canonical" href="https://bananaslides.app/ai-tao-slide-powerpoint" />
   <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -14,7 +14,7 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Newsreader:opsz,wght@6..72,600;6..72,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="Banana Slides" />
-  <meta property="og:url" content="https://bananaslides.app/ai-tao-slide-powerpoint.html" />
+  <meta property="og:url" content="https://bananaslides.app/ai-tao-slide-powerpoint" />
   <meta property="og:title" content="Hướng Dẫn Biến Ý Tưởng &amp; Dàn Ý Thành Slide PowerPoint Trong 30 Giây" />
   <meta property="og:description" content="Công thức viết prompt 4 yếu tố để AI thiết kế bộ thuyết trình PowerPoint sắc nét, ít chữ thừa và chuẩn đối tượng người nghe." />
   <meta property="og:image" content="https://bananaslides.app/banner.png" />
@@ -27,30 +27,69 @@
   <link rel="stylesheet" href="/editorial.css?v=20261202" />
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6502646030432677" crossorigin="anonymous"></script>
   <script type="application/ld+json">
-  [
-    {
-      "@context": "https://schema.org",
-      "@type": "HowTo",
-      "name": "Cách tạo slide PowerPoint từ ý tưởng trong 30 giây bằng AI",
-      "description": "Quy trình 4 bước từ viết prompt định hướng, rà soát dàn ý, tạo slide tự động và xuất tệp PowerPoint PPTX.",
-      "step": [
-        { "@type": "HowToStep", "name": "Viết prompt 4 thành phần", "text": "Nêu rõ chủ đề, đối tượng khán giả, mục tiêu buổi thuyết trình và số lượng slide dự kiến." },
-        { "@type": "HowToStep", "name": "Tinh chỉnh dàn ý Outline Editor", "text": "Kiểm tra, kéo thả đổi thứ tự hoặc gộp/tách luận điểm từng slide trước khi render đồ họa." },
-        { "@type": "HowToStep", "name": "Chọn phong cách và tạo hình ảnh slide", "text": "Chọn 1 trong 4 template chủ đạo như Apple Liquid Glass hoặc Doanh Nghiệp & Học Thuật." },
-        { "@type": "HowToStep", "name": "Xuất PPTX hoặc PDF", "text": "Tải về tệp PowerPoint gốc để trình chiếu hoặc biên tập thêm trên Office." }
-      ]
-    },
-    {
-      "@context": "https://schema.org",
-      "@type": "BreadcrumbList",
-      "itemListElement": [
-        { "@type": "ListItem", "position": 1, "name": "Trang chủ", "item": "https://bananaslides.app/" },
-        { "@type": "ListItem", "position": 2, "name": "Cẩm nang", "item": "https://bananaslides.app/guide.html" },
-        { "@type": "ListItem", "position": 3, "name": "Tạo Slide PowerPoint 30s", "item": "https://bananaslides.app/ai-tao-slide-powerpoint.html" }
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "HowTo",
+    "name": "Cách tạo slide PowerPoint từ ý tưởng trong 30 giây bằng AI",
+    "description": "Quy trình 4 bước từ viết prompt định hướng, rà soát dàn ý, tạo slide tự động và xuất tệp PowerPoint PPTX.",
+    "step": [
+      {
+        "@type": "HowToStep",
+        "name": "Viết prompt 4 thành phần",
+        "text": "Nêu rõ chủ đề, đối tượng khán giả, mục tiêu buổi thuyết trình và số lượng slide dự kiến."
+      },
+      {
+        "@type": "HowToStep",
+        "name": "Tinh chỉnh dàn ý Outline Editor",
+        "text": "Kiểm tra, kéo thả đổi thứ tự hoặc gộp/tách luận điểm từng slide trước khi render đồ họa."
+      },
+      {
+        "@type": "HowToStep",
+        "name": "Chọn phong cách và tạo hình ảnh slide",
+        "text": "Chọn 1 trong 4 template chủ đạo như Apple Liquid Glass hoặc Doanh Nghiệp & Học Thuật."
+      },
+      {
+        "@type": "HowToStep",
+        "name": "Xuất PPTX hoặc PDF",
+        "text": "Tải về tệp PowerPoint gốc để trình chiếu hoặc biên tập thêm trên Office."
+      }
+    ],
+    "speakable": {
+      "@type": "SpeakableSpecification",
+      "cssSelector": [
+        "h1",
+        ".tldr-box"
       ]
     }
-  ]
-  </script>
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Trang chủ",
+        "item": "https://bananaslides.app/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Cẩm nang",
+        "item": "https://bananaslides.app/guide"
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "Tạo Slide PowerPoint 30s",
+        "item": "https://bananaslides.app/ai-tao-slide-powerpoint"
+      }
+    ]
+  }
+]
+    </script>
+    <style id="geo-tldr-style">.tldr-box{margin:14px 0 22px;padding:14px 18px;border-left:4px solid #D97706;background:rgba(248, 250, 252, 0.96);border-radius:0 10px 10px 0;font-size:0.95rem;line-height:1.65;color:#1E293B;}.tldr-label{display:block;font-size:0.74rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#D97706;margin-bottom:4px;}</style>
 </head>
 <body>
   <header class="navbar">
@@ -61,10 +100,10 @@
       </a>
       <nav class="top-nav" aria-label="Điều hướng chính">
         <a href="/">Ứng dụng AI</a>
-        <a href="/guide.html">Cẩm nang</a>
-        <a href="/ai-tao-slide-powerpoint.html" class="active">Tạo PPTX 30s</a>
-        <a href="/thiet-ke-pitch-deck-goi-von.html">Pitch Deck</a>
-        <a href="/faq.html">FAQ</a>
+        <a href="/guide">Cẩm nang</a>
+        <a href="/ai-tao-slide-powerpoint" class="active">Tạo PPTX 30s</a>
+        <a href="/thiet-ke-pitch-deck-goi-von">Pitch Deck</a>
+        <a href="/faq">FAQ</a>
       </nav>
     </div>
   </header>
@@ -74,6 +113,8 @@
       <article class="paper-card">
         <h1>Hướng Dẫn Biến Ý Tưởng &amp; Dàn Ý Thành Slide PowerPoint Trong 30 Giây</h1>
         <div class="lead-meta">Chuyên mục: Prompt Engineering cho Slide &bull; Cập nhật: 12/2026</div>
+<div class="tldr-box"><span class="tldr-label">Quick Summary</span>Công thức viết prompt 4 yếu tố [Chủ đề] + [Khán giả] + [Mục tiêu] + [Độ dài & Phong cách] kết hợp bước kiểm duyệt dàn ý Outline Editor giúp AI tạo bộ slide PowerPoint sắc nét và đúng trọng tâm chỉ trong 30 giây.</div>
+
 
         <p>Khi gõ một câu lệnh quá ngắn như <em>"Làm slide về chuyển đổi số"</em>, bất kỳ hệ thống AI nào cũng buộc phải suy đoán bối cảnh chung chung, dẫn đến nội dung dàn trải thiếu điểm nhấn. Ngược lại, chỉ cần cung cấp thêm 2–3 thông số ngữ cảnh rõ ràng, chất lượng dàn ý và bố cục hình ảnh do Banana Slides tạo ra sẽ tăng vọt ngay từ lần chạy đầu tiên.</p>
 
@@ -108,12 +149,12 @@ Mục tiêu: Thuyết phục phê duyệt ngân sách thử nghiệm 8 tuần.
         <h3 class="sidebar-title">Tài liệu hướng dẫn</h3>
         <ul class="sidebar-nav">
           <li><a href="/">Trang chủ ứng dụng</a></li>
-          <li><a href="/guide.html">Cẩm nang Toàn tập Banana Slides</a></li>
-          <li><a href="/ai-tao-slide-powerpoint.html">Biến Ý tưởng thành PPTX 30s</a></li>
-          <li><a href="/thiet-ke-pitch-deck-goi-von.html">Thiết kế Pitch Deck 10 slide</a></li>
-          <li><a href="/chuyen-pdf-word-thanh-slide.html">Chuyển PDF / DOCX thành Slide</a></li>
-          <li><a href="/quy-tac-thiet-ke-slide-chuyen-nghiep.html">7 Quy tắc Thiết kế Slide</a></li>
-          <li><a href="/faq.html">Câu hỏi thường gặp (FAQ)</a></li>
+          <li><a href="/guide">Cẩm nang Toàn tập Banana Slides</a></li>
+          <li><a href="/ai-tao-slide-powerpoint">Biến Ý tưởng thành PPTX 30s</a></li>
+          <li><a href="/thiet-ke-pitch-deck-goi-von">Thiết kế Pitch Deck 10 slide</a></li>
+          <li><a href="/chuyen-pdf-word-thanh-slide">Chuyển PDF / DOCX thành Slide</a></li>
+          <li><a href="/quy-tac-thiet-ke-slide-chuyen-nghiep">7 Quy tắc Thiết kế Slide</a></li>
+          <li><a href="/faq">Câu hỏi thường gặp (FAQ)</a></li>
         </ul>
       </div>
       <div class="sidebar-card">
@@ -128,14 +169,14 @@ Mục tiêu: Thuyết phục phê duyệt ngân sách thử nghiệm 8 tuần.
     <div class="footer-inner">
       <div class="footer-links">
         <a href="/">Trang chủ</a>
-        <a href="/guide.html">Cẩm nang</a>
-        <a href="/ai-tao-slide-powerpoint.html">Tạo Slide 30s</a>
-        <a href="/thiet-ke-pitch-deck-goi-von.html">Pitch Deck</a>
-        <a href="/chuyen-pdf-word-thanh-slide.html">PDF sang Slide</a>
-        <a href="/quy-tac-thiet-ke-slide-chuyen-nghiep.html">Quy tắc Thiết kế</a>
-        <a href="/faq.html">FAQ</a>
-        <a href="/about.html">Giới thiệu</a>
-        <a href="/privacy.html">Chính sách Bảo mật</a>
+        <a href="/guide">Cẩm nang</a>
+        <a href="/ai-tao-slide-powerpoint">Tạo Slide 30s</a>
+        <a href="/thiet-ke-pitch-deck-goi-von">Pitch Deck</a>
+        <a href="/chuyen-pdf-word-thanh-slide">PDF sang Slide</a>
+        <a href="/quy-tac-thiet-ke-slide-chuyen-nghiep">Quy tắc Thiết kế</a>
+        <a href="/faq">FAQ</a>
+        <a href="/about">Giới thiệu</a>
+        <a href="/privacy">Chính sách Bảo mật</a>
       </div>
       <div class="footer-copy">&copy; 2026 Banana Slides (bananaslides.app). Trình tạo Slide AI &amp; Xuất PowerPoint chuyên nghiệp.</div>
     </div>

@@ -16,11 +16,17 @@
 - [Infographic & Màu Sắc (Vibrant Infographic)](/landing): Tối ưu cho số liệu, biểu đồ, quy trình và bài giảng trực quan.
 - [Doanh Nghiệp & Học Thuật (Corporate Consulting)](/landing): Chuẩn mực cho báo cáo quản trị, hồ sơ tư vấn và nghiên cứu học thuật.
 
-## Liên kết công khai (Public Pages)
+## Liên kết công khai (Public Pages & Guides)
 
-- [Trang chủ Banana Slides](/): Ứng dụng tạo slide AI và trang giới thiệu cho người dùng mới.
-- [Trang giới thiệu sản phẩm](/landing): Tổng quan tính năng, thư viện mẫu slide thực tế và quy trình 3 bước.
-- [Tài liệu đầy đủ dành cho AI](/llms-full.txt): Mô tả chi tiết quy trình hoạt động, bảng so sánh hiệu quả và FAQ song ngữ Việt - Anh.
+- [Trang chủ Banana Slides](https://bananaslides.app/): Ứng dụng tạo slide AI và trang giới thiệu cho người dùng mới.
+- [Trang giới thiệu sản phẩm](https://bananaslides.app/landing): Tổng quan tính năng, thư viện mẫu slide thực tế và quy trình 3 bước.
+- [Cẩm nang Toàn tập Banana Slides](https://bananaslides.app/guide): Hướng dẫn quy trình tạo slide AI, chọn 4 phong cách và xuất file PowerPoint (PPTX) chỉnh sửa 100%.
+- [Tạo Slide PowerPoint trong 30 giây](https://bananaslides.app/ai-tao-slide-powerpoint): Công thức viết prompt 4 yếu tố cho bài thuyết trình chuyên nghiệp.
+- [Thiết kế Pitch Deck 10 Slide](https://bananaslides.app/thiet-ke-pitch-deck-goi-von): Cấu trúc Pitch Deck chuẩn quỹ đầu tư với phong cách Apple Liquid Glass.
+- [Chuyển PDF & DOCX thành Slide](https://bananaslides.app/chuyen-pdf-word-thanh-slide): Cô đọng tài liệu dài, luận văn và báo cáo thành bộ slide trực quan.
+- [7 Quy tắc Thiết kế Slide](https://bananaslides.app/quy-tac-thiet-ke-slide-chuyen-nghiep): Nguyên tắc khoảng trắng 35%, phối màu 60-30-10 và tỷ lệ 16:9.
+- [Câu hỏi thường gặp (FAQ)](https://bananaslides.app/faq): Giải đáp chi tiết về tiếng Việt, PPTX gốc, khoanh vùng vẽ lại và bảo mật.
+- [Tài liệu đầy đủ dành cho AI](https://bananaslides.app/llms-full.txt): Mô tả chi tiết quy trình hoạt động, bảng so sánh hiệu quả và FAQ song ngữ Việt - Anh.
 
 ## English Summary
 
