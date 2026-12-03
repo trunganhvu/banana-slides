@@ -34,21 +34,21 @@
     },
     "links": [
       {
-        "heading": "Banana Slides",
+        "header": "Banana Slides",
         "items": [
-          { "name": "Mở Ứng Dụng", "href": "https://bananaslides.app" },
-          { "name": "Cẩm nang Slide AI", "href": "https://bananaslides.app/guide" },
-          { "name": "Pitch Deck 10 Slide", "href": "https://bananaslides.app/thiet-ke-pitch-deck-goi-von" },
-          { "name": "Câu hỏi thường gặp", "href": "https://bananaslides.app/faq" }
+          { "label": "Mở Ứng Dụng", "href": "https://bananaslides.app" },
+          { "label": "Cẩm nang Slide AI", "href": "https://bananaslides.app/guide" },
+          { "label": "Pitch Deck 10 Slide", "href": "https://bananaslides.app/thiet-ke-pitch-deck-goi-von" },
+          { "label": "Câu hỏi thường gặp", "href": "https://bananaslides.app/faq" }
         ]
       },
       {
-        "heading": "Pháp lý & Hỗ trợ",
+        "header": "Pháp lý & Hỗ trợ",
         "items": [
-          { "name": "Giới thiệu", "href": "https://bananaslides.app/about" },
-          { "name": "Liên hệ", "href": "https://bananaslides.app/contact" },
-          { "name": "Chính sách Bảo mật", "href": "https://bananaslides.app/privacy" },
-          { "name": "Điều khoản Sử dụng", "href": "https://bananaslides.app/terms" }
+          { "label": "Giới thiệu", "href": "https://bananaslides.app/about" },
+          { "label": "Liên hệ", "href": "https://bananaslides.app/contact" },
+          { "label": "Chính sách Bảo mật", "href": "https://bananaslides.app/privacy" },
+          { "label": "Điều khoản Sử dụng", "href": "https://bananaslides.app/terms" }
         ]
       }
     ]
