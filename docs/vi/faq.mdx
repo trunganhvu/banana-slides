@@ -86,5 +86,5 @@ Nằm ngay trên **thanh điều hướng phía trên** ở màn hình Biên t�
 ## Triển khai Cloud: Lần truy cập đầu báo lỗi 1101 hoặc lỗi đăng nhập Google
 
 - **Lỗi `1101` sau khi không có người dùng truy cập:** Trên Cloudflare Containers, container tự ngủ sau 15 phút nhàn rỗi và cần khoảng 25–45 giây để khởi động lại R2 FUSE cùng máy chủ Python. Hãy tải lại trang sau vài giây; Worker đã được cấu hình chờ tối đa 60 giây (`STARTUP_WAIT_ATTEMPTS = 120`).
-- **Nút Đăng nhập Google không hiện hoặc báo lỗi:** Kiểm tra đã cấu hình `GOOGLE_CLIENT_ID` cho Worker Backend và đã thêm đường dẫn Frontend (ví dụ `https://banana-slides-4h7.pages.dev` hoặc tên miền riêng) vào **Authorized JavaScript origins** trên Google Cloud Console.
+- **Nút Đăng nhập Google không hiện hoặc báo lỗi:** Kiểm tra đã cấu hình `GOOGLE_CLIENT_ID` cho Worker Backend và đã thêm đường dẫn Frontend (ví dụ `https://bananaslides.app`) vào **Authorized JavaScript origins** trên Google Cloud Console.
 - **Lỗi `403 DEV_LOGIN_DISABLED`:** Đây là cơ chế bảo mật bắt buộc trên production. Hãy đăng nhập bằng Google SSO (chỉ bật `ENABLE_DEV_LOGIN=true` khi kiểm thử cục bộ).

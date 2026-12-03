@@ -2,12 +2,57 @@
   "$schema": "https://mintlify.com/docs.json",
   "theme": "mint",
   "name": "Banana Slides",
+  "description": "Tài liệu hướng dẫn chính thức Banana Slides — Nền tảng tạo bài thuyết trình AI thế hệ mới và xuất PowerPoint (PPTX) chỉnh sửa tự do 100%.",
   "colors": {
     "primary": "#F59E0B",
     "light": "#FBBF24",
     "dark": "#D97706"
   },
   "favicon": "/logo/banana.svg",
+  "seo": {
+    "indexing": "navigable",
+    "metatags": {
+      "og:site_name": "Banana Slides Docs",
+      "og:image": "https://bananaslides.app/banner.png",
+      "twitter:card": "summary_large_image",
+      "twitter:image": "https://bananaslides.app/banner.png"
+    }
+  },
+  "contextual": {
+    "options": [
+      "copy",
+      "view",
+      "chatgpt",
+      "claude",
+      "perplexity",
+      "mcp"
+    ]
+  },
+  "footer": {
+    "socials": {
+      "github": "https://github.com/trunganhvu/banana-slides"
+    },
+    "links": [
+      {
+        "heading": "Banana Slides",
+        "items": [
+          { "name": "Mở Ứng Dụng", "href": "https://bananaslides.app" },
+          { "name": "Cẩm nang Slide AI", "href": "https://bananaslides.app/guide" },
+          { "name": "Pitch Deck 10 Slide", "href": "https://bananaslides.app/thiet-ke-pitch-deck-goi-von" },
+          { "name": "Câu hỏi thường gặp", "href": "https://bananaslides.app/faq" }
+        ]
+      },
+      {
+        "heading": "Pháp lý & Hỗ trợ",
+        "items": [
+          { "name": "Giới thiệu", "href": "https://bananaslides.app/about" },
+          { "name": "Liên hệ", "href": "https://bananaslides.app/contact" },
+          { "name": "Chính sách Bảo mật", "href": "https://bananaslides.app/privacy" },
+          { "name": "Điều khoản Sử dụng", "href": "https://bananaslides.app/terms" }
+        ]
+      }
+    ]
+  },
   "navbar": {
     "links": [
       {
