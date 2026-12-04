@@ -1,20 +1,38 @@
 # Banana Slides
 
-Trình tạo bài thuyết trình AI gốc - Vibe your slides like vibe coding.
+> **AI-Native Presentation Generator With 100% Editable PowerPoint (`.pptx`) Export**
 
-## Giới thiệu
+- **Web App (English & Vietnamese):** [https://bananaslides.app/](https://bananaslides.app/)
+- **Official Documentation (Mintlify + MCP):** [https://docs.bananaslides.app/](https://docs.bananaslides.app/)
+- **Banana Slides vs Gamma AI & Tome (2026 Comparison):** [https://bananaslides.app/en/banana-slides-vs-gamma](https://bananaslides.app/en/banana-slides-vs-gamma)
+- **Editable PPTX Guide:** [https://bananaslides.app/en/editable-pptx-ai-generator](https://bananaslides.app/en/editable-pptx-ai-generator)
+- **Convert PDF / DOCX / Markdown to Slides:** [https://bananaslides.app/en/pdf-to-powerpoint-ai](https://bananaslides.app/en/pdf-to-powerpoint-ai)
+- **AI Agent Context:** [`/llms.txt`](https://bananaslides.app/llms.txt) | MCP Endpoint: `https://docs.bananaslides.app/mcp`
 
-Banana Slides là ứng dụng tạo slide bài thuyết trình thông minh được xây dựng trên nền tảng trí tuệ nhân tạo hiện đại. Ứng dụng hỗ trợ chuyển đổi từ ý tưởng, dàn ý hoặc tài liệu PDF/PPTX thành bài thuyết trình hoàn chỉnh với hình ảnh và nội dung chất lượng cao.
+---
 
-## Tính năng chính
+## English Overview
 
-- **Tạo một chạm**: Chỉ cần một câu ý tưởng hoặc dàn ý đơn giản để tạo toàn bộ bài thuyết trình.
-- **Chỉnh sửa bằng ngôn ngữ tự nhiên**: Trò chuyện với AI để chỉnh sửa văn bản, phong cách hoặc thay thế hình ảnh.
-- **Chỉnh sửa theo vùng**: Khoanh vùng bất kỳ khu vực nào trên slide để vẽ lại hoặc tinh chỉnh chi tiết.
-- **Xuất đa định dạng**: Hỗ trợ xuất ra PowerPoint (.pptx có thể chỉnh sửa văn bản), PDF chất lượng cao, hình ảnh và video thuyết minh MP4.
-- **Mẫu phong cách phong phú**: Thư viện phong cách đa dạng từ tối giản, công nghệ kính mờ, đến báo cáo học thuật chuyên sâu.
+**Banana Slides** is an open-source, AI-native slide deck generator built for founders, consultants, educators, and analysts who need **100% native editable PowerPoint (`.pptx`)** deliverables rather than locked web cards.
 
-## Cài đặt và chạy
+### Why Banana Slides?
+- **Four Input Modes:** Turn a short idea prompt, structured Markdown outline, page-by-page descriptions, or uploaded reference documents (`PDF`, `DOCX`, `PPTX`, `TXT`, `Markdown`) into clean 16:9 slides.
+- **Two-Stage Outline Control:** Edit and reorder slides in the Outline Editor before visuals render so you never waste credits regenerating a whole deck.
+- **Surgical Slide Editing & Region Inpainting:** Refine individual slides via natural-language prompts or mask a specific area on a slide to redraw only that visual element.
+- **100% Native Editable `.pptx` + PDF + High-Res Images:** Export structured PowerPoint objects editable in Microsoft PowerPoint and Google Slides.
+- **4 Curated Studio Styles:** *Apple Liquid Glass*, *Minimalist Clean*, *Vibrant Infographic*, and *Corporate Consulting* (plus custom reference templates).
+- **Cloud & Self-Hostable:** Use the hosted web workspace at [bananaslides.app](https://bananaslides.app/) or self-host via Docker, Cloudflare, or Desktop with your own AI API keys (see [`README_EN.md`](./README_EN.md) and [docs.bananaslides.app](https://docs.bananaslides.app/)).
+
+---
+
+## Giới thiệu (Tiếng Việt)
+
+Banana Slides là ứng dụng tạo bài thuyết trình bằng AI thế hệ mới: chuyển đổi ý tưởng thô, dàn ý hoặc tài liệu PDF/DOCX/PPTX thành bộ slide chuẩn thiết kế trong 30 giây, hỗ trợ tinh chỉnh từng trang bằng ngôn ngữ tự nhiên, khoanh vùng vẽ lại (Inpainting) và xuất tệp PowerPoint (`.pptx`) gốc chỉnh sửa tự do 100%.
+
+- Trang chủ ứng dụng: [https://bananaslides.app/?lang=vi](https://bananaslides.app/?lang=vi)
+- Cẩm nang toàn tập Tiếng Việt: [https://bananaslides.app/guide](https://bananaslides.app/guide)
+
+## Cài đặt và chạy (Local Quick Start)
 
 ### Yêu cầu
 - Python >= 3.10

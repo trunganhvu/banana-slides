@@ -21,9 +21,9 @@
 
 <!-- readme:actions -->
 <p>
-  <a href="https://bananaslides.online/"><img src="./assets/buttons/demo-en.svg" alt="Online Demo" width="138" height="38"></a>
+  <a href="https://bananaslides.app/"><img src="./assets/buttons/demo-en.svg" alt="Online Demo" width="138" height="38"></a>
   &nbsp;
-  <a href="https://docs.bananaslides.online/#gh-light-mode-only"><img src="./assets/buttons/docs-en.svg" alt="Documentation" width="154" height="38"></a><a href="https://docs.bananaslides.online/#gh-dark-mode-only"><img src="./assets/buttons/docs-en-dark.svg" alt="Documentation" width="154" height="38"></a>
+  <a href="https://docs.bananaslides.app/#gh-light-mode-only"><img src="./assets/buttons/docs-en.svg" alt="Documentation" width="154" height="38"></a><a href="https://docs.bananaslides.app/#gh-dark-mode-only"><img src="./assets/buttons/docs-en-dark.svg" alt="Documentation" width="154" height="38"></a>
   &nbsp;
   <a href="https://github.com/Anionex/banana-slides/releases/tag/v0.9.0-rc.7#gh-light-mode-only"><img src="./assets/buttons/desktop-en.svg" alt="Desktop RC7" width="140" height="38"></a><a href="https://github.com/Anionex/banana-slides/releases/tag/v0.9.0-rc.7#gh-dark-mode-only"><img src="./assets/buttons/desktop-en-dark.svg" alt="Desktop RC7" width="140" height="38"></a>
   &nbsp;
