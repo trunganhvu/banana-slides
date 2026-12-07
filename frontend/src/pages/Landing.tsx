@@ -317,9 +317,12 @@ export const Landing: React.FC = () => {
 
           {/* Right Action Controls */}
           <div className="flex items-center gap-2 sm:gap-4">
-            <nav className="hidden md:flex items-center gap-4 text-xs font-semibold text-slate-600 dark:text-slate-300 mr-1" aria-label="Tài liệu hướng dẫn">
+            <nav className="hidden md:flex items-center gap-4 text-xs font-semibold text-slate-600 dark:text-slate-300 mr-1" aria-label="Documentation and guides">
+              <a href="/en/banana-slides-vs-gamma" className="hover:text-amber-600 dark:hover:text-amber-400 transition-colors">
+                vs Gamma
+              </a>
               <a href="/guide" className="hover:text-amber-600 dark:hover:text-amber-400 transition-colors">
-                Cẩm nang
+                {i18n.language?.startsWith('en') ? 'Guide' : 'Cẩm nang'}
               </a>
               <a href="/faq" className="hover:text-amber-600 dark:hover:text-amber-400 transition-colors">
                 FAQ
@@ -722,6 +725,9 @@ export const Landing: React.FC = () => {
       <footer className="relative z-10 border-t border-slate-200 dark:border-slate-800/80 py-8 sm:py-10 text-center text-xs text-slate-500 dark:text-slate-400">
         <div className="max-w-7xl mx-auto px-4 flex flex-col items-center justify-center gap-4">
           <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-medium text-slate-600 dark:text-slate-300">
+            <a href="/en/banana-slides-vs-gamma" className="hover:text-amber-600 dark:hover:text-amber-400 transition-colors">vs Gamma AI</a>
+            <a href="/en/editable-pptx-ai-generator" className="hover:text-amber-600 dark:hover:text-amber-400 transition-colors">Editable PPTX AI</a>
+            <a href="/en/pdf-to-powerpoint-ai" className="hover:text-amber-600 dark:hover:text-amber-400 transition-colors">PDF to PowerPoint</a>
             <a href="/guide" className="hover:text-amber-600 dark:hover:text-amber-400 transition-colors">Cẩm nang</a>
             <a href="/ai-tao-slide-powerpoint" className="hover:text-amber-600 dark:hover:text-amber-400 transition-colors">Tạo PPTX 30s</a>
             <a href="/thiet-ke-pitch-deck-goi-von" className="hover:text-amber-600 dark:hover:text-amber-400 transition-colors">Pitch Deck</a>
