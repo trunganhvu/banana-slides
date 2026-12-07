@@ -105,5 +105,3 @@ Disallow: /settings
 Disallow: /history
 
 Sitemap: https://bananaslides.app/sitemap.xml
-
-Sitemap: https://bananaslides.app/sitemap.xml
