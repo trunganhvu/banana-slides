@@ -39,7 +39,7 @@ project_id=$(echo "$result" | jq -r '.data.project_id')
 banana-cli projects use "$project_id"
 
 # 2. Generate everything (outline → descriptions → images)
-banana-cli workflows full --language zh --pages 8
+banana-cli workflows full --language en --pages 8
 
 # 3. Export to local file
 banana-cli exports pptx --output ./slides.pptx
@@ -93,8 +93,8 @@ banana-cli exports pptx
 
 ```bash
 cat > jobs.jsonl << 'EOF'
-{"job_id":"t1","job_type":"full_generation","creation_type":"idea","idea_prompt":"AI Intro","language":"zh","export":{"formats":["pptx"]}}
-{"job_id":"t2","job_type":"full_generation","creation_type":"idea","idea_prompt":"ML Basics","language":"zh","export":{"formats":["pptx","pdf"]}}
+{"job_id":"t1","job_type":"full_generation","creation_type":"idea","idea_prompt":"AI Intro","language":"en","export":{"formats":["pptx"]}}
+{"job_id":"t2","job_type":"full_generation","creation_type":"idea","idea_prompt":"ML Basics","language":"en","export":{"formats":["pptx","pdf"]}}
 EOF
 
 banana-cli run jobs --file jobs.jsonl --report report.json --state-file state.json
@@ -103,7 +103,7 @@ banana-cli run jobs --file jobs.jsonl --report report.json --state-file state.js
 ### Renovate existing PPT
 
 ```bash
-banana-cli renovation create --file /absolute/path/to/slides.pptx --language zh
+banana-cli renovation create --file /absolute/path/to/slides.pptx --language en
 ```
 
 ### JSON output for scripting

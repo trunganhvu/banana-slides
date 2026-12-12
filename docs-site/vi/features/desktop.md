@@ -13,7 +13,11 @@ description: "Cài đặt ứng dụng Desktop, tự đóng gói cục bộ và 
 
 ## Cài đặt bản phát hành sẵn
 
-Tải bộ cài đặt phù hợp hệ điều hành tại trang [GitHub Releases](https://github.com/Anionex/banana-slides/releases):
+Tải bộ cài đặt phù hợp hệ điều hành tại trang [GitHub Releases](https://github.com/trunganhvu/banana-slides/releases):
+
+::: info Ghi chú
+Nếu chưa có bộ cài dựng sẵn cho hệ điều hành của bạn tại `trunganhvu/banana-slides/releases`, bạn có thể tự đóng gói trực tiếp từ mã nguồn theo hướng dẫn bên dưới.
+:::
 
 | Hệ điều hành | Tệp cài đặt | Cách cài |
 |--------------|-------------|----------|

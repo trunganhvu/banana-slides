@@ -46,7 +46,7 @@ describe('SettingsAbout', () => {
     expect(screen.getByText('Giới thiệu')).toBeInTheDocument();
     expect(screen.getByText('Phiên bản hiện tại: v9.9.9')).toBeInTheDocument();
     expect(screen.getByLabelText('Phiên bản hiện tại v9.9.9 (abcdef1234567890)')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Dự án GitHub' })).toHaveAttribute('href', 'https://github.com/Anionex/banana-slides');
+    expect(screen.getByRole('link', { name: 'Dự án GitHub' })).toHaveAttribute('href', 'https://github.com/trunganhvu/banana-slides');
   });
 
   it('shows a user-friendly message when an update is available', async () => {

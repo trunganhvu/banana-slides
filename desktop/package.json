@@ -5,10 +5,10 @@
   "main": "main.js",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Anionex/banana-slides.git",
+    "url": "git+https://github.com/trunganhvu/banana-slides.git",
     "directory": "desktop"
   },
-  "author": "Anionex",
+  "author": "Trung Anh Vu",
   "license": "MIT",
   "scripts": {
     "start": "electron .",

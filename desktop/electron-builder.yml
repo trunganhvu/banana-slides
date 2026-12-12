@@ -83,7 +83,7 @@ linux:
         - x64
   icon: resources/icon.png
   category: Office
-  maintainer: "Anionex <contact@anionex.com>"
+  maintainer: "Trung Anh Vu <vutrunganh.workit@gmail.com>"
   artifactName: "BananaSlides-${version}-linux-${arch}.${ext}"
 
 nsis:
@@ -106,5 +106,5 @@ compression: normal
 
 publish:
   provider: github
-  owner: Anionex
+  owner: trunganhvu
   repo: banana-slides

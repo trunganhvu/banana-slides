@@ -10,13 +10,13 @@ test.describe('Banana Slides official domains', () => {
   test('homepage and help links stay on Banana Slides domains', async ({ page }) => {
     const thirdPartyHost = ['inferera', 'com'].join('.');
 
-    const footerDocsLink = page.locator('footer a[href="https://docs.bananaslides.online"]');
+    const footerDocsLink = page.locator('footer a[href="https://docs.bananaslides.app"]');
     await expect(footerDocsLink).toBeVisible();
     await expect(footerDocsLink).toHaveAttribute('target', '_blank');
 
     await page.getByRole('button', { name: /|Help/, exact: true }).click();
-    await expect(page.locator('a[href="https://docs.bananaslides.online/zh/features/overview"], a[href="https://docs.bananaslides.online/features/overview"]')).toBeVisible();
-    await expect(page.locator('a[href="https://docs.bananaslides.online/zh/faq"], a[href="https://docs.bananaslides.online/faq"]')).toBeVisible();
+    await expect(page.locator('a[href="https://docs.bananaslides.app/vi/features/overview"], a[href="https://docs.bananaslides.app/features/overview"]')).toBeVisible();
+    await expect(page.locator('a[href="https://docs.bananaslides.app/vi/faq"], a[href="https://docs.bananaslides.app/faq"]')).toBeVisible();
     await expect(page.locator(`a[href*="${thirdPartyHost}"]`)).toHaveCount(0);
   });
 

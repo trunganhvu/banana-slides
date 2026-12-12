@@ -20,7 +20,7 @@ Every step supports AI assistance and manual fine-tuning.
 | From an idea | Just a topic — let AI generate everything |
 | From an outline | You have an existing structure |
 | From descriptions | Content is already clear, generate images directly |
-| PPT Renovation | Upload an old PPT, AI regenerates a fresh version |
+| PPT / HTML Renovation | Upload an old PDF, PPTX, or HTML slide deck for visual refresh or direct PPTX/PDF export |
 
 See [Creating a Presentation](/features/creation).
 
@@ -46,8 +46,9 @@ See [Materials & Files](/features/materials).
 ## Export
 
 - **PPTX**: Slides embedded as images, playable and reorderable in PowerPoint
-- **Editable PPTX (Beta)**: Text extracted as native text boxes, editable in PowerPoint
+- **Editable PPTX (Beta)**: Text extracted via Google Gemini Vision + local OpenCV inpainting as native text boxes, editable in PowerPoint
 - **PDF**: Pixel-perfect output
 - **Images**: Each page as an individual file
+- **Narration Video**: Slide images combined with AI narration and subtitles into MP4
 
-Multiple aspect ratios supported, with selective page export. See [Export Options](/features/export).
+Includes 4 curated Studio Styles (*Apple Liquid Glass*, *Minimalist Clean*, *Vibrant Infographic*, *Corporate Consulting*), multiple aspect ratios, and selective page export. See [Export Options](/features/export).

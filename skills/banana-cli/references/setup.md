@@ -1,11 +1,11 @@
 # Banana Slides Setup
 
-Full documentation: https://docs.bananaslides.online/
+Full documentation: https://docs.bananaslides.app/
 
 ## Install and Start Backend
 
 ```bash
-git clone https://github.com/Anionex/banana-slides
+git clone https://github.com/trunganhvu/banana-slides
 cd banana-slides
 cp .env.example .env
 # Edit .env — at minimum set an AI provider key (see below)

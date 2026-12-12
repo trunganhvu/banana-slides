@@ -8,7 +8,7 @@ body:
       label: Phương thức triển khai / Deployment Method
       description: Bạn gặp sự cố này ở môi trường nào? / Where did you encounter this issue?
       options:
-        - Demo Website (bananaslides.online)
+        - Web App (bananaslides.app)
         - Docker Compose (docker-compose.yml)
         - Docker Compose with Pre-built Images (docker-compose.prod.yml)
         - Phát triển cục bộ / Local Development (uv + npm)

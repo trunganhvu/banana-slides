@@ -12,7 +12,7 @@ The Slide Preview is the final editing step. Generate images, refine details, br
 Click **Batch Generate Images** — AI generates all pages in parallel. Each card shows a progress animation; previews appear as they complete.
 
 ::: info Note
-If the current resolution is 1K, a warning dialog recommends switching to 2K or 4K — the difference in text clarity is significant. Change this in **Project Settings → Global Settings**.
+If the current resolution is `1K`, a warning dialog recommends switching to `2K` — the difference in text clarity is significant. Change this in **Project Settings → Global Settings**.
 :::
 
 ## Quality Control Mode
@@ -54,10 +54,6 @@ Want to adjust a specific area without touching the rest:
 4. Describe the change in the edit instruction box, then click **Generate Image**
 
 AI redraws the full slide with extra focus on the selected region.
-
-::: info Note
-When using SenseNova image models, choose **OpenAI-Compatible** as the image source in **Settings → Global Settings**, then use `https://token.sensenova.cn/v1` with `sensenova-u1.5-lite`. The legacy SenseNova provider remains available, but `sensenova-u1.5-lite` reference-image editing uses the OpenAI-compatible path.
-:::
 
 ## Version History
 
@@ -101,4 +97,4 @@ Configure **Editable PPTX** extraction behavior:
 
 ### Global Settings Tab
 
-Change API provider, model names, image resolution (1K / 2K / 4K), max concurrent workers. Run **Service Test** here to verify your configuration is working.
+Change API provider (Google Gemini or Self-Hosted / OpenAI-Compatible), model names, image resolution (`1K` / `2K`), and max concurrent workers. Run **Service Test** here to verify your configuration is working.

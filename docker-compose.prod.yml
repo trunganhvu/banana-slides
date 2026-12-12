@@ -1,9 +1,9 @@
-# Tệp cấu hình này dùng để kéo trực tiếp các image đã được dựng sẵn trên Docker Hub
+# Cấu hình sử dụng các container image dựng sẵn (khuyên dùng docker-compose.yml để build trực tiếp từ mã nguồn)
 
 services:
   backend:
     # Sử dụng image backend dựng sẵn
-    image: ${DOCKER_IMAGE_BACKEND:-anoinex/banana-slides-backend:latest}
+    image: ${DOCKER_IMAGE_BACKEND:-ghcr.io/trunganhvu/banana-slides-backend:latest}
     container_name: banana-slides-backend
     ports:
       # Cổng máy chủ:Cổng nội bộ container
@@ -36,7 +36,7 @@ services:
 
   frontend:
     # Sử dụng image frontend dựng sẵn
-    image: ${DOCKER_IMAGE_FRONTEND:-anoinex/banana-slides-frontend:latest}
+    image: ${DOCKER_IMAGE_FRONTEND:-ghcr.io/trunganhvu/banana-slides-frontend:latest}
     container_name: banana-slides-frontend
     ports:
       - "${FRONTEND_PORT:-3011}:80"

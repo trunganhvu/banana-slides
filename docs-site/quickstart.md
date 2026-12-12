@@ -34,21 +34,20 @@ curl -fsSL https://get.docker.com | sh
 </Tab>
 </Tabs>
 
-### Step 2: Download and Start
+### Step 2: Clone and Start
 
-Create a new directory, enter it, and run the following command to download the config files and start the service:
+Clone the repository, configure `.env`, and build/start the Docker Compose stack from source:
 
 ```bash
-mkdir banana-slides && cd banana-slides && \
-curl -O https://raw.githubusercontent.com/trunganhvu/banana-slides/main/docker-compose.prod.yml && \
-curl -O https://raw.githubusercontent.com/trunganhvu/banana-slides/main/.env.example && \
+git clone https://github.com/trunganhvu/banana-slides
+cd banana-slides
 cp .env.example .env
 ```
 
-Edit the `.env` file to fill in your API key (see [Configuration](/configuration)), then start:
+Edit `.env` to set your API key (see [Configuration](/configuration)), then build and start:
 
 ```bash
-docker compose -f docker-compose.prod.yml up -d
+docker compose up -d --build
 ```
 
 ::: info Note
@@ -70,8 +69,7 @@ Default ports are 3011 (frontend) and 5011 (backend). To change them, set `FRONT
 In the app, open **Settings → About → Check for Updates** to compare the current version SHA with the latest available version. Local source-code runs are checked with the current Git SHA as well.
 
 ```bash
-docker compose -f docker-compose.prod.yml pull && \
-docker compose -f docker-compose.prod.yml up -d
+git pull && docker compose up -d --build
 ```
 
 ## View Logs

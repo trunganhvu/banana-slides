@@ -34,4 +34,4 @@ Banana Slides is a next-generation AI presentation generator for founders, consu
 - [Banana Slides vs Gamma AI vs Tome (2026 Comparison)](https://bananaslides.app/en/banana-slides-vs-gamma): Why native PPTX export, two-stage outline control, region inpainting, and optional self-hosting set Banana Slides apart.
 - [Free AI Presentation Maker With Native Editable PPTX Export](https://bananaslides.app/en/editable-pptx-ai-generator): 4-element prompt formula and 4 built-in studio templates.
 - [Convert PDF, Word (DOCX) & Markdown to PowerPoint AI](https://bananaslides.app/en/pdf-to-powerpoint-ai): How to summarize long reports into structured slides while keeping metrics intact.
-- [Official English Documentation & Comparison](https://docs.bananaslides.app/comparison): Mintlify technical docs, Docker/Cloudflare deployment, and MCP endpoint (`https://docs.bananaslides.app/mcp`).
+- [Official English Documentation & Comparison](https://docs.bananaslides.app/comparison): Self-hosted VitePress technical docs, Docker/Cloudflare deployment, and AI index (`https://docs.bananaslides.app/llms.txt`).

@@ -26,10 +26,10 @@ If you use AI Agents in Claude Code, install the banana-cli skill with a single 
 
 ```bash
 # Global install (recommended, available in all projects)
-npx skills add Anionex/banana-slides -g
+npx skills add trunganhvu/banana-slides -g
 
 # Or install to current project only
-npx skills add Anionex/banana-slides
+npx skills add trunganhvu/banana-slides
 ```
 
 Once installed, the Agent will invoke `/banana-cli` as needed, with full environment detection, setup guidance, and usage examples.
@@ -146,10 +146,10 @@ banana-cli workflows descriptions --project-id <id>
 banana-cli workflows images --project-id <id> --use-template
 
 # Full pipeline: outline -> descriptions -> images
-banana-cli workflows full --project-id <id> --language zh
+banana-cli workflows full --project-id <id> --language en
 
 # Full pipeline with page count (page count is a hint to AI, actual count may differ)
-banana-cli workflows full --project-id <id> --language zh --pages 10
+banana-cli workflows full --project-id <id> --language en --pages 10
 ```
 
 `workflows full` supports skipping steps:
@@ -255,7 +255,7 @@ banana-cli templates delete --project-id <id>
 
 ```bash
 # Upload old PPT for renovation
-banana-cli renovation create --file /path/to/old.pptx --wait --language zh
+banana-cli renovation create --file /path/to/old.pptx --wait --language en
 ```
 
 ### settings -- Settings
@@ -324,7 +324,7 @@ Supports JSONL and CSV formats. Each line defines one generation task.
 | `job_type` | Yes | `full_generation` or `export_only` |
 | `creation_type` | Yes* | `idea`, `outline`, or `descriptions` (required for full_generation) |
 | `idea_prompt` | Yes* | Topic description (required when creation_type=idea) |
-| `language` | No | `zh`, `en`, `ja`, `auto` |
+| `language` | No | `vi`, `en`, `auto` |
 | `use_template` | No | Whether to use template for image generation, default `true` |
 | `export.formats` | Yes | Export format list: `pptx`, `pdf`, `images`, `editable_pptx` |
 | `reference_files` | No | List of absolute paths to reference files |
@@ -376,7 +376,7 @@ project_id=$(echo "$result" | jq -r '.data.project_id')
 banana-cli projects use "$project_id"
 
 # 2. Full generation (working project is set, no --project-id needed)
-banana-cli workflows full --language zh --pages 8
+banana-cli workflows full --language en --pages 8
 
 # 3. Export locally
 banana-cli exports pptx --output ./report.pptx

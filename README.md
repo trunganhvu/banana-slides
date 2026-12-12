@@ -3,11 +3,11 @@
 > **AI-Native Presentation Generator With 100% Editable PowerPoint (`.pptx`) Export**
 
 - **Web App (English & Vietnamese):** [https://bananaslides.app/](https://bananaslides.app/)
-- **Official Documentation (Mintlify + MCP):** [https://docs.bananaslides.app/](https://docs.bananaslides.app/)
+- **Official Documentation (VitePress):** [https://docs.bananaslides.app/](https://docs.bananaslides.app/)
 - **Banana Slides vs Gamma AI & Tome (2026 Comparison):** [https://bananaslides.app/en/banana-slides-vs-gamma](https://bananaslides.app/en/banana-slides-vs-gamma)
 - **Editable PPTX Guide:** [https://bananaslides.app/en/editable-pptx-ai-generator](https://bananaslides.app/en/editable-pptx-ai-generator)
 - **Convert PDF / DOCX / Markdown to Slides:** [https://bananaslides.app/en/pdf-to-powerpoint-ai](https://bananaslides.app/en/pdf-to-powerpoint-ai)
-- **AI Agent Context:** [`/llms.txt`](https://bananaslides.app/llms.txt) | MCP Endpoint: `https://docs.bananaslides.app/mcp`
+- **AI Agent Context:** [`/llms.txt`](https://bananaslides.app/llms.txt) | Docs LLMs Index: [`docs.bananaslides.app/llms.txt`](https://docs.bananaslides.app/llms.txt)
 
 ---
 

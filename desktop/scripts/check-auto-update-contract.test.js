@@ -26,7 +26,7 @@ test('desktop packaging publishes the artifacts required by electron-updater', (
 
   assert.deepEqual(builderConfig.publish, {
     provider: 'github',
-    owner: 'Anionex',
+    owner: 'trunganhvu',
     repo: 'banana-slides',
   });
   assert.ok(macTargets.includes('dmg'), 'macOS releases must keep the user-facing DMG');

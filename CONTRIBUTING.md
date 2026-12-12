@@ -23,7 +23,7 @@ When you open a Pull Request, the PR template includes a CLA checkbox. Simply ch
 
 ### Reporting Bugs
 
-1. Check if the bug has already been reported in [Issues](https://github.com/Anionex/banana-slides/issues)
+1. Check if the bug has already been reported in [Issues](https://github.com/trunganhvu/banana-slides/issues)
 2. If not, create a new issue with:
    - A clear, descriptive title
    - Steps to reproduce the bug
@@ -63,7 +63,7 @@ When you open a Pull Request, the PR template includes a CLA checkbox. Simply ch
 
 ```bash
 # Sao chép kho mã nguồn (Clone repository)
-git clone https://github.com/Anionex/banana-slides.git
+git clone https://github.com/trunganhvu/banana-slides.git
 cd banana-slides
 
 # Cài đặt uv (nếu chưa cài đặt)

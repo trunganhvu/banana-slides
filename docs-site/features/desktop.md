@@ -13,7 +13,11 @@ The desktop app still requires valid model provider credentials. On first launch
 
 ## Install a Released Build
 
-Download the installer for your platform from [GitHub Releases](https://github.com/Anionex/banana-slides/releases).
+Download the installer for your platform from [GitHub Releases](https://github.com/trunganhvu/banana-slides/releases).
+
+::: info Note
+If no prebuilt installer is published yet for your OS on `trunganhvu/banana-slides/releases`, you can package the desktop app locally from source using the steps below.
+:::
 
 | System | Artifact | Installation |
 |--------|----------|--------------|
@@ -120,7 +124,7 @@ Desktop releases are driven by `.github/workflows/release-desktop.yml`. Pushing 
 5. Running `npm run build:win`, `npm run build:mac`, and `npm run build:linux` on Windows, macOS, and Linux runners.
 6. Uploading `desktop/dist/*` to a GitHub draft Release.
 
-Before publishing the draft Release, manually check artifact names, version numbers, platform coverage, and release notes. The desktop update check reads the latest GitHub Release from `Anionex/banana-slides` and uses `build-meta.json` commit timestamps to avoid showing older releases as updates.
+Before publishing the draft Release, manually check artifact names, version numbers, platform coverage, and release notes. The desktop update check reads the latest GitHub Release from `trunganhvu/banana-slides` and uses `build-meta.json` commit timestamps to avoid showing older releases as updates.
 
 ## Signing and Distribution Limits
 

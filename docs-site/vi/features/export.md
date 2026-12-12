@@ -10,7 +10,7 @@ description: "Xuất bài thuyết trình sang PPTX, Editable PPTX, PDF, Bộ �
 | Định dạng | Mô tả |
 |-----------|-------|
 | **PPTX** | Đóng gói các ảnh slide vào tệp PowerPoint chuẩn để trình chiếu và sắp xếp thứ tự |
-| **Editable PPTX (Beta)** | Trích xuất chữ thành hộp văn bản thật, xóa chữ trên ảnh nền và tách icon nền trong suốt để chỉnh sửa tự do trong PowerPoint / Google Slides |
+| **Editable PPTX (Beta)** | Dùng Google Gemini Vision kết hợp xóa nền OpenCV cục bộ để trích xuất chữ thành hộp văn bản thật, tách icon nền trong suốt, lưu cache xuất nhanh và đặt tên tệp thân thiện theo tên dự án |
 | **PDF** | Tệp PDF sắc nét đúng từng điểm ảnh, sẵn sàng in ấn hoặc gửi đối tác |
 | **Bộ ảnh (Images)** | Tải về tệp ảnh chất lượng cao cho từng trang slide |
 | **Video thuyết minh (MP4)** | Ghép hình ảnh slide cùng giọng đọc AI thành video MP4, có tùy chọn phụ đề và hiệu ứng chuyển động camera |
@@ -43,7 +43,7 @@ Mặc định là `16:9`. Bạn có thể chọn `16:9`, `4:3`, `21:9`, `1:1`, `
 
 ## Xuất Editable PPTX (Beta)
 
-Quá trình bóc tách giữ lại cỡ chữ, màu chữ, độ đậm, tọa độ khung chữ và cấu trúc bảng biểu. Khi gặp lỗi ở bước trích xuất phong cách hoặc mạng chập chờn, bảng tác vụ tự động thử lại và hiển thị mã chẩn đoán cụ thể:
+Quá trình bóc tách mặc định dùng **Google Gemini Vision** kết hợp **OpenCV inpainting cục bộ** để giữ lại cỡ chữ, màu chữ, độ đậm, tọa độ khung chữ và cấu trúc bảng biểu mà không cần phụ thuộc dịch vụ OCR ngoài (kết quả xuất còn được cache theo trang để tải lại nhanh và đặt tên file thân thiện theo tiêu đề dự án). Khi gặp lỗi ở bước trích xuất phong cách hoặc mạng chập chờn, bảng tác vụ tự động thử lại và hiển thị mã chẩn đoán cụ thể:
 
 - `EXPORT_STYLE_MODEL_UNSUPPORTED`: Chuyển cấu hình nhận diện ảnh sang mô hình hỗ trợ Vision.
 - `EXPORT_STYLE_AUTHENTICATION`: Kiểm tra lại API key, phiên OAuth hoặc quyền truy cập dịch vụ.
@@ -52,7 +52,7 @@ Quá trình bóc tách giữ lại cỡ chữ, màu chữ, độ đậm, tọa �
 - `EXPORT_CONFIGURATION_MISSING`: Cấu hình đầy đủ nhà cung cấp, mô hình và API key cho bước nhận diện ảnh trước khi xuất.
 
 ::: info Ghi chú
-Để đạt độ chính xác tách chữ OCR cao nhất, cấu hình thêm `BAIDU_API_KEY` trong môi trường chạy. Xem [Cấu hình](/vi/configuration#baidu-api-key).
+Google Gemini Vision + OpenCV inpainting hoạt động sẵn mặc định. Bạn chỉ cần cấu hình `BAIDU_API_KEY` nếu muốn bật thêm công cụ OCR dự phòng — xem [Cấu hình](/vi/configuration#baidu-api-key).
 :::
 
 ### Xử lý tác vụ bị ngắt hoặc treo

@@ -5,12 +5,12 @@ description: "Giải đáp các thắc mắc phổ biến khi sử dụng và tr
 
 ## Chữ sinh ra trên ảnh slide bị lỗi hoặc mờ
 
-- Kiểm tra xem bạn có đang để độ phân giải 1K không. Chuyển sang **2K hoặc 4K** trong **Cài đặt dự án → Cài đặt chung** để cải thiện rõ rệt độ sắc nét của chữ. *(Lưu ý: một số dịch vụ trung gian chuẩn OpenAI không hỗ trợ độ phân giải cao; hãy ưu tiên định dạng Gemini.)*
+- Kiểm tra xem bạn có đang để độ phân giải `1K` không. Chuyển sang **`2K`** trong **Cài đặt dự án → Cài đặt chung** để cải thiện rõ rệt độ sắc nét của chữ. *(Lưu ý: một số dịch vụ trung gian chuẩn OpenAI không hỗ trợ độ phân giải cao; hãy ưu tiên định dạng Gemini.)*
 - Ghi cụ thể nội dung văn bản cần hiển thị vào phần **Nội dung trang** — AI sẽ vẽ chữ chính xác hơn khi có văn bản tường minh.
 
 ## Xuất Editable PPTX bị đè chữ hoặc mất định dạng
 
-Thường do cấu hình trích xuất văn bản/OCR chưa phù hợp. Kiểm tra lại `BAIDU_API_KEY` trong [Cấu hình](/vi/configuration#baidu-api-key).
+Mặc định Editable PPTX dùng **Google Gemini Vision + OpenCV inpainting cục bộ** nên hoạt động ngay không cần MinerU hay Baidu OCR. Nếu chữ bị lệch trên slide có bố cục quá phức tạp, hãy đảm bảo mô hình nhận diện ảnh trong **Cài đặt** hỗ trợ Vision (như `gemini-3.5-flash-lite`), hoặc cấu hình thêm `BAIDU_API_KEY` làm công cụ OCR dự phòng trong [Cấu hình](/vi/configuration#baidu-api-key).
 
 Bạn cũng có thể đổi phương thức trích xuất văn bản trong **Cài đặt dự án → Cài đặt xuất file** (OCR / Mô hình Vision / Kết hợp Hybrid) tùy theo bố cục slide.
 

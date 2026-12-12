@@ -5,12 +5,12 @@ description: "Frequently asked questions"
 
 ## Generated text is garbled or blurry
 
-- Check if you're on 1K low-resolution mode. Switch to 2K or 4K in **Project Settings → Global Settings** — the difference in text clarity is significant. Note: some OpenAI-format proxy services don't support higher resolutions; use Gemini format instead.
+- Check if you're on `1K` resolution mode. Switch to `2K` in **Project Settings → Global Settings** — the difference in text clarity is significant. Note: some OpenAI-format proxy services don't support higher resolutions; use Gemini format instead.
 - Include the specific text you want rendered in the page description — AI renders it more accurately when given explicit content.
 
 ## Editable PPTX export has overlapping text or missing styles
 
-Usually an API configuration issue. Make sure `BAIDU_API_KEY` is set correctly — see [Configuration](/configuration#baidu-api-key).
+By default, Editable PPTX uses **Google Gemini Vision + local OpenCV clean-background inpainting** and works without MinerU or Baidu OCR. If text is misaligned on a complex slide, make sure your vision/caption model in **Settings** is a vision-capable model (such as `gemini-3.5-flash-lite`), or optionally configure `BAIDU_API_KEY` as a fallback OCR engine — see [Configuration](/configuration#baidu-api-key).
 
 You can also try adjusting the text extraction method in **Project Settings → Export Settings** (OCR / Vision model / Hybrid). Different methods perform differently depending on the layout.
 

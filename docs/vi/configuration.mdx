@@ -1,153 +1,70 @@
 ---
 title: "Cấu hình"
-description: "Biến môi trường và thiết lập nhà cung cấp AI"
+description: "Biến môi trường, Google Gemini, LLM tự host chuẩn OpenAI và cấu hình Production"
 ---
 
 ## Nhà cung cấp AI (AI Provider)
 
-Thiết lập `AI_PROVIDER_FORMAT` trong `.env` để chọn nhà cung cấp mặc định:
+Giao diện **Cài đặt** của Banana Slides tập trung vào 2 luồng cấu hình chính, đồng thời vẫn hỗ trợ các định dạng nâng cao khác qua tệp `.env`:
 
 | Định dạng | Mô tả |
 |-----------|-------|
-| `gemini` | Google Gemini API (mặc định) |
-| `openai` | API tương thích chuẩn OpenAI |
-| `volcengine` | Volcengine ModelArk AgentPlans (tương thích OpenAI) |
-| `vertex` | Google Cloud Vertex AI |
-| `lazyllm` | Điều tuyến đa nhà cung cấp qua LazyLLM |
+| `gemini` | Google Gemini API (mặc định — `gemini-3.5-flash-lite` cho văn bản/nhận diện ảnh và `gemini-3.1-flash-lite-image` cho sinh ảnh slide) |
+| `openai` | Self-Hosted LLM hoặc API tương thích chuẩn OpenAI (Ollama, LM Studio, vLLM, llama.cpp, LocalAI, OpenAI) |
+| `vertex` | Google Cloud Vertex AI (qua `.env` backend) |
+| `anthropic` | Anthropic Claude API cho văn bản/nhận diện ảnh (qua `.env` backend) |
+| `volcengine` / `lazyllm` | Tùy chọn điều tuyến đa nhà cung cấp cũ (qua `.env` backend) |
 
-## Giới hạn token đầu ra văn bản
+<Note>
+  **Lưu trữ API Key phía trình duyệt (BYOK)**: Ở chế độ Web, khóa API và cấu hình endpoint mặc định được lưu ngay trong trình duyệt của người dùng và gửi kèm theo từng yêu cầu, đảm bảo an toàn và tách biệt hoàn toàn giữa các người dùng.
+</Note>
 
-Tại **Cài đặt → Cài đặt nâng cao → Cấu hình hiệu năng**, thiết lập **Số token đầu ra tối đa** (mặc định **32768**). Đây là giới hạn toàn cục cho sinh văn bản và nhận diện hình ảnh, bao gồm cả luồng streaming dàn ý và mô tả trang. Lưu sẽ có hiệu lực ở các yêu cầu tiếp theo; đặt lại sẽ khôi phục giá trị từ biến môi trường.
-
-Đặt `TEXT_MAX_OUTPUT_TOKENS=32768` trong `.env` để thay đổi giá trị mặc định. Biến `ANTHROPIC_MAX_TOKENS` cũ vẫn được giữ làm dự phòng khi `TEXT_MAX_OUTPUT_TOKENS` chưa được thiết lập. Giá trị lưu trong giao diện luôn được ưu tiên hơn.
-
-Các lời gọi chuẩn OpenAI dùng `max_tokens` (riêng dòng GPT-5 và o1/o3/o4 dùng `max_completion_tokens`), Anthropic và LazyLLM dùng `max_tokens`, còn Gemini/Vertex dùng `max_output_tokens`. Codex OAuth giữ nguyên giới hạn phía máy chủ. Giá trị này là trần tối đa (vẫn tuân theo giới hạn của mô hình/nhà cung cấp). Nếu mô tả dài bị cắt ngang, hãy tăng giá trị này.
-
-## Gemini (Mặc định)
+## Google Gemini (Mặc định)
 
 ```env
 AI_PROVIDER_FORMAT=gemini
 GOOGLE_API_KEY=your-api-key
 GOOGLE_API_BASE=https://generativelanguage.googleapis.com
+TEXT_MODEL=gemini-3.5-flash-lite
+IMAGE_MODEL=gemini-3.1-flash-lite-image
+IMAGE_CAPTION_MODEL=gemini-3.5-flash-lite
 ```
 
+- **Độ phân giải ảnh mặc định**: `2K` (giao diện hỗ trợ chọn `1K` và `2K`).
+- **Xuất Editable PPTX không cần dịch vụ ngoài**: Hệ thống dùng trực tiếp Google Gemini Vision kết hợp xóa chữ nền bằng OpenCV cục bộ, không bắt buộc cài thêm MinerU hay Baidu OCR.
+
 <Warning>
-  Gói miễn phí của Gemini API chỉ hỗ trợ sinh văn bản, không hỗ trợ sinh hình ảnh.
+  Gói miễn phí của Gemini API hỗ trợ sinh văn bản (`gemini-3.5-flash-lite`), nhưng mô hình sinh hình ảnh (`gemini-3.1-flash-lite-image`) thường yêu cầu bật thanh toán (Billing) trên Google AI Studio.
 </Warning>
 
-## Chuẩn OpenAI (OpenAI-Compatible)
+## Self-Hosted & Chuẩn OpenAI (OpenAI-Compatible)
+
+Chuyển nhà cung cấp trong **Cài đặt** sang **Self-Hosted / Chuẩn OpenAI** (`AI_PROVIDER_FORMAT=openai`) để kết nối các máy chủ AI cục bộ hoặc từ xa:
 
 ```env
 AI_PROVIDER_FORMAT=openai
 OPENAI_API_KEY=your-api-key
-OPENAI_API_BASE=https://api.openai.com/v1
+OPENAI_API_BASE=http://localhost:11434/v1
 ```
 
-### Mức chất lượng ảnh (GPT Image)
+Giao diện **Cài đặt** tích hợp sẵn nút chọn nhanh 1 chạm và tự động dò danh sách mô hình (`/models`) cho:
 
-Khi mô hình tạo ảnh dùng API chuẩn OpenAI, chọn mức chất lượng tại **Cài đặt → Mô hình tạo ảnh → Chất lượng ảnh**. Tùy chọn này xuất hiện khi nhà cung cấp ảnh là OpenAI, Volcengine Agent Plan hoặc Codex (OpenAI OAuth) *và* mô hình thuộc dòng GPT Image (`gpt-image-*`, `chatgpt-image-*`); DALL·E, Seedream và các mô hình khác sẽ ẩn tùy chọn này.
+| Preset | Địa chỉ mặc định |
+|--------|------------------|
+| **Ollama** | `http://localhost:11434/v1` |
+| **LM Studio** | `http://localhost:1234/v1` |
+| **vLLM** | `http://localhost:8000/v1` |
+| **llama.cpp** | `http://localhost:8080/v1` |
+| **LocalAI** | `http://localhost:8080/v1` |
 
-| Mức chất lượng | Ý nghĩa |
-|----------------|---------|
-| `auto` | Mặc định; mô hình tự quyết định |
-| `low` / `medium` | Bản nháp chi phí thấp hơn |
-| `high` | Mức cao nhất của các thế hệ GPT Image trước |
-| `xhigh` / `max` | Dành riêng cho `gpt-image-2.5` trở lên; sắc nét hơn, thời gian xử lý lâu hơn |
+Bạn cũng có thể phối hợp riêng từng tác vụ (`TEXT_MODEL_SOURCE`, `IMAGE_MODEL_SOURCE`, `IMAGE_CAPTION_MODEL_SOURCE`), ví dụ dùng LLM tự host để viết dàn ý/mô tả và dùng Google Gemini để vẽ ảnh slide.
 
-Lưu ý:
+## Ngôn ngữ đầu ra & Giới hạn token văn bản
 
-- `gpt-image-2.5-flare` và `gpt-image-2.5-sunburst` hỗ trợ đủ 6 mức. `gpt-image-2`, `gpt-image-1.5`, `gpt-image-1` và `chatgpt-image-*` dừng ở mức `high`; nếu chọn `xhigh` / `max` hệ thống tự hạ về `high` và ghi cảnh báo.
-- Codex (OpenAI OAuth) đọc cùng thiết lập này: `auto` giữ mức `high` mặc định của Codex, trong khi `low` / `medium` / `high` và `xhigh` / `max` (bản 2.5) được chuyển tới công cụ `image_generation` của Codex.
-- `dall-e-3` luôn dùng `standard`; `dall-e-2` và Volcengine Seedream không nhận tham số chất lượng.
-- Về chi phí: các mức của dòng 2.5 rẻ hơn thế hệ 2.0 tương ứng (`2.5 high` xấp xỉ `gpt-image-2 medium`). Để giữ chất lượng tương đương `high` cũ, hãy chọn `max`.
-- Tên mô hình được nhận diện theo tiền tố `gpt-image` / `chatgpt-image` (bao gồm các snapshot có ngày tháng như `gpt-image-2.5-flare-2026-09-08`).
-- Có thể đặt mặc định qua biến môi trường: `IMAGE_QUALITY=high` (`auto` / `low` / `medium` / `high` / `xhigh` / `max`). Giá trị đã lưu trong Cài đặt luôn được ưu tiên khi khởi động lại.
+- **Ngôn ngữ đầu ra**: Đặt `OUTPUT_LANGUAGE=vi` (mặc định), `en` hoặc `auto` trong `.env` hoặc trong **Cài đặt**.
+- **Số token đầu ra tối đa**: Tại **Cài đặt → Cài đặt nâng cao → Cấu hình hiệu năng**, thiết lập **Số token đầu ra tối đa** (mặc định **32768**), hoặc đặt `TEXT_MAX_OUTPUT_TOKENS=32768` trong `.env` (`ANTHROPIC_MAX_TOKENS` vẫn được giữ làm dự phòng khi `TEXT_MAX_OUTPUT_TOKENS` chưa đặt).
 
-## SenseNova / SenseTime (Chuẩn OpenAI)
-
-Nhà cung cấp LazyLLM SenseNova cũ vẫn được duy trì. Các mô hình ảnh SenseNova U1 nên sử dụng đường dẫn chuẩn OpenAI: Banana Slides tự nhận diện tiền tố `sensenova-u1*` và chuyển sang endpoint JSON gốc của SenseNova (`/images/generations` và `/images/edits`).
-
-Giữ Gemini cho văn bản và chỉ định tuyến tạo ảnh qua SenseNova:
-
-```env
-AI_PROVIDER_FORMAT=gemini
-IMAGE_MODEL_SOURCE=openai
-IMAGE_API_KEY=your-sensenova-api-key
-IMAGE_API_BASE=https://token.sensenova.cn/v1
-IMAGE_MODEL=sensenova-u1.5-lite
-```
-
-Hoặc dùng chuẩn OpenAI cho toàn bộ ứng dụng:
-
-```env
-AI_PROVIDER_FORMAT=openai
-OPENAI_API_KEY=your-sensenova-api-key
-OPENAI_API_BASE=https://token.sensenova.cn/v1
-IMAGE_MODEL=sensenova-u1.5-lite
-```
-
-Lưu ý:
-
-- Dùng `https://token.sensenova.cn/v1`; endpoint cũ `https://api.sensenova.cn/compatible-mode/v1` không còn khả dụng.
-- `sensenova-u1.5-lite` hỗ trợ tạo ảnh từ văn bản và chỉnh sửa theo ảnh tham chiếu ở độ phân giải `1K / 2K / 4K`.
-- `sensenova-u1`, `sensenova-u1-fast` và `sensenova-u1.5-fast` dùng kích thước cố định và chưa hỗ trợ chỉnh sửa ảnh tham chiếu.
-
-## Volcengine AgentPlans
-
-Volcengine ModelArk AgentPlans hoạt động qua endpoint tương thích OpenAI. Chọn "Volcengine AgentPlans" trong Cài đặt hoặc cấu hình trong `.env`:
-
-```env
-AI_PROVIDER_FORMAT=volcengine
-VOLCENGINE_API_KEY=your-volcengine-api-key
-VOLCENGINE_API_BASE=https://ark.cn-beijing.volces.com/api/plan/v3
-```
-
-Lưu ý:
-
-- **Agent Plans yêu cầu khóa riêng**: khóa `ark-...` tạo trong Agent Plans console chỉ dùng cho endpoint `api/plan/v3`.
-- **Dùng đúng tên mô hình Agent Plans** (ví dụ `doubao-seed-2.1-turbo`, `kimi-k2.6`) và `doubao-seedream-5.0-lite` cho tạo ảnh.
-- Người dùng ModelArk tiêu chuẩn hãy chọn luồng Doubao với `api/v3`.
-
-## Vertex AI
-
-```env
-AI_PROVIDER_FORMAT=vertex
-VERTEX_PROJECT_ID=your-gcp-project-id
-VERTEX_LOCATION=global
-GOOGLE_APPLICATION_CREDENTIALS=./gcp-service-account.json
-```
-
-<Tip>
-  Dòng mô hình `gemini-3-*` yêu cầu đặt `VERTEX_LOCATION=global`.
-</Tip>
-
-## LazyLLM (Đa nhà cung cấp)
-
-Điều tuyến riêng biệt cho văn bản, hình ảnh và nhận diện ảnh:
-
-```env
-AI_PROVIDER_FORMAT=lazyllm
-TEXT_MODEL_SOURCE=deepseek
-IMAGE_MODEL_SOURCE=doubao
-IMAGE_CAPTION_MODEL_SOURCE=qwen
-```
-
-Khai báo API key tương ứng cho các nhà cung cấp bạn sử dụng:
-
-```env
-DOUBAO_API_KEY=your-key       # Volcengine
-DEEPSEEK_API_KEY=your-key     # DeepSeek
-QWEN_API_KEY=your-key         # Alibaba Qwen
-GLM_API_KEY=your-key          # Zhipu GLM
-SILICONFLOW_API_KEY=your-key  # SiliconFlow
-SENSENOVA_API_KEY=your-key    # SenseNova
-MINIMAX_API_KEY=your-key      # MiniMax
-KIMI_API_KEY=your-key         # Moonshot Kimi
-PPIO_API_KEY=your-key         # PPIO
-AIPING_API_KEY=your-key       # AIPing
-```
-
-Banana Slides đóng gói sẵn các SDK nhà cung cấp trực tuyến (`volcengine-python-sdk[ark]`, `dashscope`, `zhipuai`) và đăng ký tường minh trong bản đóng gói Desktop PyInstaller để tránh lỗi thiếu module động.
+Các lời gọi chuẩn OpenAI dùng `max_tokens` (riêng GPT-5 và `o1`/`o3`/`o4` dùng `max_completion_tokens`), Anthropic dùng `max_tokens`, còn Gemini/Vertex dùng `max_output_tokens`. Nếu mô tả dài bị cắt ngang, hãy tăng giá trị này.
 
 ## Biến môi trường Bảo mật, Cơ sở dữ liệu & Lưu trữ Production
 
@@ -164,26 +81,9 @@ Khi triển khai công khai (ví dụ theo [hướng dẫn Cloudflare + Supabase
 | `R2_ACCOUNT_ID` / `R2_BUCKET_NAME` | Khi dùng R2 | Account ID và tên bucket Cloudflare R2 mount vào `/app/uploads`. |
 | `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` | Khi dùng R2 | Thông tin R2 Account API Token quyền **Object Read & Write**. |
 
-## MinerU (Phân tích PDF)
-
-[MinerU](https://mineru.net) giúp trích xuất nội dung và hình ảnh PDF độ chính xác cao cho tài liệu tham khảo. Đăng ký token tại [mineru.net/apiManage/token](https://mineru.net/apiManage/token):
-
-```env
-MINERU_API_BASE=https://mineru.net
-MINERU_TOKEN=your-mineru-token
-```
-
-## Baidu API Key
-
-Để tăng chất lượng trích xuất chữ bằng OCR khi xuất Editable PPTX, tạo [IAM API Key](https://console.bce.baidu.com/iam/#/iam/apikey/list) tại Baidu Cloud:
-
-```env
-BAIDU_API_KEY=your-baidu-api-key
-```
-
 ## ElevenLabs (Giọng đọc Video thuyết minh)
 
-Mặc định tính năng xuất Video thuyết minh dùng [edge-tts](https://github.com/rany2/edge-tts) (giọng Microsoft Edge miễn phí, không cần API key). Bạn có thể chuyển sang [ElevenLabs](https://elevenlabs.io) nếu muốn giọng đọc tự nhiên hơn.
+Mặc định tính năng xuất Video thuyết minh dùng [edge-tts](https://github.com/rany2/edge-tts) (giọng Microsoft Edge miễn phí, không cần API key — hỗ trợ Tiếng Việt `vi-VN-HoaiMyNeural`, `vi-VN-NamMinhNeural` và Tiếng Anh `en-US-JennyNeural`). Bạn có thể chuyển sang [ElevenLabs](https://elevenlabs.io) nếu muốn giọng đọc tự nhiên hơn.
 
 **Cách lấy API key:**
 
@@ -205,6 +105,50 @@ ELEVENLABS_API_KEY=your-elevenlabs-api-key
   Gói miễn phí cấp 10.000 ký tự/tháng. Mỗi trang thuyết minh trung bình khoảng 200–500 ký tự (bộ 10 trang tốn ~2.000–5.000 ký tự/lần xuất).
 </Note>
 
+## Nhà cung cấp & Tùy chọn Backend nâng cao
+
+### Vertex AI
+
+```env
+AI_PROVIDER_FORMAT=vertex
+VERTEX_PROJECT_ID=your-gcp-project-id
+VERTEX_LOCATION=global
+GOOGLE_APPLICATION_CREDENTIALS=./gcp-service-account.json
+```
+
+<Tip>
+  Dòng mô hình `gemini-3-*` yêu cầu đặt `VERTEX_LOCATION=global`.
+</Tip>
+
+### Anthropic (Claude)
+
+```env
+AI_PROVIDER_FORMAT=anthropic
+ANTHROPIC_API_KEY=your-anthropic-api-key
+ANTHROPIC_API_BASE=https://api.anthropic.com
+```
+
+### MinerU (Phân tích PDF)
+
+Mặc định Banana Slides trích xuất PDF trực tiếp bằng `PyMuPDF` / `MarkItDown`. Với các tài liệu PDF học thuật phức tạp hoặc file scan, bạn có thể tùy chọn cấu hình thêm [MinerU](https://mineru.net) (đăng ký token tại [mineru.net/apiManage/token](https://mineru.net/apiManage/token)):
+
+```env
+MINERU_API_BASE=https://mineru.net
+MINERU_TOKEN=your-mineru-token
+```
+
+### Baidu API Key
+
+Xuất Editable PPTX mặc định sử dụng **Google Gemini Vision + OpenCV inpainting cục bộ** và hoạt động ngay không cần khóa ngoài. Nếu muốn dùng Baidu OCR làm tùy chọn dự phòng, tạo [IAM API Key](https://console.bce.baidu.com/iam/#/iam/apikey/list) tại Baidu Cloud và cấu hình:
+
+```env
+BAIDU_API_KEY=your-baidu-api-key
+```
+
+### Điều tuyến đa nhà cung cấp cũ (`volcengine` / `lazyllm`)
+
+Nếu triển khai nâng cao qua `.env` với các nhà cung cấp khu vực (Volcengine Ark, DeepSeek, Qwen, GLM, SiliconFlow, MiniMax, Kimi, SenseNova), tham khảo các biến `VOLCENGINE_*` và `LAZYLLM` trong tệp `.env.example` ở thư mục gốc mã nguồn.
+
 ## Ghi đè cấu hình khi chạy (Runtime Settings Override)
 
-Toàn bộ cấu hình AI ở trên đều có thể chỉnh ngay trong trang **Cài đặt** trên giao diện web. Cấu hình lưu trong cơ sở dữ liệu sẽ ghi đè giá trị `.env`; nhấn **Đặt lại mặc định** để khôi phục theo `.env`.
+Toàn bộ cấu hình AI chính ở trên đều có thể chỉnh ngay trong trang **Cài đặt** trên giao diện web. Cấu hình lưu trong cơ sở dữ liệu (hoặc bộ nhớ trình duyệt) sẽ ghi đè giá trị `.env`; nhấn **Đặt lại mặc định** để khôi phục theo `.env`.

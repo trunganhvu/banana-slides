@@ -267,7 +267,7 @@ const renderGalleryPage: PageRenderer = ({ t, showcaseIdx, setShowcaseIdx }) => 
       </div>
 
       <div className="text-center pt-4">
-        <a href="https://github.com/Anionex/banana-slides/issues/2" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm text-banana-600 hover:text-banana-700 font-medium">
+        <a href="https://docs.bananaslides.app/features/overview" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm text-banana-600 hover:text-banana-700 font-medium">
           <ExternalLink size={14} />
           {t('guide.galleryMore')}
         </a>

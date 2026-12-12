@@ -1,162 +1,72 @@
 ---
 title: "Configuration"
-description: "Environment variables and provider setup"
+description: "Environment variables, Google Gemini, self-hosted OpenAI-compatible LLMs, and production setup"
 ---
 
 # Configuration
 
 ## AI Provider
 
-Set `AI_PROVIDER_FORMAT` in `.env` to choose your provider:
+Banana Slides focuses on two primary provider workflows in the **Settings** UI, while keeping additional backend formats available via `.env`:
 
 | Format | Description |
 |--------|-------------|
-| `gemini` | Google Gemini API (default) |
-| `openai` | OpenAI-compatible API |
-| `volcengine` | Volcengine ModelArk AgentPlans (OpenAI-compatible) |
-| `vertex` | Google Cloud Vertex AI |
-| `lazyllm` | Multi-vendor Chinese model routing |
+| `gemini` | Google Gemini API (default — `gemini-3.5-flash-lite` for text/vision and `gemini-3.1-flash-lite-image` for slide images) |
+| `openai` | Self-hosted or OpenAI-compatible endpoint (Ollama, LM Studio, vLLM, llama.cpp, LocalAI, OpenAI) |
+| `vertex` | Google Cloud Vertex AI (backend `.env`) |
+| `anthropic` | Anthropic Claude API for text/vision (backend `.env`) |
+| `volcengine` / `lazyllm` | Optional legacy multi-vendor routing (backend `.env`) |
 
-## Text output limit
+::: info Client Key Storage (BYOK)
+In web mode, API keys and endpoint configurations are stored in your browser's local storage by default and sent per request, so each user can bring their own key without storing credentials on the server.
+:::
 
-Under **Settings → Advanced Settings → Performance Configuration**, set **Maximum Output Tokens** (default **32768**). This is a global limit for text generation and image understanding, including streaming outlines and descriptions. Saving takes effect on subsequent requests; resetting restores the environment default.
-
-Set `TEXT_MAX_OUTPUT_TOKENS=32768` in `.env` to change the environment default. Existing explicit `ANTHROPIC_MAX_TOKENS` values remain a legacy fallback when the new variable is unset. A saved UI value takes precedence.
-
-OpenAI-compatible calls use `max_tokens` (GPT-5 and o1/o3/o4 models use `max_completion_tokens`), Anthropic and LazyLLM use `max_tokens`, and Gemini/Vertex use `max_output_tokens`. Codex OAuth retains its server-side limit. The configured value is an upper bound, not a requested response length; model/provider limits still apply. A longer response can cost more and take longer. If an upstream default truncates long descriptions, increasing this value can allow them to finish.
-
-## Gemini (Default)
+## Google Gemini (Default)
 
 ```env
 AI_PROVIDER_FORMAT=gemini
 GOOGLE_API_KEY=your-api-key
 GOOGLE_API_BASE=https://generativelanguage.googleapis.com
+TEXT_MODEL=gemini-3.5-flash-lite
+IMAGE_MODEL=gemini-3.1-flash-lite-image
+IMAGE_CAPTION_MODEL=gemini-3.5-flash-lite
 ```
 
+- **Default image resolution**: `2K` (`1K` and `2K` are selectable in **Settings → Image Generation Model**).
+- **Zero-dependency Editable PPTX**: Google Gemini Vision paired with local OpenCV clean-background inpainting extracts slide text and rebuilds native `.pptx` shapes without requiring MinerU or Baidu OCR.
+
 ::: warning Warning
-The free tier of Gemini API only supports text generation, not image generation.
+The free tier of Gemini API supports text generation (`gemini-3.5-flash-lite`), while image generation (`gemini-3.1-flash-lite-image`) typically requires billing enabled on Google AI Studio.
 :::
 
-## OpenAI-Compatible
+## Self-Hosted & OpenAI-Compatible LLMs
+
+Switch the provider mode in **Settings** to **Self-Hosted / OpenAI-Compatible** (`AI_PROVIDER_FORMAT=openai`) to connect any local or remote OpenAI-compatible server:
 
 ```env
 AI_PROVIDER_FORMAT=openai
 OPENAI_API_KEY=your-api-key
-OPENAI_API_BASE=https://api.openai.com/v1
+OPENAI_API_BASE=http://localhost:11434/v1
 ```
 
-### Image quality tier (GPT Image)
+In the **Settings** UI, 1-click presets and automatic `/models` discovery are built in for:
 
-When the image model is served over an OpenAI-compatible API, pick the generation quality under Settings → Image Generation Model → Image Quality. The control appears when the image provider is OpenAI, Volcengine Agent Plan or Codex (OpenAI OAuth) *and* the model belongs to the GPT Image family (`gpt-image-*`, `chatgpt-image-*`); DALL·E, Seedream and other models hide it because the tier has no effect there. Codex talks to the Responses API, so it shows no images/chat protocol option.
+| Preset | Default Base URL |
+|--------|------------------|
+| **Ollama** | `http://localhost:11434/v1` |
+| **LM Studio** | `http://localhost:1234/v1` |
+| **vLLM** | `http://localhost:8000/v1` |
+| **llama.cpp** | `http://localhost:8080/v1` |
+| **LocalAI** | `http://localhost:8080/v1` |
 
-| Tier | Meaning |
-| --- | --- |
-| `auto` | Default; the model decides |
-| `low` / `medium` | Cheaper drafts |
-| `high` | Top tier of earlier GPT Image models |
-| `xhigh` / `max` | `gpt-image-2.5` and newer only; higher quality, longer generation |
+You can also mix providers per task (`TEXT_MODEL_SOURCE`, `IMAGE_MODEL_SOURCE`, `IMAGE_CAPTION_MODEL_SOURCE`), for example using a self-hosted LLM for text outlines while routing slide image generation to Google Gemini.
 
-Notes:
+## Output Language & Text Output Limit
 
-- `gpt-image-2.5-flare` and `gpt-image-2.5-sunburst` accept all six tiers. `gpt-image-2`, `gpt-image-1.5`, `gpt-image-1`, and `chatgpt-image-*` stop at `high`; selecting `xhigh` / `max` falls back to `high` and logs a warning.
-- Codex (OpenAI OAuth) reads the same setting: `auto` keeps Codex's historical `high`, while `low` / `medium` / `high` and the 2.5 `xhigh` / `max` tiers are forwarded to the Codex `image_generation` tool; `xhigh` / `max` still fall back to `high` on older models.
-- `dall-e-3` always uses `standard`; `dall-e-2` and Volcengine Seedream receive no quality parameter.
-- Cost note: the 2.5 tiers sit lower than their 2.0 counterparts (2.5 `high` costs roughly what `gpt-image-2` `medium` used to). To keep the old `high` look, select `max`, which costs about what the old `high` did.
-- Model names are matched by the `gpt-image` / `chatgpt-image` prefix, so dated snapshots such as `gpt-image-2.5-flare-2026-09-08` also route to the images API automatically.
-- You can set the default through the environment instead: `IMAGE_QUALITY=high` (one of `auto` / `low` / `medium` / `high` / `xhigh` / `max`). A value saved in Settings — including an explicit `auto` — takes precedence and survives restarts; the environment is only used until the first save.
+- **Output Language**: Set `OUTPUT_LANGUAGE=vi` (default), `en`, or `auto` in `.env` or **Settings**.
+- **Maximum Output Tokens**: Under **Settings → Advanced Settings → Performance Configuration**, set **Maximum Output Tokens** (default **32768**), or set `TEXT_MAX_OUTPUT_TOKENS=32768` in `.env` (`ANTHROPIC_MAX_TOKENS` remains a fallback when `TEXT_MAX_OUTPUT_TOKENS` is unset).
 
-## SenseNova / SenseTime (OpenAI-Compatible)
-
-The legacy `SenseNova` LazyLLM provider remains available, and the default provider is unchanged. SenseNova U1 image models should use the OpenAI-compatible path: Banana Slides recognizes `sensenova-u1*` model names and switches to SenseNova's native JSON endpoints (`/images/generations` and `/images/edits`) instead of the OpenAI SDK's multipart `images.edit` request.
-
-Keep Gemini for text and route only image generation through SenseNova:
-
-```env
-AI_PROVIDER_FORMAT=gemini
-IMAGE_MODEL_SOURCE=openai
-IMAGE_API_KEY=your-sensenova-api-key
-IMAGE_API_BASE=https://token.sensenova.cn/v1
-IMAGE_MODEL=sensenova-u1.5-lite
-```
-
-To use the OpenAI-compatible format for the whole app:
-
-```env
-AI_PROVIDER_FORMAT=openai
-OPENAI_API_KEY=your-sensenova-api-key
-OPENAI_API_BASE=https://token.sensenova.cn/v1
-IMAGE_MODEL=sensenova-u1.5-lite
-```
-
-Notes:
-
-- Use `https://token.sensenova.cn/v1`; the old `https://api.sensenova.cn/compatible-mode/v1` endpoint is unavailable.
-- `sensenova-u1.5-lite` supports text-to-image and reference-image editing with `1K / 2K / 4K`.
-- `sensenova-u1`, `sensenova-u1-fast`, and `sensenova-u1.5-fast` use fixed-size text-to-image presets and do not support reference-image editing in this release.
-- Set `IMAGE_MODEL_SOURCE=openai` for image requests. Existing LazyLLM `sensenova` configurations remain supported and are not deleted.
-
-## Volcengine AgentPlans
-
-Volcengine ModelArk AgentPlans can be used through an OpenAI-compatible endpoint. Select "Volcengine AgentPlans" in Settings, or configure `.env`:
-
-```env
-AI_PROVIDER_FORMAT=volcengine
-VOLCENGINE_API_KEY=your-volcengine-api-key
-VOLCENGINE_API_BASE=https://ark.cn-beijing.volces.com/api/plan/v3
-```
-
-Notes:
-
-- **Agent Plans requires a dedicated API key**: the `ark-...` key created in the Agent Plans console only works against the `api/plan/v3` endpoint; a standard ModelArk key and the `api/v3` endpoint are not interchangeable.
-- **Use Agent Plans model names** (e.g. `doubao-seed-2.1-turbo`, `kimi-k2.6`) and `doubao-seedream-5.0-lite` for image generation; standard ModelArk endpoint IDs (e.g. `doubao-seed-2-1-pro-260628`) do not exist on Agent Plans.
-- Selecting "Volcengine AgentPlans" in Settings prefills the Agent Plans base URL and recommended models; standard ModelArk users should use the "Doubao" path with `api/v3`.
-
-The generic API Key field in Settings can still override the API key, while the Base URL is managed automatically.
-
-## Vertex AI
-
-```env
-AI_PROVIDER_FORMAT=vertex
-VERTEX_PROJECT_ID=your-gcp-project-id
-VERTEX_LOCATION=global
-GOOGLE_APPLICATION_CREDENTIALS=./gcp-service-account.json
-```
-
-::: tip Tip
-`gemini-3-*` series models require `VERTEX_LOCATION=global`.
-:::
-
-## LazyLLM (Multi-Vendor)
-
-Routes requests to different Chinese AI vendors for text, image, and caption tasks:
-
-```env
-AI_PROVIDER_FORMAT=lazyllm
-TEXT_MODEL_SOURCE=deepseek
-IMAGE_MODEL_SOURCE=doubao
-IMAGE_CAPTION_MODEL_SOURCE=qwen
-```
-
-Set API keys for the vendors you use:
-
-```env
-DOUBAO_API_KEY=your-key       # Volcengine
-DEEPSEEK_API_KEY=your-key     # DeepSeek
-QWEN_API_KEY=your-key         # Alibaba Qwen
-GLM_API_KEY=your-key          # Zhipu GLM
-SILICONFLOW_API_KEY=your-key  # SiliconFlow
-SENSENOVA_API_KEY=your-key    # SenseNova
-MINIMAX_API_KEY=your-key      # MiniMax
-KIMI_API_KEY=your-key         # Moonshot Kimi
-PPIO_API_KEY=your-key         # PPIO
-AIPING_API_KEY=your-key       # AIPing
-```
-
-Banana Slides explicitly packages the LazyLLM online provider SDKs for domestic vendors:
-`volcengine-python-sdk[ark]` for Doubao/Volcengine, `dashscope` for Qwen/Wanxiang, and `zhipuai` for GLM/Zhipu.
-LazyLLM source provides `lazyllm install online-advanced`, but the current PyPI wheel may not publish that group as a standard extra; Docker and prebuilt images therefore rely on these explicit dependencies.
-
-Desktop builds (PyInstaller) explicitly collect and register every LazyLLM online vendor (qwen, doubao, deepseek, glm, kimi, minimax, sensenova, siliconflow, ppio, aiping, openai). LazyLLM discovers suppliers dynamically via `pkgutil.iter_modules`, which can fail inside a packaged runtime and cause `Unsupported source: xxx`; Banana Slides imports every supplier module explicitly when a provider is constructed and validates the configured vendor name (bundling the vendor SDKs - dashscope, zhipuai, volcenginesdkarkruntime, PyJWT - as well), so no extra configuration is needed.
+OpenAI-compatible calls use `max_tokens` (`max_completion_tokens` for GPT-5 and `o1`/`o3`/`o4` reasoning models), Anthropic uses `max_tokens`, and Gemini/Vertex use `max_output_tokens`. If long slide descriptions truncate mid-response, increase this ceiling.
 
 ## Production Auth, Database & Storage Variables
 
@@ -173,26 +83,9 @@ When deploying Banana Slides publicly (for example via [Cloudflare + Supabase](/
 | `R2_ACCOUNT_ID` / `R2_BUCKET_NAME` | Container R2 | Cloudflare R2 account ID and bucket name mounted to `/app/uploads` via `tigrisfs`. |
 | `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` | Container R2 | Cloudflare R2 S3-compatible token credentials with Object Read & Write access. |
 
-## MinerU (PDF Parsing)
-
-[MinerU](https://mineru.net) provides high-quality PDF parsing for reference file uploads. [Apply for a MinerU token here](https://mineru.net/apiManage/token).
-
-```env
-MINERU_API_BASE=https://mineru.net
-MINERU_TOKEN=your-mineru-token
-```
-
-## Baidu API Key
-
-For enhanced editable PPTX export with OCR-based text extraction, apply for an [IAM API Key](https://console.bce.baidu.com/iam/#/iam/apikey/list) from Baidu Cloud (generous free tier available):
-
-```env
-BAIDU_API_KEY=your-baidu-api-key
-```
-
 ## ElevenLabs (Narration Video TTS)
 
-By default, narration videos use [edge-tts](https://github.com/rany2/edge-tts) (Microsoft Edge voices, free, no API key required). You can switch to [ElevenLabs](https://elevenlabs.io) for higher-quality, more natural-sounding voices.
+By default, narration videos use [edge-tts](https://github.com/rany2/edge-tts) (Microsoft Edge voices, free, no API key required — including Vietnamese `vi-VN-HoaiMyNeural` / `vi-VN-NamMinhNeural` and English `en-US-JennyNeural`). You can switch to [ElevenLabs](https://elevenlabs.io) for higher-quality, more natural-sounding voices.
 
 **How to get an API key:**
 
@@ -214,6 +107,52 @@ ELEVENLABS_API_KEY=your-elevenlabs-api-key
 The free tier provides 10,000 characters per month. Each page of narration typically uses 200–500 characters. A 10-page presentation costs roughly 2,000–5,000 characters per export.
 :::
 
+## Optional & Advanced Backend Providers
+
+### Vertex AI
+
+```env
+AI_PROVIDER_FORMAT=vertex
+VERTEX_PROJECT_ID=your-gcp-project-id
+VERTEX_LOCATION=global
+GOOGLE_APPLICATION_CREDENTIALS=./gcp-service-account.json
+```
+
+::: tip Tip
+`gemini-3-*` series models require `VERTEX_LOCATION=global`.
+:::
+
+### Anthropic (Claude)
+
+```env
+AI_PROVIDER_FORMAT=anthropic
+ANTHROPIC_API_KEY=your-anthropic-api-key
+ANTHROPIC_API_BASE=https://api.anthropic.com
+```
+
+### MinerU (PDF Parsing)
+
+By default, Banana Slides parses PDFs locally with `PyMuPDF` / `MarkItDown`. For complex academic or scanned PDFs, you can optionally configure [MinerU](https://mineru.net) ([apply for a token](https://mineru.net/apiManage/token)):
+
+```env
+MINERU_API_BASE=https://mineru.net
+MINERU_TOKEN=your-mineru-token
+```
+
+### Baidu API Key
+
+Editable PPTX export uses **Google Gemini Vision + local OpenCV inpainting** by default with zero external OCR setup. If you prefer Baidu OCR as an optional fallback, set:
+
+```env
+BAIDU_API_KEY=your-baidu-api-key
+```
+
+You can create one via the [Baidu Cloud IAM console](https://console.bce.baidu.com/iam/#/iam/apikey/list).
+
+### Legacy Multi-Vendor Routing (`volcengine` / `lazyllm`)
+
+For advanced `.env`-only deployments that route text, image, and caption calls to regional providers (Volcengine Ark, DeepSeek, Qwen, GLM, SiliconFlow, MiniMax, Kimi, SenseNova), see `.env.example` in the repository root for `VOLCENGINE_*` and `LAZYLLM` variables.
+
 ## Runtime Settings Override
 
-All of the above can also be configured via the web UI's Settings page. Settings configured there are stored in the database and override `.env` values. Use "Reset to Default" in Settings to revert to `.env` values.
+All primary AI settings can be configured directly via the web UI's **Settings** modal/page. Values saved there override `.env` defaults; click **Reset to Default** in Settings to revert to `.env` values.

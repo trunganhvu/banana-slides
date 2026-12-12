@@ -34,21 +34,20 @@ curl -fsSL https://get.docker.com | sh
 </Tab>
 </Tabs>
 
-### Bước 2: Tải cấu hình và khởi chạy
+### Bước 2: Tải mã nguồn và khởi chạy
 
-Tạo thư mục mới, di chuyển vào thư mục đó và tải các tệp cấu hình để chạy dịch vụ:
+Clone repository về máy, tạo tệp `.env` và dựng container trực tiếp từ mã nguồn:
 
 ```bash
-mkdir banana-slides && cd banana-slides && \
-curl -O https://raw.githubusercontent.com/trunganhvu/banana-slides/main/docker-compose.prod.yml && \
-curl -O https://raw.githubusercontent.com/trunganhvu/banana-slides/main/.env.example && \
+git clone https://github.com/trunganhvu/banana-slides
+cd banana-slides
 cp .env.example .env
 ```
 
-Mở tệp `.env` để điền API Key của bạn (xem [Cấu hình](/vi/configuration)), sau đó khởi chạy:
+Mở tệp `.env` để điền API Key của bạn (xem [Cấu hình](/vi/configuration)), sau đó dựng và khởi chạy:
 
 ```bash
-docker compose -f docker-compose.prod.yml up -d
+docker compose up -d --build
 ```
 
 ::: info Ghi chú
@@ -70,8 +69,7 @@ Cổng mặc định là `3011` (Frontend) và `5011` (Backend). Để thay đ�
 Trong ứng dụng, mở **Cài đặt → Giới thiệu → Kiểm tra cập nhật** để đối chiếu mã SHA phiên bản hiện tại với bản mới nhất. Phiên bản chạy từ mã nguồn cục bộ cũng kiểm tra theo Git SHA hiện hành.
 
 ```bash
-docker compose -f docker-compose.prod.yml pull && \
-docker compose -f docker-compose.prod.yml up -d
+git pull && docker compose up -d --build
 ```
 
 ## Xem nhật ký hoạt động (Logs)
