@@ -1,0 +1,16 @@
+{
+  "name": "banana-slides-docs",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Self-hosted VitePress documentation site for Banana Slides (docs.bananaslides.app)",
+  "scripts": {
+    "dev": "vitepress dev",
+    "build": "vitepress build",
+    "preview": "vitepress preview"
+  },
+  "devDependencies": {
+    "vitepress": "^1.6.3",
+    "vue": "^3.5.13"
+  }
+}

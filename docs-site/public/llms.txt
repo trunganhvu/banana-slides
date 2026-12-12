@@ -1,0 +1,33 @@
+# Banana Slides Documentation
+
+> Official self-hosted documentation for Banana Slides (https://bananaslides.app), an AI-native presentation generator that turns prompts, outlines, and PDF/DOCX/PPTX files into 100% editable PowerPoint (.pptx) decks.
+
+## English Documentation
+
+- [Overview](https://docs.bananaslides.app/): Core workflow and capabilities overview.
+- [Quick Start](https://docs.bananaslides.app/quickstart): Docker Compose and source installation in 5 minutes.
+- [Banana Slides vs Gamma AI, Canva & Tome](https://docs.bananaslides.app/comparison): Feature comparison highlighting native editable PPTX export, two-stage outlines, region inpainting, and self-hosting.
+- [Cloud Deployment](https://docs.bananaslides.app/deployment): Host on Cloudflare Pages, Cloudflare Containers, R2, and Supabase PostgreSQL.
+- [Configuration](https://docs.bananaslides.app/configuration): AI providers (Gemini / OpenAI-compatible), Google OAuth, and runtime environment variables.
+- [Desktop App](https://docs.bananaslides.app/features/desktop): Native desktop package overview.
+- [Creating a Presentation](https://docs.bananaslides.app/features/creation): 4 creation modes (Idea, Outline, Descriptions, Renovate PPT).
+- [Edit the Outline](https://docs.bananaslides.app/features/outline): Two-stage outline editor and AI structuring.
+- [Write Descriptions](https://docs.bananaslides.app/features/descriptions): Per-page slide content and layout annotations.
+- [Per-Page Templates](https://docs.bananaslides.app/features/templates): Unified and independent per-page design templates.
+- [Generate & Refine Images](https://docs.bananaslides.app/features/images): Batch generation, conversational edits, region inpainting, and version history.
+- [Materials & Files](https://docs.bananaslides.app/features/materials): Upload PDF, DOCX, PPTX, TXT, and Markdown reference files.
+- [Export Options](https://docs.bananaslides.app/features/export): Export native editable PPTX, PDF, images, and narrated video.
+- [Import & Export Format](https://docs.bananaslides.app/features/import-export): Human-readable Markdown outline and description specification.
+- [CLI Tool](https://docs.bananaslides.app/cli): Command-line automation and Agent Skills integration.
+- [Manage Projects](https://docs.bananaslides.app/history): Project workspace management.
+- [Features Overview](https://docs.bananaslides.app/features/overview): Summary of all product capabilities.
+- [FAQ](https://docs.bananaslides.app/faq): Frequently asked questions.
+
+## Tài liệu Tiếng Việt
+
+- [Tổng quan Banana Slides](https://docs.bananaslides.app/vi/): Giới thiệu tổng quan và quy trình sử dụng.
+- [Bắt đầu nhanh](https://docs.bananaslides.app/vi/quickstart): Cài đặt nhanh bằng Docker hoặc mã nguồn.
+- [Triển khai Cloud](https://docs.bananaslides.app/vi/deployment): Hướng dẫn triển khai trên Cloudflare Pages, Containers, R2 và Supabase PostgreSQL.
+- [Cấu hình](https://docs.bananaslides.app/vi/configuration): Thiết lập khóa API AI, biến môi trường và xác thực.
+- [Công cụ dòng lệnh (CLI)](https://docs.bananaslides.app/vi/cli): Thao tác tự động hóa qua CLI.
+- [Câu hỏi thường gặp (FAQ)](https://docs.bananaslides.app/vi/faq): Giải đáp thắc mắc phổ biến.
