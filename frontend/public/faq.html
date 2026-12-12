@@ -41,6 +41,16 @@
         "@type": "Question",
         "name": "Tôi có thể sửa riêng 1 slide bị lệch ý mà không tạo lại từ đầu không?",
         "acceptedAnswer": { "@type": "Answer", "text": "Có. Bạn có thể nhập lệnh chỉnh sửa trực tiếp cho trang slide cụ thể hoặc dùng tính năng khoanh vùng vẽ lại vùng cần thay đổi." }
+      },
+      {
+        "@type": "Question",
+        "name": "Dữ liệu tài liệu và đăng nhập Google SSO được bảo mật như thế nào?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Google SSO chỉ xác thực phiên người dùng để lưu dự án cá nhân; dàn ý và tệp tải lên chỉ được xử lý phục vụ tạo và xuất slide của riêng bạn." }
+      },
+      {
+        "@type": "Question",
+        "name": "Banana Slides khác gì so với Gamma AI hay Canva khi xuất sang PowerPoint?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Banana Slides kiểm soát cấu trúc 2 bước qua trình biên tập dàn ý trước khi render và ưu tiên xuất tệp .pptx tách lớp chỉnh sửa được chữ thay vì kẹt ở thẻ web hay ảnh tĩnh." }
       }
     ]
   }
@@ -85,7 +95,25 @@
         <p>Bên cạnh <code>.pptx</code>, Banana Slides hỗ trợ xuất tài liệu <code>.pdf</code> gọn nhẹ phục vụ gửi email, trình chiếu hoặc in ấn chất lượng cao.</p>
 
         <h2>6. Tôi cần hỗ trợ kỹ thuật hoặc góp ý tính năng thì liên hệ ở đâu?</h2>
-        <p>Vui lòng xem thông tin liên hệ chính thức tại trang <a href="/contact" style="color:var(--accent-dark);font-weight:600;">Liên hệ Banana Slides</a>.</p>
+        <p>Vui lòng xem thông tin liên hệ chính thức tại trang <a href="/contact" style="color:var(--accent-dark);font-weight:600;">Liên hệ Banana Slides</a> hoặc đọc tài liệu API / triển khai tại <a href="https://docs.bananaslides.app" style="color:var(--accent-dark);font-weight:600;">docs.bananaslides.app</a>.</p>
+
+        <h2>7. Dữ liệu tài liệu tải lên và thông tin đăng nhập Google SSO được xử lý ra sao?</h2>
+        <p>Khi bạn đăng nhập bằng Google SSO, hệ thống chỉ ghi nhận thông tin định danh cơ bản (email, tên hiển thị, ảnh đại diện) để quản lý dự án slide của bạn. Nội dung dàn ý, câu lệnh (prompt) và tài liệu PDF/DOCX tải lên chỉ được dùng cho yêu cầu dựng và xuất tệp của bạn, chi tiết xem tại <a href="/privacy" style="color:var(--accent-dark);font-weight:600;">Chính sách Bảo mật</a>.</p>
+
+        <h2>8. Làm sao để AI tạo đúng số lượng slide và giữ nguyên số liệu quan trọng?</h2>
+        <p>Ở bước đầu vào, bạn nên dùng công thức 4 thành phần: <em>Chủ đề + Khán giả mục tiêu + Mục tiêu buổi họp + Số trang cố định</em> (ví dụ: "10 slide báo cáo doanh thu Q4 giữ nguyên bảng số liệu Mục 2"). Sau khi AI sinh ra dàn ý ở bước trung gian, hãy rà lại tiêu đề từng trang trước khi bấm render đồ họa hàng loạt.</p>
+
+        <h2>9. Công cụ Khoanh vùng vẽ lại (Region Inpainting) dùng khi nào hiệu quả nhất?</h2>
+        <p>Khi bố cục chữ và con số trên một trang slide đã chuẩn nhưng minh họa hoặc biểu đồ minh họa ở một góc chưa hợp mắt, bạn chỉ cần khoanh đúng vùng ảnh đó để AI vẽ lại phần hình ảnh mới mà không làm nhảy cỡ chữ hay mất nội dung phần còn lại.</p>
+
+        <h2>10. Banana Slides có 4 phong cách thiết kế nào sẵn có?</h2>
+        <p>Ứng dụng tích hợp sẵn 4 bộ chủ đề 16:9 đồng bộ phông chữ tiếng Việt có dấu: <strong>Apple Liquid Glass</strong> (hiện đại cho demo sản phẩm &amp; pitch deck), <strong>Minimalist Clean</strong> (tối giản nhiều khoảng trắng), <strong>Vibrant Infographic</strong> (trực quan biểu đồ/timeline cho bài giảng) và <strong>Corporate Consulting</strong> (lưới chặt chẽ cho báo cáo ban lãnh đạo).</p>
+
+        <h2>11. Điểm khác biệt chính giữa Banana Slides với Gamma AI hoặc Canva?</h2>
+        <p>Gamma và các công cụ thiết kế dạng thẻ web thường tối ưu việc chia sẻ đường link xem trên trình duyệt nhưng dễ bị xô lệch khung chữ khi tải về PowerPoint. Banana Slides tập trung vào quy trình kiểm soát dàn ý 2 bước, chỉnh sửa cục bộ từng slide và xuất tệp <code>.pptx</code> gốc phục vụ làm việc trực tiếp trong Microsoft PowerPoint.</p>
+
+        <h2>12. Người mới bắt đầu nên chọn định dạng xuất PPTX hay PDF?</h2>
+        <p>Nếu bạn còn cần đồng nghiệp góp ý chỉnh số liệu, thêm logo công ty hoặc trình bày trên máy văn phòng, hãy tải về tệp PowerPoint (<code>.pptx</code>) để chỉnh sửa tự do. Sau khi đã chốt phiên bản cuối cùng và cần gửi qua email hoặc Zalo cho đối tác xem trên điện thoại, bạn có thể xuất thêm một bản <code>.pdf</code> gọn nhẹ nhằm cố định 100% bố cục ở mọi thiết bị.</p>
 
         <div class="callout">
           <a href="/" class="cta-btn">Quay Lại Banana Slides &rarr;</a>
