@@ -57,6 +57,9 @@
 !docs/desktop-handover.md
 !docs/deploy-cloudflare-supabase.md
 !docs/logo/**
+!docs-site/**/*.md
+!docs-site/public/**/*.png
+!docs-site/public/**/*.svg
 !.github/**/*.md
 *.pyc
 .env
