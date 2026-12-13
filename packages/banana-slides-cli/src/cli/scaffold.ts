@@ -48,7 +48,7 @@ export function createStarterDeck(options: StarterDeckOptions = {}): DeckSpec {
           kicker: 'BANANA SLIDES CLI',
           title: topic,
           subtitle: motion.summaryVi,
-          bullets: ['52 bộ dữ liệu UI/UX Pro Max', '18+ phong cách hoạt ảnh & Parallax', 'Xuất HTML5 & PPTX chỉnh sửa 100%'],
+          bullets: ['52 bộ dữ liệu UI/UX Pro Max', '21+ phong cách hoạt ảnh & Parallax', 'Xuất HTML5 & PPTX chỉnh sửa 100%'],
           notes: 'Slide mở đầu giới thiệu chủ đề và phong cách chuyển động chủ đạo.',
         },
         {
@@ -57,7 +57,7 @@ export function createStarterDeck(options: StarterDeckOptions = {}): DeckSpec {
           title: 'Hiệu quả trình bày trực quan',
           metrics: [
             { value: '52', label: 'Bộ tri thức thiết kế', delta: 'UI/UX Pro Max' },
-            { value: '18+', label: 'Phong cách hoạt ảnh', delta: '+ Prompt tùy biến' },
+            { value: '21+', label: 'Phong cách hoạt ảnh', delta: '+ Prompt tùy biến' },
             { value: '100%', label: 'PPTX chỉnh sửa gốc', delta: 'Morph Parallax' },
           ],
           notes: 'Trình bày các con số định lượng nổi bật để tạo sức thuyết phục.',
@@ -95,7 +95,7 @@ export function createStarterDeck(options: StarterDeckOptions = {}): DeckSpec {
           timeline: [
             { period: 'BƯỚC 01', title: 'Tổng hợp Design System', detail: 'Chạy lệnh design-system theo lĩnh vực.' },
             { period: 'BƯỚC 02', title: 'Chọn hoặc mô tả Motion', detail: 'Dùng preset có sẵn hoặc prompt tự nhiên.' },
-            { period: 'BƯỚC 03', title: 'Kiểm định DeckSpec', detail: 'Kiểm tra schema và chuẩn tương phản.' },
+            { period: 'BƯỚC 03', title: 'Kiểm định DeckSpec', detail: 'Kiểm tra schema, dữ liệu và chuẩn tương phản WCAG.' },
             { period: 'BƯỚC 04', title: 'Xuất HTML5 & PPTX', detail: 'Tạo sản phẩm trình chiếu tức thì.' },
           ],
           notes: 'Tóm gọn quy trình làm việc cho cả con người và AI Agent.',
@@ -139,7 +139,7 @@ export function createStarterDeck(options: StarterDeckOptions = {}): DeckSpec {
         kicker: 'BANANA SLIDES CLI',
         title: topic,
         subtitle: motion.summary,
-        bullets: ['52 UI/UX Pro Max Datasets', '18+ Motion & Parallax Styles', 'HTML5 & 100% Editable PPTX'],
+        bullets: ['52 UI/UX Pro Max Datasets', '21+ Motion & Parallax Styles', 'HTML5 & 100% Editable PPTX'],
         notes: 'Opening slide introducing the topic and curated motion language.',
       },
       {
@@ -148,7 +148,7 @@ export function createStarterDeck(options: StarterDeckOptions = {}): DeckSpec {
         title: 'Deterministic Presentation Intelligence',
         metrics: [
           { value: '52', label: 'Design Datasets', delta: 'Full UI/UX Pro Max' },
-          { value: '18+', label: 'Motion Presets', delta: '+ Prompt Synthesis' },
+          { value: '21+', label: 'Motion Presets', delta: '+ Prompt Synthesis' },
           { value: '100%', label: 'Editable PPTX', delta: 'Morph Parallax OOXML' },
         ],
         notes: 'Highlight measurable toolkit capabilities with high-contrast KPI cards.',
@@ -185,7 +185,7 @@ export function createStarterDeck(options: StarterDeckOptions = {}): DeckSpec {
         title: 'Four-Step Textbook Pipeline',
         timeline: [
           { period: 'STEP 01', title: 'Synthesize System', detail: 'Query UI/UX Pro Max for palette, fonts, and narrative arc.' },
-          { period: 'STEP 02', title: 'Resolve Motion', detail: 'Pick one of 18 presets or describe custom animations.' },
+          { period: 'STEP 02', title: 'Resolve Motion', detail: 'Pick one of 21 presets or describe custom animations.' },
           { period: 'STEP 03', title: 'Validate Spec', detail: 'Run Zod schema and presentation readability checks.' },
           { period: 'STEP 04', title: 'Build HTML & PPTX', detail: 'Emit single-file HTML5 and OOXML-animated PPTX.' },
         ],

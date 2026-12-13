@@ -22,7 +22,11 @@ describe('Motion, Transition, Animation & Parallax Engine', () => {
       'cinema',
       'lego',
       'minimalist',
+      'corporate-board',
+      'mba-case',
+      'keynote-seminar',
     ];
+    expect(presets.length).toBeGreaterThanOrEqual(21);
     for (const id of requiredIds) {
       expect(findMotionPreset(id), `Missing preset: ${id}`).toBeDefined();
     }
@@ -104,5 +108,29 @@ describe('Motion, Transition, Animation & Parallax Engine', () => {
     const reResolved = resolveMotion(deck.motion);
     expect(reResolved.matchedSignals).toContain('tempo:slow');
     expect(reResolved.parallax.intensity).toBeGreaterThanOrEqual(0.85);
+  });
+
+  it('prevents substring hijacks on Enterprise/MBA/Seminar prompts and honors per-slide parallax/click triggers', () => {
+    // Previously "sustainable" -> "ai" (tech) and "ecosystem" -> "stem"/"eco" tied with "executive"
+    const seminar = resolveMotion('Executive Seminar on Sustainable Ecosystem Growth');
+    expect(seminar.id).toBe('custom-keynote-seminar');
+    expect(seminar.transition).not.toBe('glitch');
+
+    // Previously "bài" & "đại" matched "ai" -> tech
+    const agm = resolveMotion('Bài thuyết trình đại hội cổ đông thường niên');
+    expect(agm.id).toBe('custom-corporate-board');
+
+    const mba = resolveMotion('MBA Case Study Valuation and Strategic Options');
+    expect(mba.id).toBe('custom-mba-case');
+
+    // parallaxEnabled: false MUST also turn off PPTX Morph parallax unless explicitly overridden
+    const noParallax = resolveMotion({
+      preset: 'tech',
+      parallaxEnabled: false,
+      pptxTrigger: 'click',
+    });
+    expect(noParallax.parallax.enabled).toBe(false);
+    expect(noParallax.parallax.pptxMorphParallax).toBe(false);
+    expect(noParallax.pptxTrigger).toBe('click');
   });
 });

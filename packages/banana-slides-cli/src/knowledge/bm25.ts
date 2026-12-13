@@ -12,8 +12,23 @@ const STOPWORDS = new Set([
 ]);
 
 const BILINGUAL_SYNONYMS: Record<string, string> = {
-  'tai chinh': 'fintech finance banking',
-  'ngan hang': 'banking fintech finance',
+  'tai chinh': 'corporate finance banking financial reporting',
+  'bao cao tai chinh': 'corporate financial quarterly business review boardroom reporting',
+  'ngan hang': 'banking corporate finance',
+  'doanh nghiep': 'enterprise corporate boardroom executive governance',
+  'tap doan': 'enterprise corporate conglomerate boardroom qbr',
+  'hoi dong quan tri': 'board meeting governance executive quarterly review',
+  'dai hoi co dong': 'shareholder annual meeting board governance corporate',
+  'quan tri rui ro': 'enterprise risk management governance compliance boardroom',
+  'mba': 'case study strategy consulting valuation executive analysis framework',
+  'chien luoc': 'strategy consulting competitive analysis roadmap executive',
+  'dinh gia': 'valuation financial analysis mba investment metrics',
+  'hoi thao': 'seminar conference keynote workshop talk leadership',
+  'seminar': 'conference talk keynote workshop presentation leadership',
+  'dien thuyet': 'keynote conference talk storytelling stage presentation',
+  'toa dam': 'seminar panel forum conference discussion',
+  'dao tao': 'workshop training education seminar learning',
+  'qbr': 'quarterly business review boardroom executive kpi metrics',
   'cong nghe': 'tech technology saas software ai',
   'tri tue nhan tao': 'ai artificial intelligence machine learning',
   'y te': 'healthcare medical clinic hospital',
@@ -35,18 +50,23 @@ const BILINGUAL_SYNONYMS: Record<string, string> = {
   'bieu do': 'chart graph data visualization',
   'bo cuc': 'layout grid bento split cards',
   'mau sac': 'color palette theme contrast',
-  'chu': 'typography font pairing serif sans',
+  'phong chu': 'typography font pairing serif sans',
+  'font chu': 'typography font pairing serif sans',
+  'kieu chu': 'typography font pairing serif sans',
   'hoat anh': 'animation motion transition parallax gsap',
   'a11y': 'accessibility contrast wcag',
   'dark-mode': 'dark theme midnight oled',
   'e-commerce': 'ecommerce retail store',
 };
 
-export function tokenize(text: string): string[] {
+export function tokenize(text: string, expandSynonyms = false): string[] {
   let norm = normalizeText(text);
-  for (const [phrase, expansion] of Object.entries(BILINGUAL_SYNONYMS)) {
-    if (norm.includes(phrase)) {
-      norm += ` ${expansion}`;
+  if (expandSynonyms) {
+    const padded = ` ${norm.replace(/[^a-z0-9-]+/g, ' ').trim()} `;
+    for (const [phrase, expansion] of Object.entries(BILINGUAL_SYNONYMS)) {
+      if (padded.includes(` ${phrase} `)) {
+        norm += ` ${expansion}`;
+      }
     }
   }
   return norm
@@ -73,7 +93,7 @@ export class Bm25Index<T> {
     let totalLen = 0;
 
     items.forEach((item, idx) => {
-      const tokens = tokenize(getText(item));
+      const tokens = tokenize(getText(item), false);
       totalLen += tokens.length;
 
       const termFreq = new Map<string, number>();
@@ -96,7 +116,7 @@ export class Bm25Index<T> {
   }
 
   search(query: string, limit = 5): Array<{ item: T; score: number }> {
-    const queryTokens = tokenize(query);
+    const queryTokens = tokenize(query, true);
     if (queryTokens.length === 0 || this.docs.length === 0) return [];
 
     const uniqueQueryTokens = Array.from(new Set(queryTokens));

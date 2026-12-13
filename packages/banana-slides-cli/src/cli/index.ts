@@ -118,7 +118,7 @@ program
 // 3. MOTIONS SUBCOMMAND GROUP
 const motionsCmd = program
   .command('motions')
-  .description('Explore 18+ curated animation/transition/parallax presets or synthesize custom motion from a prompt');
+  .description('Explore 21+ curated animation/transition/parallax presets or synthesize custom motion from a prompt');
 
 motionsCmd
   .command('list')

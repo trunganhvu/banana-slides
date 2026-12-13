@@ -1,4 +1,6 @@
+import { contrastRatio } from '../knowledge/design-system.js';
 import { resolveMotion } from '../motion/resolver.js';
+import { resolveDeckTheme } from '../renderers/html/renderer.js';
 import { DeckSpecSchema, type DeckSpec } from '../types/deck.js';
 
 export interface DeckValidationReport {
@@ -44,6 +46,9 @@ export function validateDeckSpec(raw: unknown): DeckValidationReport {
     if ((slide.bullets?.length ?? 0) > 6) {
       warnings.push(`${label}: has ${slide.bullets!.length} bullets; keep <= 6 bullets per slide to avoid visual clutter.`);
     }
+    if (slide.layout === 'hero' && (slide.bullets?.length ?? 0) > 4) {
+      warnings.push(`${label}: hero layout has ${slide.bullets!.length} bullets; PPTX displays at most 4 hero pills.`);
+    }
     if (slide.layout === 'chart') {
       if (!slide.chart) {
         warnings.push(`${label}: layout is "chart" but no chart specification was provided.`);
@@ -58,11 +63,42 @@ export function validateDeckSpec(raw: unknown): DeckValidationReport {
         }
       }
     }
+    if (slide.layout === 'metrics') {
+      if (!slide.metrics || slide.metrics.length === 0) {
+        warnings.push(`${label}: layout is "metrics" but metrics array is empty.`);
+      } else if (slide.metrics.length > 4) {
+        warnings.push(`${label}: has ${slide.metrics.length} metrics; PPTX displays at most 4 metric cards.`);
+      }
+    }
+    if (slide.layout === 'cards') {
+      if (!slide.cards || slide.cards.length === 0) {
+        warnings.push(`${label}: layout is "cards" but cards array is empty.`);
+      } else if (slide.cards.length > 6) {
+        warnings.push(`${label}: has ${slide.cards.length} cards; PPTX displays at most 6 cards.`);
+      }
+    }
+    if (slide.layout === 'timeline') {
+      if (!slide.timeline || slide.timeline.length === 0) {
+        warnings.push(`${label}: layout is "timeline" but timeline array is empty.`);
+      } else if (slide.timeline.length > 5) {
+        warnings.push(`${label}: has ${slide.timeline.length} timeline steps; PPTX displays at most 5 steps.`);
+      }
+    }
+    if (slide.layout === 'comparison') {
+      if (!slide.comparison || slide.comparison.length === 0) {
+        warnings.push(`${label}: layout is "comparison" but comparison array is empty.`);
+      } else if (slide.comparison.length > 3) {
+        warnings.push(`${label}: has ${slide.comparison.length} comparison columns; PPTX displays at most 3 columns.`);
+      }
+    }
     if (slide.layout === 'table') {
       if (!slide.table) {
         warnings.push(`${label}: layout is "table" but no table specification was provided.`);
       } else {
         const expectedCols = slide.table.headers.length;
+        if (slide.table.rows.length > 10) {
+          warnings.push(`${label}: table has ${slide.table.rows.length} rows; PPTX renders at most 10 body rows.`);
+        }
         slide.table.rows.forEach((row, rIdx) => {
           if (row.length !== expectedCols) {
             warnings.push(
@@ -71,18 +107,6 @@ export function validateDeckSpec(raw: unknown): DeckValidationReport {
           }
         });
       }
-    }
-    if (slide.layout === 'metrics' && (!slide.metrics || slide.metrics.length === 0)) {
-      warnings.push(`${label}: layout is "metrics" but metrics array is empty.`);
-    }
-    if (slide.layout === 'cards' && (!slide.cards || slide.cards.length === 0)) {
-      warnings.push(`${label}: layout is "cards" but cards array is empty.`);
-    }
-    if (slide.layout === 'timeline' && (!slide.timeline || slide.timeline.length === 0)) {
-      warnings.push(`${label}: layout is "timeline" but timeline array is empty.`);
-    }
-    if (slide.layout === 'comparison' && (!slide.comparison || slide.comparison.length === 0)) {
-      warnings.push(`${label}: layout is "comparison" but comparison array is empty.`);
     }
     if (slide.layout === 'two-column' && !slide.leftColumn && !slide.rightColumn) {
       warnings.push(`${label}: layout is "two-column" but neither leftColumn nor rightColumn was provided.`);
@@ -96,6 +120,26 @@ export function validateDeckSpec(raw: unknown): DeckValidationReport {
   }
 
   const motion = resolveMotion(deck.motion);
+  const theme = resolveDeckTheme(deck, motion);
+
+  const textBgContrast = contrastRatio(theme.text, theme.background);
+  if (textBgContrast < 4.5) {
+    warnings.push(
+      `WCAG contrast warning: theme text (${theme.text}) vs background (${theme.background}) is ${textBgContrast}:1 (< 4.5:1 AA minimum).`,
+    );
+  }
+  const textSurfaceContrast = contrastRatio(theme.text, theme.surface);
+  if (textSurfaceContrast < 4.5) {
+    warnings.push(
+      `WCAG contrast warning: theme text (${theme.text}) vs surface (${theme.surface}) is ${textSurfaceContrast}:1 (< 4.5:1 AA minimum).`,
+    );
+  }
+  const primaryBgContrast = contrastRatio(theme.primary, theme.background);
+  if (primaryBgContrast < 3.0) {
+    warnings.push(
+      `WCAG contrast warning: theme primary (${theme.primary}) vs background (${theme.background}) is ${primaryBgContrast}:1 (< 3.0:1 UI contrast minimum).`,
+    );
+  }
 
   return {
     valid: true,

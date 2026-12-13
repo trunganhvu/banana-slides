@@ -21,7 +21,7 @@ head:
 
 # `banana-slides-cli` — Serverless CLI, SDK & AI Chat Skill Toolkit
 
-`banana-slides-cli` is the standalone, **MIT-licensed npm package** (`banana-slides-cli` / `slide-cli`) that brings the entire **UI/UX Pro Max** design intelligence library, **18+ animation & parallax styles** (plus custom natural-language motion synthesis), and deterministic **HTML5 + 100% editable PowerPoint (`.pptx`)** rendering to any terminal, Node.js codebase, or AI chat platform — **with zero LLM API calls or backend server required**.
+`banana-slides-cli` is the standalone, **MIT-licensed npm package** (`banana-slides-cli` / `slide-cli`) that brings the entire **UI/UX Pro Max** design intelligence library, **21+ animation & parallax styles** (plus custom natural-language motion synthesis), and deterministic **HTML5 + 100% editable PowerPoint (`.pptx`)** rendering to any terminal, Node.js codebase, or AI chat platform — **with zero LLM API calls or backend server required**.
 
 > Looking for the REST API automation CLI that controls a running Banana Slides server? See [Backend CLI Tool (`banana-cli`)](/cli).
 
@@ -29,9 +29,9 @@ head:
 
 - **Zero LLM Calls Inside:** Deterministic library + CLI + offline Skill Pack. Your AI assistant (ChatGPT, Gemini, Claude, Manus, Cursor, Windsurf) or application script invokes `banana-slides-cli` to query design rules and compile production decks.
 - **Full UI/UX Pro Max Knowledge Base:** Ships all **52 unique CSV datasets** (13 core UI/UX datasets, 8 slide strategy/layout/chart/copy datasets, 8 brand/CIP/logo/icon datasets, and 23 framework stack guides) plus **5 slide markdown playbooks**, searchable offline with BM25 in English and Vietnamese.
-- **18+ Motion, Scene Transition & Parallax Presets + Custom Prompts:** Built-in presets covering *Historical*, *Cartoon*, *Tech*, *Academic*, *Science*, *Cinema*, *Lego*, *Minimalist*, *Cyberpunk*, *Botanical*, *Editorial*, *Origami*, *Retro Arcade*, *Luxury Gold*, *Blueprint*, *Comic Book*, *Watercolor*, and *Neo-Brutalist Swiss* — or describe any custom style in natural language.
-- **Self-Contained HTML5 Slides:** Zero external CDN dependencies, 16 CSS 3D stage transitions, 13 staggered element entrance animations, 4-layer pointer parallax, inline SVG charts, keyboard & swipe navigation, speaker notes (`N`), overview grid (`O`), and `prefers-reduced-motion`.
-- **100% Editable Native PowerPoint (`.pptx`):** Native editable shapes, text boxes, tables, PowerPoint charts, speaker notes, PowerPoint Morph `!!layer` parallax objects, and strict ECMA-376 OOXML transitions (`p159:morph`, `p15:curtains`, `p15:pageCurlDouble`, `p14:prism`, `p14:flip` with safe `<mc:Fallback>`) and entrance animations.
+- **21+ Motion, Scene Transition & Parallax Presets + Custom Prompts:** Built-in presets covering *Corporate Boardroom*, *MBA Strategy*, *Keynote Seminar*, *Historical*, *Cartoon*, *Tech*, *Academic*, *Science*, *Cinema*, *Lego*, *Minimalist*, *Cyberpunk*, *Botanical*, *Editorial*, *Origami*, *Retro Arcade*, *Luxury Gold*, *Blueprint*, *Comic Book*, *Watercolor*, and *Neo-Brutalist Swiss* — or describe any custom style in natural language.
+- **Self-Contained HTML5 Slides:** Zero external CDN dependencies, 16 CSS 3D stage transitions, 13 staggered element entrance animations, 4-layer pointer parallax (with per-slide enable/intensity overrides), inline SVG charts (supporting negative and decimal scales), keyboard & swipe navigation, speaker notes (`N`), overview grid (`O`), multi-page `@media print` PDF export, and `prefers-reduced-motion`.
+- **100% Editable Native PowerPoint (`.pptx`):** Native editable shapes, text boxes, tables, PowerPoint charts (dark/light contrast-aware legends & data labels), speaker notes, `source` citations, PowerPoint Morph `!!layer` parallax objects, `pptxTrigger: "auto" | "click"` sequencing, and strict ECMA-376 OOXML transitions (`p159:morph`, `p15:curtains`, `p15:pageCurlDouble`, `p14:prism`, `p14:flip` with safe `<mc:Fallback>`) and staggered entrance animations.
 - **AI Chat Platform Skill Export:** One command exports tailored bundles and `.skill`/`.zip` archives for **ChatGPT**, **Google Gemini**, **Claude**, **Manus**, and **Universal Agents**.
 
 ---
@@ -104,7 +104,7 @@ banana-slides-cli guide layout-patterns
 
 ---
 
-## 18+ Motion, Transition & Parallax Presets
+## 21+ Motion, Transition & Parallax Presets
 
 List or inspect all curated presets from the terminal:
 
@@ -134,17 +134,20 @@ banana-slides-cli motions inspect lego
 | `comic-book` | Comic Action Panel | `slash-panel` / `wipe` | `impact-slam` | `deep-3d` |
 | `watercolor` | Watercolor Painterly | `ink-dissolve` / `dissolve` | `fade-scale` | `botanical-sway` |
 | `brutalist-swiss` | Neo-Brutalist Swiss | `hard-cut` / `cut` | `impact-slam` | `stepped-blocks` |
+| `corporate-board` | Corporate Boardroom | `fade` / `fade` | `fade-up` | `none` |
+| `mba-case` | MBA Strategy & Consulting | `wipe` / `wipe` | `slide-glide` | `none` |
+| `keynote-seminar` | Executive Keynote & Seminar | `morph` / `morph` | `fade-up` | `subtle` |
 
 ### Custom User-Requested Motion Prompts
 
-Users and AI agents are not limited to the 18 presets. Pass **any English or Vietnamese description** (or a structured `CustomMotionSpec` object inside `deck.json`) and `banana-slides-cli` deterministically synthesizes transitions, easing curves, stagger timings, and parallax velocities:
+Users and AI agents are not limited to the 21 presets. Pass **any English or Vietnamese description** (or a structured `CustomMotionSpec` object inside `deck.json`) and `banana-slides-cli` deterministically synthesizes transitions, easing curves, stagger timings, and parallax velocities:
 
 ```bash
 banana-slides-cli motions resolve "slow dramatic space orbital with 3d cube transition and heavy parallax" --json
 banana-slides-cli motions resolve "hoạt hình vui nhộn tốc độ nhanh không parallax" --json
 ```
 
-You can also override motion **per individual slide** by setting `"motion": "cinema"` or a custom motion object on any slide inside `deck.json`.
+You can also override motion **per individual slide** by setting `"motion": "cinema"` or a `CustomMotionSpec` object (including `"parallaxEnabled": false` or `"pptxTrigger": "click"` for Q&A reveals) on any slide inside `deck.json`, and attach `"source": "..."` for footer citations. HTML5 outputs include landscape `@media print` rules for clean multi-page Print-to-PDF handouts.
 
 ---
 

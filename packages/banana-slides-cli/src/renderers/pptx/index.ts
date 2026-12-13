@@ -2,6 +2,7 @@ export {
   applyOoxmlMotionToPptx,
   buildTimingXml,
   buildTransitionXml,
+  deduplicateSlideShapeIds,
   extractSlideShapeRefs,
   injectMotionIntoSlideXml,
   type ParsedShapeRef,

@@ -143,4 +143,85 @@ describe('HTML5 Presentation Renderer', () => {
     // All-zero donut displays 0 in center, not 1
     expect(html).toContain('>0</text>');
   });
+
+  it('supports negative/decimal charts, clean card 2x2 grids, source citations, per-slide parallax=0, and multi-page @media print PDF CSS', () => {
+    const html = renderHtmlDeck({
+      title: 'MBA & Board Financial Review',
+      language: 'vi',
+      aspectRatio: '16:9',
+      motion: 'keynote-seminar',
+      theme: {
+        headingFont: 'Plus Jakarta Sans',
+        bodyFont: 'IBM Plex Sans',
+      },
+      slides: [
+        {
+          layout: 'section',
+          kicker: 'PHẦN I',
+          title: 'Tổng quan dòng tiền',
+          subtitle: 'Đánh giá quý 4/2026',
+          source: 'BCTC Hợp nhất Q4/2026',
+        },
+        {
+          layout: 'cards',
+          title: '4 Trụ cột chiến lược',
+          cards: [
+            { title: 'C1', body: 'B1' },
+            { title: 'C2', body: 'B2' },
+            { title: 'C3', body: 'B3' },
+            { title: 'C4', body: 'B4' },
+          ],
+          motion: { preset: 'corporate-board', parallaxEnabled: false },
+        },
+        {
+          layout: 'chart',
+          title: 'Biểu đồ FCF âm và Biên EBIT thập phân',
+          chart: {
+            type: 'bar',
+            labels: ['Q1', 'Q2', 'Q3', 'Q4'],
+            series: [{ name: 'FCF ($B)', values: [0.31, -0.42, 0.85, 1.18] }],
+          },
+          bullets: ['Q2 âm do đầu tư hạ tầng AI', 'Phục hồi mạnh từ Q3'],
+        },
+        {
+          layout: 'chart',
+          title: 'Biên lợi nhuận ròng',
+          chart: {
+            type: 'line',
+            labels: ['2024', '2025', '2026'],
+            series: [{ name: 'EBIT Margin', values: [0.12, 0.19, 0.26] }],
+          },
+        },
+        {
+          layout: 'chart',
+          title: 'Phân bổ giá trị cộng hưởng dài hạn',
+          chart: {
+            type: 'donut',
+            labels: ['Tối ưu hóa chuỗi cung ứng & mua sắm tập trung toàn cầu', 'Cross-sell B2B'],
+            series: [{ name: 'Value', values: [44, 38] }],
+          },
+        },
+      ],
+    });
+
+    // Offline font fallback appended automatically
+    expect(html).toContain('"Plus Jakarta Sans", "Segoe UI", "Inter", system-ui, sans-serif');
+    // Distinct section markup & source citation
+    expect(html).toContain('layout-section');
+    expect(html).toContain('BCTC Hợp nhất Q4/2026');
+    // 4-card 2x2 grid attribute & per-slide parallax=0 attribute
+    expect(html).toContain('data-count="4"');
+    expect(html).toContain('data-parallax-intensity="0"');
+    // Negative bar chart preserves -0.42 & decimal line chart emits clean decimal ticks
+    expect(html).toContain('>-0.42</text>');
+    expect(html).toContain('>0.26</text>');
+    expect(html).toContain('>0.1</text>');
+    expect(html).toContain('>0.2</text>');
+    expect(html).toContain('>0.3</text>');
+    // Long donut legend truncated safely so it does not collide with values
+    expect(html).toContain('\u2026</text>');
+    // Multi-page @media print rules
+    expect(html).toContain('@media print');
+    expect(html).toContain('page-break-after: always;');
+  });
 });

@@ -40,7 +40,7 @@ describe('Built CLI End-to-End Execution', () => {
     expect(dsOut.motionRecommendation.presetId).toBe('science');
 
     const motionsList = JSON.parse(runCli(['motions', 'list', '--json']));
-    expect(motionsList.length).toBeGreaterThanOrEqual(18);
+    expect(motionsList.length).toBeGreaterThanOrEqual(21);
 
     const resolved = JSON.parse(runCli(['motions', 'resolve', 'lịch sử lật trang chậm', '--json']));
     expect(resolved.transition).toBe('page-curl');
@@ -91,5 +91,42 @@ describe('Built CLI End-to-End Execution', () => {
       exitCode = (err as { status?: number }).status ?? 1;
     }
     expect(exitCode).not.toBe(0);
+
+    // WCAG contrast & PPTX truncation guardrails emit explicit warnings
+    const warnPath = path.join(tmp, 'low-contrast.json');
+    fs.writeFileSync(
+      warnPath,
+      JSON.stringify({
+        title: 'Low Contrast & Truncated Deck',
+        language: 'en',
+        motion: 'corporate-board',
+        theme: {
+          background: '#020617',
+          surface: '#020617',
+          primary: '#020617',
+          accent: '#020617',
+          text: '#020617',
+          muted: '#020617',
+        },
+        slides: [
+          {
+            layout: 'metrics',
+            title: 'Too Many Metrics',
+            metrics: [
+              { value: '1', label: 'A' },
+              { value: '2', label: 'B' },
+              { value: '3', label: 'C' },
+              { value: '4', label: 'D' },
+              { value: '5', label: 'E' },
+            ],
+          },
+        ],
+      }),
+      'utf-8',
+    );
+    const report = JSON.parse(runCli(['validate', warnPath, '--json']));
+    expect(report.valid).toBe(true);
+    expect(report.warnings.some((w: string) => w.includes('WCAG contrast warning'))).toBe(true);
+    expect(report.warnings.some((w: string) => w.includes('at most 4 metric cards'))).toBe(true);
   });
 });

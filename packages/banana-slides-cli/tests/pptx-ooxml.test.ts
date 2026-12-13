@@ -3,6 +3,9 @@ import { describe, expect, it } from 'vitest';
 import { createStarterDeck } from '../src/cli/scaffold.js';
 import { MOTION_PRESETS } from '../src/motion/presets.js';
 import {
+  buildTimingXml,
+  buildTransitionXml,
+  deduplicateSlideShapeIds,
   extractSlideShapeRefs,
   injectMotionIntoSlideXml,
   renderPptxDeck,
@@ -95,7 +98,7 @@ describe('PPTX Native Renderer & Strict ECMA-376 OOXML Motion Injector', () => {
       expect(slide1).toContain('<p:transition');
       expect(slide1).toContain('</p:sld>');
     }
-    expect(MOTION_PRESETS.length).toBeGreaterThanOrEqual(18);
+    expect(MOTION_PRESETS.length).toBeGreaterThanOrEqual(21);
   });
 
   it('uses MS-PPTX plural prst="curtains" for cinema transitions and keeps table slides valid after </p:cSld>', async () => {
@@ -156,5 +159,102 @@ describe('PPTX Native Renderer & Strict ECMA-376 OOXML Motion Injector', () => {
     // Slide 3 (chart) must also have transition/timing strictly AFTER </p:cSld>
     const s3 = await zip.file('ppt/slides/slide3.xml')!.async('string');
     expect(s3.indexOf('<mc:AlternateContent')).toBeGreaterThan(s3.indexOf('</p:cSld>'));
+  });
+
+  it('deduplicates table shape IDs, fixes stagger/click timing, preserves chart takeaways & dark legend colors', async () => {
+    // 1. Direct OOXML checks for p14:dur, stagger withEffect delay, clickEffect, and shape ID deduplication
+    const fadeXml = buildTransitionXml('fade', 550, 'right');
+    expect(fadeXml).toContain('p14:dur="550"');
+
+    const autoTiming = buildTimingXml([3, 4], 'fade', 500, 120, 'auto');
+    expect(autoTiming).toContain('nodeType="withEffect"><p:stCondLst><p:cond delay="120"/>');
+
+    const clickTiming = buildTimingXml([3, 4], 'fade', 500, 120, 'click');
+    expect(clickTiming).toContain('delay="indefinite"');
+    expect(clickTiming).toContain('nodeType="clickEffect"');
+
+    const dupSlide =
+      '<p:sld><p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/></p:nvGrpSpPr>' +
+      '<p:sp><p:nvSpPr><p:cNvPr id="6" name="slide-title"/></p:nvSpPr></p:sp>' +
+      '<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="6" name="Table 0"/></p:nvGraphicFramePr></p:graphicFrame>' +
+      '</p:spTree></p:cSld><p:clrMapOvr/></p:sld>';
+    const fixedDup = deduplicateSlideShapeIds(dupSlide);
+    const refs = extractSlideShapeRefs(fixedDup);
+    expect(refs.map((r) => r.id)).toEqual([6, 7]);
+
+    // 2. Full PPTX build for dark boardroom + table + chart takeaways + click slide + corporate parallax off
+    const buf = await renderPptxDeck({
+      title: 'Enterprise Dark & Click Q&A',
+      language: 'vi',
+      aspectRatio: '16:9',
+      motion: 'corporate-board',
+      theme: {
+        background: '#080D1A',
+        surface: '#111A2E',
+        primary: '#38BDF8',
+        accent: '#F59E0B',
+        text: '#F8FAFC',
+        muted: '#94A3B8',
+      },
+      slides: [
+        { layout: 'section', kicker: 'PHẦN I', title: 'Tổng quan QBR', source: 'BCTC Q4/2026' },
+        {
+          layout: 'table',
+          title: 'Bảng KQKD Tập đoàn',
+          table: { headers: ['Chỉ tiêu', 'Thực hiện'], rows: [['Doanh thu', '1.42 tỷ']] },
+          motion: { preset: 'corporate-board', pptxTrigger: 'click' },
+        },
+        {
+          layout: 'chart',
+          title: 'Biểu đồ tăng trưởng',
+          chart: {
+            type: 'bar',
+            labels: ['Q1', 'Q2'],
+            series: [
+              { name: 'EBITDA', values: [1.1, 1.4] },
+              { name: 'FCF', values: [0.3, -0.4] },
+            ],
+          },
+          bullets: ['FCF âm tạm thời ở Q2 do CAPEX'],
+        },
+        {
+          layout: 'cta',
+          kicker: 'HÀNH ĐỘNG',
+          title: 'Phê duyệt ngân sách',
+          cta: { label: 'Thông qua Nghị quyết' },
+        },
+      ],
+    });
+
+    const zip = await JSZip.loadAsync(buf);
+    const s1 = await zip.file('ppt/slides/slide1.xml')!.async('string');
+    const s2 = await zip.file('ppt/slides/slide2.xml')!.async('string');
+    const s3 = await zip.file('ppt/slides/slide3.xml')!.async('string');
+    const s4 = await zip.file('ppt/slides/slide4.xml')!.async('string');
+
+    // Corporate preset omits floating orbs & Morph !! prefixes
+    expect(s1).not.toContain('parallax-orb-primary');
+    expect(s1).not.toContain('name="!!');
+    expect(s1).toContain('section-bar');
+    expect(s1).toContain('BCTC Q4/2026');
+
+    // Table slide has strictly unique cNvPr IDs AND clickEffect timing targeting Table 0!
+    const s2Refs = extractSlideShapeRefs(s2.slice(0, s2.indexOf('</p:cSld>')));
+    const s2Ids = s2Refs.map((r) => r.id);
+    expect(new Set(s2Ids).size).toBe(s2Ids.length);
+    const tableRef = s2Refs.find((r) => r.name.includes('Table'));
+    expect(tableRef).toBeDefined();
+    expect(s2).toContain(`<p:spTgt spid="${tableRef!.id}"/>`);
+    expect(s2).toContain('nodeType="clickEffect"');
+
+    // Chart slide includes takeaways & CTA includes kicker
+    expect(s3).toContain('chart-takeaways');
+    expect(s4).toContain('cta-kicker');
+
+    // Dark chart legend color is light text (F8FAFC) inside generated ppt/charts/chart*.xml
+    const chartPath = Object.keys(zip.files).find((k) => /^ppt\/charts\/chart\d+\.xml$/.test(k));
+    expect(chartPath).toBeDefined();
+    const chartXml = await zip.file(chartPath!)!.async('string');
+    expect(chartXml).toContain('F8FAFC');
   });
 });

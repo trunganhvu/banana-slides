@@ -16,6 +16,38 @@ export interface ParsedShapeRef {
 }
 
 /**
+ * Ensures every `<p:cNvPr/@id>` inside `<p:cSld>` is strictly unique per ECMA-376
+ * (works around `pptxgenjs` assigning duplicate IDs to table/chart shapes).
+ */
+export function deduplicateSlideShapeIds(headXml: string): string {
+  const idMatches = Array.from(headXml.matchAll(/<p:cNvPr\b[^>]*\bid="(\d+)"/g));
+  let maxId = 1;
+  for (const m of idMatches) {
+    const parsed = Number.parseInt(m[1]!, 10);
+    if (Number.isFinite(parsed) && parsed > maxId) {
+      maxId = parsed;
+    }
+  }
+
+  const seen = new Set<number>();
+  return headXml.replace(/<p:cNvPr\b[^>]*>/g, (tag) => {
+    const idMatch = tag.match(/\bid="(\d+)"/);
+    if (!idMatch) return tag;
+    const currentId = Number.parseInt(idMatch[1]!, 10);
+    if (!Number.isFinite(currentId)) return tag;
+
+    if (!seen.has(currentId)) {
+      seen.add(currentId);
+      return tag;
+    }
+
+    maxId += 1;
+    seen.add(maxId);
+    return tag.replace(/\bid="\d+"/, `id="${maxId}"`);
+  });
+}
+
+/**
  * Extracts all non-root shape references (`p:cNvPr/@id` and `@name`) from a slide XML.
  */
 export function extractSlideShapeRefs(slideXml: string): ParsedShapeRef[] {
@@ -122,22 +154,22 @@ export function buildTransitionXml(
       );
 
     case 'push':
-      return `<p:transition spd="${spd}"><p:push dir="${dirShort}"/></p:transition>`;
+      return `<p:transition spd="${spd}" xmlns:p14="http://schemas.microsoft.com/office/powerpoint/2010/main" p14:dur="${dur}"><p:push dir="${dirShort}"/></p:transition>`;
     case 'wipe':
-      return `<p:transition spd="${spd}"><p:wipe dir="${dirShort}"/></p:transition>`;
+      return `<p:transition spd="${spd}" xmlns:p14="http://schemas.microsoft.com/office/powerpoint/2010/main" p14:dur="${dur}"><p:wipe dir="${dirShort}"/></p:transition>`;
     case 'zoom':
-      return `<p:transition spd="${spd}"><p:zoom dir="${direction === 'out' ? 'out' : 'in'}"/></p:transition>`;
+      return `<p:transition spd="${spd}" xmlns:p14="http://schemas.microsoft.com/office/powerpoint/2010/main" p14:dur="${dur}"><p:zoom dir="${direction === 'out' ? 'out' : 'in'}"/></p:transition>`;
     case 'circle':
-      return `<p:transition spd="${spd}"><p:circle/></p:transition>`;
+      return `<p:transition spd="${spd}" xmlns:p14="http://schemas.microsoft.com/office/powerpoint/2010/main" p14:dur="${dur}"><p:circle/></p:transition>`;
     case 'split':
-      return `<p:transition spd="${spd}"><p:split orient="vert" dir="out"/></p:transition>`;
+      return `<p:transition spd="${spd}" xmlns:p14="http://schemas.microsoft.com/office/powerpoint/2010/main" p14:dur="${dur}"><p:split orient="vert" dir="out"/></p:transition>`;
     case 'dissolve':
-      return `<p:transition spd="${spd}"><p:dissolve/></p:transition>`;
+      return `<p:transition spd="${spd}" xmlns:p14="http://schemas.microsoft.com/office/powerpoint/2010/main" p14:dur="${dur}"><p:dissolve/></p:transition>`;
     case 'cut':
-      return `<p:transition spd="${spd}"><p:cut thruBlk="0"/></p:transition>`;
+      return `<p:transition spd="${spd}" xmlns:p14="http://schemas.microsoft.com/office/powerpoint/2010/main" p14:dur="${dur}"><p:cut thruBlk="0"/></p:transition>`;
     case 'fade':
     default:
-      return `<p:transition spd="${spd}"><p:fade/></p:transition>`;
+      return `<p:transition spd="${spd}" xmlns:p14="http://schemas.microsoft.com/office/powerpoint/2010/main" p14:dur="${dur}"><p:fade/></p:transition>`;
   }
 }
 
@@ -170,6 +202,7 @@ export function buildTimingXml(
   effect: PptxEntranceEffect,
   durationMs: number,
   staggerMs: number,
+  trigger: 'auto' | 'click' = 'auto',
 ): string {
   if (shapeIds.length === 0) return '';
 
@@ -182,7 +215,71 @@ export function buildTimingXml(
 
   const rootId = nextId();
   const mainSeqId = nextId();
-  const clickParId = nextId();
+  const outerClickParId = trigger === 'auto' ? nextId() : 0;
+
+  const buildAnimNode = (spid: number, animFilterId: number) =>
+    effect === 'appear'
+      ? ''
+      : effect === 'fly-up' || effect === 'fly-left'
+        ? `<p:anim calcmode="lin" valueType="num"><p:cBhvr additive="base"><p:cTn id="${animFilterId}" dur="${dur}" fill="hold"/><p:tgtEl><p:spTgt spid="${spid}"/></p:tgtEl><p:attrNameLst><p:attrName>${effect === 'fly-up' ? 'ppt_y' : 'ppt_x'}</p:attrName></p:attrNameLst></p:cBhvr><p:tavLst><p:tav tm="0"><p:val><p:strVal val="${effect === 'fly-up' ? '#ppt_y+0.06' : '#ppt_x+0.06'}"/></p:val></p:tav><p:tav tm="100000"><p:val><p:strVal val="${effect === 'fly-up' ? '#ppt_y' : '#ppt_x'}"/></p:val></p:tav></p:tavLst></p:anim>`
+        : `<p:animEffect transition="in" filter="${effect === 'wipe' ? 'wipe(right)' : effect === 'zoom' || effect === 'bounce' ? 'box(in)' : 'fade'}"><p:cBhvr><p:cTn id="${animFilterId}" dur="${dur}"/><p:tgtEl><p:spTgt spid="${spid}"/></p:tgtEl></p:cBhvr></p:animEffect>`;
+
+  if (trigger === 'click') {
+    const clickGroups = shapeIds.map((spid) => {
+      const clickStepId = nextId();
+      const outerParId = nextId();
+      const effectParId = nextId();
+      const setId = nextId();
+      const animFilterId = nextId();
+      const animNode = buildAnimNode(spid, animFilterId);
+
+      return (
+        `<p:par>` +
+        `<p:cTn id="${clickStepId}" fill="hold">` +
+        `<p:stCondLst><p:cond delay="indefinite"/></p:stCondLst>` +
+        `<p:childTnLst>` +
+        `<p:par>` +
+        `<p:cTn id="${outerParId}" fill="hold">` +
+        `<p:stCondLst><p:cond delay="0"/></p:stCondLst>` +
+        `<p:childTnLst>` +
+        `<p:par>` +
+        `<p:cTn id="${effectParId}" presetID="${presetId}" presetClass="entr" presetSubtype="${subtype}" fill="hold" nodeType="clickEffect">` +
+        `<p:stCondLst><p:cond delay="0"/></p:stCondLst>` +
+        `<p:childTnLst>` +
+        `<p:set><p:cBhvr><p:cTn id="${setId}" dur="1" fill="hold"><p:stCondLst><p:cond delay="0"/></p:stCondLst></p:cTn><p:tgtEl><p:spTgt spid="${spid}"/></p:tgtEl><p:attrNameLst><p:attrName>style.visibility</p:attrName></p:attrNameLst></p:cBhvr><p:to><p:strVal val="visible"/></p:to></p:set>` +
+        animNode +
+        `</p:childTnLst>` +
+        `</p:cTn>` +
+        `</p:par>` +
+        `</p:childTnLst>` +
+        `</p:cTn>` +
+        `</p:par>` +
+        `</p:childTnLst>` +
+        `</p:cTn>` +
+        `</p:par>`
+      );
+    });
+
+    return (
+      `<p:timing>` +
+      `<p:tnLst>` +
+      `<p:par>` +
+      `<p:cTn id="${rootId}" dur="indefinite" restart="never" nodeType="tmRoot">` +
+      `<p:childTnLst>` +
+      `<p:seq concurrent="1" nextAc="seek">` +
+      `<p:cTn id="${mainSeqId}" dur="indefinite" nodeType="mainSeq">` +
+      `<p:childTnLst>${clickGroups.join('')}</p:childTnLst>` +
+      `</p:cTn>` +
+      `<p:prevCondLst><p:cond evt="onPrev" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:prevCondLst>` +
+      `<p:nextCondLst><p:cond evt="onNext" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:nextCondLst>` +
+      `</p:seq>` +
+      `</p:childTnLst>` +
+      `</p:cTn>` +
+      `</p:par>` +
+      `</p:tnLst>` +
+      `</p:timing>`
+    );
+  }
 
   const effectPars = shapeIds.map((spid, index) => {
     const outerParId = nextId();
@@ -190,22 +287,16 @@ export function buildTimingXml(
     const setId = nextId();
     const animFilterId = nextId();
     const delay = index * stepDelay;
-
-    const animNode =
-      effect === 'appear'
-        ? ''
-        : effect === 'fly-up' || effect === 'fly-left'
-          ? `<p:anim calcmode="lin" valueType="num"><p:cBhvr additive="base"><p:cTn id="${animFilterId}" dur="${dur}" fill="hold"/><p:tgtEl><p:spTgt spid="${spid}"/></p:tgtEl><p:attrNameLst><p:attrName>${effect === 'fly-up' ? 'ppt_y' : 'ppt_x'}</p:attrName></p:attrNameLst></p:cBhvr><p:tavLst><p:tav tm="0"><p:val><p:strVal val="${effect === 'fly-up' ? '#ppt_y+0.06' : '#ppt_x+0.06'}"/></p:val></p:tav><p:tav tm="100000"><p:val><p:strVal val="${effect === 'fly-up' ? '#ppt_y' : '#ppt_x'}"/></p:val></p:tav></p:tavLst></p:anim>`
-          : `<p:animEffect transition="in" filter="${effect === 'wipe' ? 'wipe(right)' : effect === 'zoom' || effect === 'bounce' ? 'box(in)' : 'fade'}"><p:cBhvr><p:cTn id="${animFilterId}" dur="${dur}"/><p:tgtEl><p:spTgt spid="${spid}"/></p:tgtEl></p:cBhvr></p:animEffect>`;
+    const animNode = buildAnimNode(spid, animFilterId);
 
     return (
       `<p:par>` +
       `<p:cTn id="${outerParId}" fill="hold">` +
-      `<p:stCondLst><p:cond delay="${delay}"/></p:stCondLst>` +
+      `<p:stCondLst><p:cond delay="0"/></p:stCondLst>` +
       `<p:childTnLst>` +
       `<p:par>` +
       `<p:cTn id="${effectParId}" presetID="${presetId}" presetClass="entr" presetSubtype="${subtype}" fill="hold" nodeType="withEffect">` +
-      `<p:stCondLst><p:cond delay="0"/></p:stCondLst>` +
+      `<p:stCondLst><p:cond delay="${delay}"/></p:stCondLst>` +
       `<p:childTnLst>` +
       `<p:set><p:cBhvr><p:cTn id="${setId}" dur="1" fill="hold"><p:stCondLst><p:cond delay="0"/></p:stCondLst></p:cTn><p:tgtEl><p:spTgt spid="${spid}"/></p:tgtEl><p:attrNameLst><p:attrName>style.visibility</p:attrName></p:attrNameLst></p:cBhvr><p:to><p:strVal val="visible"/></p:to></p:set>` +
       animNode +
@@ -228,7 +319,7 @@ export function buildTimingXml(
     `<p:cTn id="${mainSeqId}" dur="indefinite" nodeType="mainSeq">` +
     `<p:childTnLst>` +
     `<p:par>` +
-    `<p:cTn id="${clickParId}" fill="hold">` +
+    `<p:cTn id="${outerClickParId}" fill="hold">` +
     `<p:stCondLst><p:cond delay="0"/></p:stCondLst>` +
     `<p:childTnLst>${effectPars.join('')}</p:childTnLst>` +
     `</p:cTn>` +
@@ -264,7 +355,8 @@ export function injectMotionIntoSlideXml(
     throw new Error('Malformed slide XML: missing closing </p:cSld> tag.');
   }
 
-  const head = slideXml.slice(0, cSldCloseIdx + cSldCloseTag.length);
+  const rawHead = slideXml.slice(0, cSldCloseIdx + cSldCloseTag.length);
+  const head = deduplicateSlideShapeIds(rawHead);
   let tail = slideXml.slice(cSldCloseIdx + cSldCloseTag.length);
 
   // Remove any pre-existing slide-level transition/timing blocks to keep injection idempotent
@@ -293,6 +385,7 @@ export function injectMotionIntoSlideXml(
           motion.pptxEntrance,
           motion.elementDurationMs,
           motion.staggerMs,
+          motion.pptxTrigger ?? 'auto',
         )
       : '';
 

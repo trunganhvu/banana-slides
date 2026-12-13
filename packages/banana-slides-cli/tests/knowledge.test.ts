@@ -3,6 +3,7 @@ import {
   ALL_DATASETS,
   AVAILABLE_STACKS,
   SLIDE_GUIDE_NAMES,
+  contrastRatio,
   loadDataset,
   loadSlideGuide,
   searchKnowledge,
@@ -71,5 +72,33 @@ describe('UI/UX Pro Max Knowledge Engine', () => {
   it('handles empty query safely without crashing', () => {
     const res = searchKnowledge('   ', { domain: 'all', limit: 5 });
     expect(res.matches).toEqual([]);
+  });
+
+  it('keeps Enterprise, MBA, and Seminar prompts free of Bitcoin DeFi / CJK font / substring hijacks with WCAG AA contrast', () => {
+    const qbr = synthesizeDesignSystem('Quarterly Business Review and Market Share Chart');
+    expect(qbr.typography.headingFont.toLowerCase()).not.toContain('noto sans sc');
+    expect(qbr.typography.headingFont).toMatch(/(sans-serif|serif|monospace)/i);
+    expect(contrastRatio(qbr.palette.text, qbr.palette.background)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(qbr.palette.text, qbr.palette.surface)).toBeGreaterThanOrEqual(4.5);
+
+    const corpVi = synthesizeDesignSystem('Báo cáo tài chính quý 4 tập đoàn hội đồng quản trị');
+    expect(corpVi.uiStyle.name.toLowerCase()).not.toContain('bitcoin');
+    expect(corpVi.palette.name.toLowerCase()).not.toContain('bitcoin');
+    expect(corpVi.motionRecommendation.presetId).toContain('corporate-board');
+    expect(contrastRatio(corpVi.palette.text, corpVi.palette.background)).toBeGreaterThanOrEqual(4.5);
+
+    const agmVi = synthesizeDesignSystem('Bài thuyết trình đại hội cổ đông thường niên');
+    expect(agmVi.motionRecommendation.presetId).toContain('corporate-board');
+    expect(agmVi.slideStrategy.name.length).toBeGreaterThan(0);
+
+    const mba = synthesizeDesignSystem('MBA Case Study Valuation Synergy Strategy Consulting');
+    expect(mba.motionRecommendation.presetId).toContain('mba-case');
+    expect(mba.slideStrategy.name.toLowerCase()).toMatch(/case study|competitive analysis/);
+
+    const viHealthcareSearch = searchKnowledge('chính sách bảo mật ứng dụng', { domain: 'style', limit: 5 });
+    const hasMedicalMisindex = viHealthcareSearch.matches.some((m) =>
+      m.title.toLowerCase().includes('claymorphism'),
+    );
+    expect(hasMedicalMisindex).toBe(false);
   });
 });

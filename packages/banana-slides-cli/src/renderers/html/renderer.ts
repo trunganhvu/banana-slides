@@ -1,4 +1,4 @@
-import { synthesizeDesignSystem } from '../../knowledge/design-system.js';
+import { ensureFontStack, synthesizeDesignSystem } from '../../knowledge/design-system.js';
 import { resolveMotion } from '../../motion/resolver.js';
 import type { DeckSpec, SlideSpec } from '../../types/deck.js';
 import { DeckSpecSchema } from '../../types/deck.js';
@@ -40,8 +40,12 @@ export function resolveDeckTheme(
     accent: deck.theme?.accent ?? ds?.palette.accent ?? motion.suggestedPalette.accent,
     text: deck.theme?.text ?? ds?.palette.text ?? motion.suggestedPalette.text,
     muted: deck.theme?.muted ?? ds?.palette.muted ?? motion.suggestedPalette.muted,
-    headingFont: deck.theme?.headingFont ?? ds?.typography.headingFont ?? motion.visualAtmosphere.headingFontFallback,
-    bodyFont: deck.theme?.bodyFont ?? ds?.typography.bodyFont ?? motion.visualAtmosphere.bodyFontFallback,
+    headingFont: ensureFontStack(
+      deck.theme?.headingFont ?? ds?.typography.headingFont ?? motion.visualAtmosphere.headingFontFallback,
+    ),
+    bodyFont: ensureFontStack(
+      deck.theme?.bodyFont ?? ds?.typography.bodyFont ?? motion.visualAtmosphere.bodyFontFallback,
+    ),
   };
 }
 
@@ -53,8 +57,7 @@ function renderSlideBody(
   const nextStagger = () => `--stagger-index:${idx++};`;
 
   switch (slide.layout) {
-    case 'hero':
-    case 'section': {
+    case 'hero': {
       const bullets = slide.bullets?.length
         ? `<div class="hero-pills parallax-fg">${slide.bullets
             .map((b) => `<span class="pill anim-item" style="${nextStagger()}">${escapeHtml(b)}</span>`)
@@ -65,6 +68,15 @@ function renderSlideBody(
         <h1 class="hero-title anim-item parallax-fg" style="${nextStagger()}">${escapeHtml(slide.title)}</h1>
         ${slide.subtitle ? `<p class="hero-subtitle anim-item parallax-mid" style="${nextStagger()}">${escapeHtml(slide.subtitle)}</p>` : ''}
         ${bullets}
+      </div>`;
+    }
+
+    case 'section': {
+      return `<div class="layout-section">
+        <div class="section-bar anim-item parallax-accent" style="--stagger-index:0;"></div>
+        ${slide.kicker ? `<div class="kicker anim-item parallax-accent" style="${nextStagger()}">${escapeHtml(slide.kicker)}</div>` : ''}
+        <h2 class="section-title anim-item parallax-fg" style="${nextStagger()}">${escapeHtml(slide.title)}</h2>
+        ${slide.subtitle ? `<p class="section-subtitle anim-item parallax-mid" style="${nextStagger()}">${escapeHtml(slide.subtitle)}</p>` : ''}
       </div>`;
     }
 
@@ -80,14 +92,15 @@ function renderSlideBody(
     }
 
     case 'cards': {
-      const items = (slide.cards ?? []).map(
+      const cards = slide.cards ?? [];
+      const items = cards.map(
         (c) => `<div class="card feature-card anim-item parallax-fg" style="${nextStagger()}">
           ${c.tag ? `<div class="card-tag">${escapeHtml(c.tag)}</div>` : ''}
           <h3 class="card-title">${escapeHtml(c.title)}</h3>
           <p class="card-body">${escapeHtml(c.body)}</p>
         </div>`,
       );
-      return `${renderHeader(slide)}<div class="grid-cards">${items.join('')}</div>`;
+      return `${renderHeader(slide)}<div class="grid-cards" data-count="${cards.length}">${items.join('')}</div>`;
     }
 
     case 'two-column': {
@@ -150,12 +163,13 @@ function renderSlideBody(
             surface: theme.surface,
           })
         : '';
-      const bulletsHtml = slide.bullets?.length
-        ? `<ul class="bullet-list chart-notes">${slide.bullets
+      const hasBullets = Boolean(slide.bullets?.length);
+      const bulletsHtml = hasBullets
+        ? `<ul class="bullet-list chart-notes">${slide.bullets!
             .map((b) => `<li class="anim-item" style="${nextStagger()}">${escapeHtml(b)}</li>`)
             .join('')}</ul>`
         : '';
-      return `${renderHeader(slide)}<div class="chart-layout"><div class="card anim-item parallax-fg" style="${nextStagger()}">${chartHtml}</div>${bulletsHtml}</div>`;
+      return `${renderHeader(slide)}<div class="chart-layout${hasBullets ? ' has-bullets' : ''}"><div class="card chart-card anim-item parallax-fg" style="${nextStagger()}">${chartHtml}</div>${bulletsHtml}</div>`;
     }
 
     case 'table': {
@@ -237,6 +251,15 @@ export function renderHtmlDeck(
         ? ` style="--transition-ms:${slideMotion.transitionDurationMs}ms;--element-ms:${slideMotion.elementDurationMs}ms;--stagger-ms:${slideMotion.staggerMs}ms;--ease-motion:${escapeHtml(sanitizeCssValue(slideMotion.easing, 'cubic-bezier(0.22, 1, 0.36, 1)'))};"`
         : '';
 
+      const slideParallaxIntensity = slideMotion.parallax.enabled ? slideMotion.parallax.intensity : 0;
+      const showOrbs = slideMotion.visualAtmosphere.showOrbs !== false && slideParallaxIntensity > 0;
+      const orbMarkup = showOrbs
+        ? '<div class="parallax-orb orb-a parallax-mid" aria-hidden="true"></div>\n        <div class="parallax-orb orb-b parallax-accent" aria-hidden="true"></div>'
+        : '';
+      const sourceText = slide.source
+        ? ` \u2022 ${deck.language === 'vi' ? 'Ngu\u1ed3n' : 'Source'}: ${slide.source}`
+        : '';
+
       return `<section
         class="slide ${activeClass}"${slideMotionStyle}
         data-index="${index}"
@@ -244,17 +267,17 @@ export function renderHtmlDeck(
         data-transition="${escapeHtml(slideMotion.transition)}"
         data-anim="${escapeHtml(slideMotion.elementAnimation)}"
         data-motion-name="${escapeHtml(slideMotion.name)}"
+        data-parallax-intensity="${slideParallaxIntensity}"
         data-notes="${notesAttr}"
         aria-label="${escapeHtml(`Slide ${index + 1}: ${slide.title}`)}"
       >
         <div class="backdrop-layer"></div>
-        <div class="parallax-orb orb-a parallax-mid" aria-hidden="true"></div>
-        <div class="parallax-orb orb-b parallax-accent" aria-hidden="true"></div>
+        ${orbMarkup}
         <div class="slide-inner">
           ${body}
         </div>
         <div class="slide-footer">
-          <span>${escapeHtml(deck.title)}</span>
+          <span>${escapeHtml(deck.title)}${escapeHtml(sourceText)}</span>
           <span>${index + 1} / ${deck.slides.length}</span>
         </div>
       </section>`;
@@ -388,6 +411,36 @@ export function renderHtmlDeck(
       padding: 16px;
     }
 
+    .layout-section {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+      gap: 14px;
+      padding: 24px 12px;
+      max-width: 920px;
+    }
+    .section-bar {
+      width: 72px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--primary);
+      margin-bottom: 4px;
+    }
+    .section-title {
+      font-family: var(--font-heading);
+      font-weight: 800;
+      font-size: clamp(30px, 4.2vw, 54px);
+      line-height: 1.14;
+      letter-spacing: -0.02em;
+    }
+    .section-subtitle {
+      font-size: clamp(16px, 1.7vw, 22px);
+      color: var(--muted);
+      line-height: 1.45;
+      max-width: 760px;
+    }
+
     .hero-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 8px; }
     .pill {
       padding: 8px 16px;
@@ -437,6 +490,7 @@ export function renderHtmlDeck(
     .metric-delta { font-size: 13px; color: var(--accent); font-weight: 700; }
 
     .grid-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+    .grid-cards[data-count="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .card-tag { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 6px; }
     .card-title { font-family: var(--font-heading); font-size: 20px; font-weight: 700; margin-bottom: 8px; }
     .card-body { font-size: 15px; color: var(--muted); line-height: 1.45; }
@@ -460,11 +514,14 @@ export function renderHtmlDeck(
     .quote-text { font-family: var(--font-heading); font-size: clamp(20px, 2.5vw, 32px); line-height: 1.38; font-style: italic; }
     .quote-author { margin-top: 18px; font-size: 15px; color: var(--muted); font-weight: 600; }
 
-    .chart-layout { display: grid; gap: 14px; }
+    .chart-layout { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+    .chart-card { padding: clamp(12px, 1.6vw, 18px); }
     .chart-frame { width: 100%; }
-    .chart-title { font-weight: 700; font-size: 16px; margin-bottom: 8px; }
-    .chart-svg { width: 100%; height: auto; max-height: 310px; display: block; }
-    .chart-legend { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin-top: 8px; font-size: 13px; }
+    .chart-title { font-weight: 700; font-size: 16px; margin-bottom: 6px; }
+    .chart-svg { width: 100%; height: auto; max-height: 295px; display: block; }
+    .chart-layout.has-bullets .chart-svg { max-height: 230px; }
+    .chart-notes { gap: 6px; font-size: 14.5px; line-height: 1.38; }
+    .chart-legend { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin-top: 6px; font-size: 13px; }
     .chart-legend-item { display: inline-flex; align-items: center; gap: 6px; }
     .chart-legend-item i { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
 
@@ -574,6 +631,55 @@ export function renderHtmlDeck(
     .overview-item.current { border-color: var(--primary); }
 
     ${motionCss}
+
+    @media print {
+      @page {
+        size: ${deck.aspectRatio === '4:3' ? '10in 7.5in' : '13.333in 7.5in'};
+        margin: 0;
+      }
+      html, body {
+        width: 100%;
+        height: auto !important;
+        overflow: visible !important;
+        background: var(--bg) !important;
+      }
+      .hud-bar, .hud-progress, .notes-drawer, .overview-modal {
+        display: none !important;
+      }
+      .deck-viewport, .deck-stage {
+        display: block !important;
+        width: 100% !important;
+        height: auto !important;
+        overflow: visible !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        perspective: none !important;
+      }
+      .slide {
+        position: relative !important;
+        inset: auto !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        transform: none !important;
+        width: 100% !important;
+        height: calc(100vh - 1px) !important;
+        overflow: hidden !important;
+        page-break-after: always;
+        break-after: page;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .slide:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+      .anim-item {
+        opacity: 1 !important;
+        animation: none !important;
+        transform: none !important;
+        translate: none !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -613,8 +719,9 @@ export function renderHtmlDeck(
       const notesDrawer = document.getElementById('notesDrawer');
       const overviewModal = document.getElementById('overviewModal');
       const overviewGrid = document.getElementById('overviewGrid');
-      const parallaxIntensity = ${deckMotion.parallax.enabled ? deckMotion.parallax.intensity : 0};
+      const defaultParallaxIntensity = ${deckMotion.parallax.enabled ? deckMotion.parallax.intensity : 0};
       const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let activeParallaxIntensity = defaultParallaxIntensity;
       let current = 0;
       let targetX = 0, targetY = 0, curX = 0, curY = 0;
 
@@ -631,11 +738,11 @@ export function renderHtmlDeck(
         counter.textContent = (current + 1) + ' / ' + slides.length;
         const notes = slides[current].getAttribute('data-notes') || 'No speaker notes for this slide.';
         notesDrawer.textContent = 'Notes: ' + notes;
-        if (!prefersReducedMotion && parallaxIntensity > 0) {
-          targetX = 0; targetY = 0; curX = 0; curY = 0;
-          stage.style.setProperty('--px', '0px');
-          stage.style.setProperty('--py', '0px');
-        }
+        const rawSlideParallax = slides[current].getAttribute('data-parallax-intensity');
+        activeParallaxIntensity = rawSlideParallax !== null ? Number(rawSlideParallax) || 0 : defaultParallaxIntensity;
+        targetX = 0; targetY = 0; curX = 0; curY = 0;
+        stage.style.setProperty('--px', '0px');
+        stage.style.setProperty('--py', '0px');
       }
 
       function buildOverview() {
@@ -696,10 +803,15 @@ export function renderHtmlDeck(
         if (Math.abs(dx) > 45) updateSlides(dx < 0 ? current + 1 : current - 1);
       }, { passive: true });
 
-      // Multi-layer pointer parallax
-      if (!prefersReducedMotion && parallaxIntensity > 0) {
-        const maxShift = 28 * parallaxIntensity;
+      // Multi-layer pointer parallax (respects per-slide parallax settings)
+      if (!prefersReducedMotion) {
         window.addEventListener('pointermove', (e) => {
+          if (activeParallaxIntensity <= 0) {
+            targetX = 0;
+            targetY = 0;
+            return;
+          }
+          const maxShift = 28 * activeParallaxIntensity;
           const nx = (e.clientX / window.innerWidth) - 0.5;
           const ny = (e.clientY / window.innerHeight) - 0.5;
           targetX = -nx * maxShift;
@@ -707,10 +819,18 @@ export function renderHtmlDeck(
         }, { passive: true });
 
         function tick() {
-          curX += (targetX - curX) * 0.1;
-          curY += (targetY - curY) * 0.1;
-          stage.style.setProperty('--px', curX.toFixed(2) + 'px');
-          stage.style.setProperty('--py', curY.toFixed(2) + 'px');
+          if (activeParallaxIntensity <= 0) {
+            if (curX !== 0 || curY !== 0) {
+              curX = 0; curY = 0;
+              stage.style.setProperty('--px', '0px');
+              stage.style.setProperty('--py', '0px');
+            }
+          } else {
+            curX += (targetX - curX) * 0.1;
+            curY += (targetY - curY) * 0.1;
+            stage.style.setProperty('--px', curX.toFixed(2) + 'px');
+            stage.style.setProperty('--py', curY.toFixed(2) + 'px');
+          }
           requestAnimationFrame(tick);
         }
         requestAnimationFrame(tick);

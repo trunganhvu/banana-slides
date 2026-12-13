@@ -168,6 +168,7 @@ function ruleMatches(rule: PromptSignalRule<unknown>, norm: string, rawLower: st
 function scoreBasePresetFromPrompt(normPrompt: string): { preset: MotionPreset; score: number } {
   let bestPreset = MOTION_PRESETS.find((p) => p.id === 'minimalist') ?? MOTION_PRESETS[0]!;
   let bestScore = 0;
+  const paddedPrompt = ` ${normPrompt.replace(/[^a-z0-9]+/g, ' ').trim()} `;
 
   for (const preset of MOTION_PRESETS) {
     let score = 0;
@@ -180,8 +181,10 @@ function scoreBasePresetFromPrompt(normPrompt: string): { preset: MotionPreset; 
 
     for (const token of tokens) {
       if (token.length < 2) continue;
-      if (normPrompt.includes(token)) {
-        score += token.includes(' ') ? 4 : 3;
+      const cleanToken = token.replace(/[^a-z0-9]+/g, ' ').trim();
+      if (!cleanToken) continue;
+      if (paddedPrompt.includes(` ${cleanToken} `)) {
+        score += cleanToken.includes(' ') ? 4 : 3;
       }
     }
 
@@ -247,7 +250,8 @@ export function resolveMotion(
       input.elementAnimation ||
       input.parallaxIntensity !== undefined ||
       input.parallaxEnabled !== undefined ||
-      input.parallaxStyle
+      input.parallaxStyle ||
+      input.pptxTrigger !== undefined
         ? 'custom-override'
         : base.source,
     inputQuery: input.prompt ?? input.preset ?? base.inputQuery,
@@ -284,20 +288,31 @@ export function resolveMotion(
     if (!input.parallaxEnabled) {
       merged.parallax.style = 'none';
       merged.parallax.intensity = 0;
+      merged.parallax.pptxMorphParallax = false;
     }
   }
   if (input.parallaxStyle) {
     merged.parallax.style = input.parallaxStyle;
     merged.parallax.enabled = input.parallaxStyle !== 'none';
+    if (input.parallaxStyle === 'none') {
+      merged.parallax.intensity = 0;
+      merged.parallax.pptxMorphParallax = false;
+    }
   }
   if (input.parallaxIntensity !== undefined) {
     const clamped = Math.max(0, Math.min(1, input.parallaxIntensity));
     merged.parallax.intensity = clamped;
     merged.parallax.enabled = clamped > 0;
     merged.parallax.layers = scaleLayers(clamped);
+    if (clamped === 0) {
+      merged.parallax.pptxMorphParallax = false;
+    }
   }
   if (input.pptxMorphParallax !== undefined) {
     merged.parallax.pptxMorphParallax = input.pptxMorphParallax;
+  }
+  if (input.pptxTrigger !== undefined) {
+    merged.pptxTrigger = input.pptxTrigger;
   }
 
   return merged;

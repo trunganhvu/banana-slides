@@ -106,6 +106,7 @@ export interface MotionPreset {
     | 'creative'
     | 'technology'
     | 'academic'
+    | 'corporate'
     | 'minimal'
     | 'editorial';
   aliases: string[];
@@ -121,6 +122,8 @@ export interface MotionPreset {
   parallax: ParallaxConfig;
   pptxTransition: PptxTransitionFamily;
   pptxEntrance: PptxEntranceEffect;
+  /** Optional PowerPoint animation trigger mode ('auto' stagger or 'click' per element). */
+  pptxTrigger?: 'auto' | 'click';
   visualAtmosphere: {
     backdropPattern:
       | 'none'
@@ -137,6 +140,7 @@ export interface MotionPreset {
       | 'blueprint';
     borderRadiusPx: number;
     shadowStyle: 'none' | 'soft' | 'hard' | 'glow' | 'paper' | 'toy-brick';
+    showOrbs?: boolean;
     headingFontFallback: string;
     bodyFontFallback: string;
   };
@@ -159,6 +163,7 @@ export interface CustomMotionSpec {
   parallaxEnabled?: boolean;
   parallaxStyle?: ParallaxStyleKind;
   pptxMorphParallax?: boolean;
+  pptxTrigger?: 'auto' | 'click';
 }
 
 export interface ResolvedMotionConfig extends MotionPreset {

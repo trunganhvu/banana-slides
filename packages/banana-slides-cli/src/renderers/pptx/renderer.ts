@@ -52,28 +52,31 @@ function addMorphParallaxBackdrop(
   const shiftAcc = progress * 2.8 * intensity * motion.parallax.layers.accent;
 
   const prefix = motion.parallax.pptxMorphParallax ? '!!' : 'bg-';
+  const showOrbs = motion.visualAtmosphere.showOrbs !== false && intensity > 0;
 
-  // Background parallax orb (moves slowly across slides under PowerPoint Morph)
-  slide.addShape(pptx.ShapeType.ellipse, {
-    objectName: `${prefix}parallax-orb-primary`,
-    x: slideW - 3.6 - shiftMid,
-    y: -1.1 + shiftBg * 0.6,
-    w: 4.4,
-    h: 4.4,
-    fill: { color: hexNoHash(theme.primary), transparency: 84 },
-    line: { color: hexNoHash(theme.primary), transparency: 100 },
-  });
+  if (showOrbs) {
+    // Background parallax orb (moves slowly across slides under PowerPoint Morph)
+    slide.addShape(pptx.ShapeType.ellipse, {
+      objectName: `${prefix}parallax-orb-primary`,
+      x: slideW - 3.6 - shiftMid,
+      y: -1.1 + shiftBg * 0.6,
+      w: 4.4,
+      h: 4.4,
+      fill: { color: hexNoHash(theme.primary), transparency: 84 },
+      line: { color: hexNoHash(theme.primary), transparency: 100 },
+    });
 
-  // Secondary parallax orb (travels at accent layer velocity)
-  slide.addShape(pptx.ShapeType.ellipse, {
-    objectName: `${prefix}parallax-orb-accent`,
-    x: -1.0 + shiftAcc * 0.8,
-    y: slideH - 2.6 - shiftBg * 0.5,
-    w: 3.4,
-    h: 3.4,
-    fill: { color: hexNoHash(theme.accent), transparency: 86 },
-    line: { color: hexNoHash(theme.accent), transparency: 100 },
-  });
+    // Secondary parallax orb (travels at accent layer velocity)
+    slide.addShape(pptx.ShapeType.ellipse, {
+      objectName: `${prefix}parallax-orb-accent`,
+      x: -1.0 + shiftAcc * 0.8,
+      y: slideH - 2.6 - shiftBg * 0.5,
+      w: 3.4,
+      h: 3.4,
+      fill: { color: hexNoHash(theme.accent), transparency: 86 },
+      line: { color: hexNoHash(theme.accent), transparency: 100 },
+    });
+  }
 
   // Top progress / motion accent bar (morphs width smoothly across slides)
   slide.addShape(pptx.ShapeType.rect, {
@@ -95,16 +98,16 @@ function addSlideHeader(
   bodyFont: string,
   slideW: number,
 ): number {
-  let cursorY = 0.45;
+  let cursorY = 0.42;
   if (spec.kicker) {
     slide.addText(spec.kicker.toUpperCase(), {
       objectName: 'slide-kicker',
       x: 0.65,
       y: cursorY,
       w: slideW - 1.3,
-      h: 0.3,
+      h: 0.28,
       fontFace: bodyFont,
-      fontSize: 11,
+      fontSize: 10.5,
       bold: true,
       color: hexNoHash(theme.accent),
       charSpacing: 2,
@@ -112,34 +115,42 @@ function addSlideHeader(
     cursorY += 0.3;
   }
 
+  const titleLines = Math.min(3, Math.max(1, Math.ceil(spec.title.length / 46)));
+  const titleFontSize = spec.title.length > 56 ? 24 : 28;
+  const titleH = titleLines * (titleFontSize === 24 ? 0.42 : 0.48) + 0.12;
+
   slide.addText(spec.title, {
     objectName: 'slide-title',
     x: 0.65,
     y: cursorY,
     w: slideW - 1.3,
-    h: 0.65,
+    h: titleH,
+    valign: 'top',
     fontFace: headingFont,
-    fontSize: 28,
+    fontSize: titleFontSize,
     bold: true,
     color: hexNoHash(theme.text),
   });
-  cursorY += 0.68;
+  cursorY += titleH + 0.04;
 
   if (spec.subtitle) {
+    const subLines = Math.min(2, Math.max(1, Math.ceil(spec.subtitle.length / 78)));
+    const subH = subLines * 0.3 + 0.1;
     slide.addText(spec.subtitle, {
       objectName: 'slide-subtitle',
       x: 0.65,
       y: cursorY,
       w: slideW - 1.3,
-      h: 0.42,
+      h: subH,
+      valign: 'top',
       fontFace: bodyFont,
-      fontSize: 14,
+      fontSize: 13.5,
       color: hexNoHash(theme.muted),
     });
-    cursorY += 0.48;
+    cursorY += subH + 0.06;
   }
 
-  return cursorY + 0.1;
+  return cursorY + 0.08;
 }
 
 /**
@@ -187,17 +198,20 @@ export async function renderPptxDeck(
       slideH,
     );
 
-    renderSlideLayout(pptx, slide, spec, theme, headingFont, bodyFont, slideW, slideH);
+    renderSlideLayout(pptx, slide, spec, theme, headingFont, bodyFont, slideW, slideH, deck.language);
 
     // Footer (non-animated metadata bar)
-    slide.addText(deck.title, {
+    const footerText = spec.source
+      ? `${deck.title}  •  ${deck.language === 'vi' ? 'Nguồn' : 'Source'}: ${spec.source}`
+      : deck.title;
+    slide.addText(footerText, {
       objectName: 'bg-footer-title',
       x: 0.65,
       y: slideH - 0.45,
       w: slideW - 2.4,
       h: 0.3,
       fontFace: bodyFont,
-      fontSize: 10,
+      fontSize: 9.5,
       color: hexNoHash(theme.muted),
     });
     slide.addText(`${idx + 1} / ${deck.slides.length}`, {
@@ -230,12 +244,12 @@ function renderSlideLayout(
   bodyFont: string,
   slideW: number,
   slideH: number,
+  language: DeckSpec['language'],
 ): void {
   const contentW = slideW - 1.3;
 
   switch (spec.layout) {
-    case 'hero':
-    case 'section': {
+    case 'hero': {
       if (spec.kicker) {
         slide.addText(spec.kicker.toUpperCase(), {
           objectName: 'hero-kicker',
@@ -304,6 +318,58 @@ function renderSlideLayout(
             shape: pptx.ShapeType.roundRect,
             rectRadius: 0.25,
           });
+        });
+      }
+      return;
+    }
+
+    case 'section': {
+      slide.addShape(pptx.ShapeType.rect, {
+        objectName: 'section-bar',
+        x: 0.8,
+        y: 2.05,
+        w: 0.12,
+        h: 2.9,
+        fill: { color: hexNoHash(theme.primary) },
+        line: { color: hexNoHash(theme.primary), transparency: 100 },
+      });
+      if (spec.kicker) {
+        slide.addText(spec.kicker.toUpperCase(), {
+          objectName: 'section-kicker',
+          x: 1.15,
+          y: 2.05,
+          w: slideW - 2.0,
+          h: 0.36,
+          fontFace: bodyFont,
+          fontSize: 12,
+          bold: true,
+          color: hexNoHash(theme.accent),
+          charSpacing: 2.5,
+        });
+      }
+      slide.addText(spec.title, {
+        objectName: 'section-title',
+        x: 1.15,
+        y: 2.5,
+        w: slideW - 2.0,
+        h: 1.5,
+        valign: 'top',
+        fontFace: headingFont,
+        fontSize: 38,
+        bold: true,
+        color: hexNoHash(theme.text),
+      });
+      if (spec.subtitle) {
+        slide.addText(spec.subtitle, {
+          objectName: 'section-subtitle',
+          x: 1.15,
+          y: 4.1,
+          w: slideW - 2.2,
+          h: 0.85,
+          valign: 'top',
+          fontFace: bodyFont,
+          fontSize: 17,
+          color: hexNoHash(theme.muted),
         });
       }
       return;
@@ -401,14 +467,20 @@ function renderSlideLayout(
         const runs: PptxTextProps[] = [];
         if (col.heading) {
           runs.push({
-            text: `${col.heading}\n`,
+            text: col.heading,
             options: { fontSize: 19, bold: true, color: hexNoHash(theme.primary), fontFace: headingFont, breakLine: true },
           });
         }
-        col.bullets.forEach((b) => {
+        col.bullets.forEach((b, bIdx) => {
           runs.push({
-            text: `${b}\n`,
-            options: { fontSize: 14, color: hexNoHash(theme.text), fontFace: bodyFont, bullet: true },
+            text: b,
+            options: {
+              fontSize: 14,
+              color: hexNoHash(theme.text),
+              fontFace: bodyFont,
+              bullet: true,
+              breakLine: bIdx < col.bullets.length - 1,
+            },
           });
         });
 
@@ -475,12 +547,18 @@ function renderSlideLayout(
         const x = 0.65 + i * (colW + gap);
         const runs: PptxTextProps[] = [
           {
-            text: `${col.heading}\n`,
-            options: { fontSize: 18, bold: true, color: hexNoHash(col.highlight ? theme.primary : theme.text), fontFace: headingFont },
+            text: col.heading,
+            options: { fontSize: 18, bold: true, color: hexNoHash(col.highlight ? theme.primary : theme.text), fontFace: headingFont, breakLine: true },
           },
-          ...col.points.map((pt) => ({
-            text: `${pt}\n`,
-            options: { fontSize: 13.5, color: hexNoHash(theme.text), fontFace: bodyFont, bullet: true },
+          ...col.points.map((pt, ptIdx) => ({
+            text: pt,
+            options: {
+              fontSize: 13.5,
+              color: hexNoHash(theme.text),
+              fontFace: bodyFont,
+              bullet: true,
+              breakLine: ptIdx < col.points.length - 1,
+            },
           })),
         ];
 
@@ -528,6 +606,10 @@ function renderSlideLayout(
 
     case 'chart': {
       const topY = addSlideHeader(slide, spec, theme, headingFont, bodyFont, slideW);
+      const hasTakeaways = Boolean(spec.bullets && spec.bullets.length > 0);
+      const chartW = hasTakeaways ? contentW * 0.63 : contentW;
+      const chartH = Math.max(2.2, slideH - topY - 0.85);
+
       if (spec.chart) {
         const chartType =
           spec.chart.type === 'line'
@@ -571,18 +653,68 @@ function renderSlideLayout(
             );
 
         slide.addChart(chartType, data, {
-          x: 0.7,
+          x: 0.65,
           y: topY,
-          w: contentW,
-          h: slideH - topY - 0.9,
+          w: chartW,
+          h: chartH,
           showLegend: spec.chart.series.length > 1 || isPieLike,
           legendPos: 'b',
+          legendColor: hexNoHash(theme.text),
+          legendFontFace: bodyFont,
+          legendFontSize: 10.5,
           showTitle: Boolean(spec.chart.title),
           title: spec.chart.title,
           titleColor: hexNoHash(theme.text),
+          titleFontFace: headingFont,
           chartColors,
+          showValue: !isPieLike,
+          showPercent: isPieLike,
+          dataLabelColor: hexNoHash(theme.text),
+          dataLabelFontSize: 9.5,
           valAxisLabelColor: hexNoHash(theme.muted),
           catAxisLabelColor: hexNoHash(theme.text),
+          valGridLine: { color: hexNoHash(theme.muted), style: 'dash', size: 0.5 },
+        });
+      }
+
+      if (hasTakeaways) {
+        const takeaways = spec.bullets!.slice(0, 4);
+        const noteX = 0.65 + chartW + 0.3;
+        const noteW = contentW - chartW - 0.3;
+        const noteRuns: PptxTextProps[] = [
+          {
+            text: language === 'vi' ? 'Điểm nhấn chính' : 'Key Takeaways',
+            options: {
+              fontSize: 14,
+              bold: true,
+              color: hexNoHash(theme.primary),
+              fontFace: headingFont,
+              breakLine: true,
+            },
+          },
+          ...takeaways.map((b, bIdx) => ({
+            text: b,
+            options: {
+              fontSize: 12.5,
+              color: hexNoHash(theme.text),
+              fontFace: bodyFont,
+              bullet: true,
+              breakLine: bIdx < takeaways.length - 1,
+            },
+          })),
+        ];
+        slide.addText(noteRuns, {
+          objectName: 'chart-takeaways',
+          x: noteX,
+          y: topY,
+          w: noteW,
+          h: chartH,
+          valign: 'top',
+          margin: 14,
+          fill: { color: hexNoHash(theme.surface) },
+          line: { color: hexNoHash(theme.primary), width: 1 },
+          shape: pptx.ShapeType.roundRect,
+          rectRadius: 0.1,
         });
       }
       return;
@@ -635,6 +767,21 @@ function renderSlideLayout(
     }
 
     case 'cta': {
+      if (spec.kicker) {
+        slide.addText(spec.kicker.toUpperCase(), {
+          objectName: 'cta-kicker',
+          x: 1.0,
+          y: 1.4,
+          w: slideW - 2.0,
+          h: 0.36,
+          align: 'center',
+          fontFace: bodyFont,
+          fontSize: 12,
+          bold: true,
+          color: hexNoHash(theme.accent),
+          charSpacing: 2.5,
+        });
+      }
       slide.addText(spec.title, {
         objectName: 'cta-title',
         x: 1.0,

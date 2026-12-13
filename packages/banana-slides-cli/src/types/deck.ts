@@ -129,6 +129,7 @@ export const CustomMotionSchema = z.object({
     ])
     .optional(),
   pptxMorphParallax: z.boolean().optional(),
+  pptxTrigger: z.enum(['auto', 'click']).optional(),
 });
 
 export const SlideSpecSchema = z.object({
@@ -171,6 +172,7 @@ export const SlideSpecSchema = z.object({
     })
     .optional(),
   visualPrompt: z.string().optional(),
+  source: z.string().optional(),
   notes: z.string().optional(),
   /** Optional per-slide motion override (preset ID, prompt, or granular overrides). */
   motion: z.union([z.string(), CustomMotionSchema]).optional(),

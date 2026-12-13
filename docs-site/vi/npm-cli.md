@@ -21,7 +21,7 @@ head:
 
 # `banana-slides-cli` — Bộ công cụ CLI, Thư viện npm & AI Chat Skill
 
-`banana-slides-cli` là gói **npm mã nguồn mở (giấy phép MIT)** độc lập (`banana-slides-cli` / `slide-cli`), tích hợp trọn bộ tri thức thiết kế **UI/UX Pro Max**, **18+ phong cách hoạt ảnh, đổi cảnh & parallax** (cộng khả năng tổng hợp hiệu ứng từ prompt tự do), cùng bộ kết xuất **HTML5** và **PowerPoint (`.pptx`) chỉnh sửa gốc 100%** — **hoàn toàn không gọi LLM hay cần chạy backend server bên trong**.
+`banana-slides-cli` là gói **npm mã nguồn mở (giấy phép MIT)** độc lập (`banana-slides-cli` / `slide-cli`), tích hợp trọn bộ tri thức thiết kế **UI/UX Pro Max**, **21+ phong cách hoạt ảnh, đổi cảnh & parallax** (cộng khả năng tổng hợp hiệu ứng từ prompt tự do), cùng bộ kết xuất **HTML5** và **PowerPoint (`.pptx`) chỉnh sửa gốc 100%** — **hoàn toàn không gọi LLM hay cần chạy backend server bên trong**.
 
 > Nếu bạn cần CLI giao tiếp REST API với máy chủ Banana Slides Backend, xem thêm [Công cụ dòng lệnh Backend (`banana-cli`)](/vi/cli).
 
@@ -29,9 +29,9 @@ head:
 
 - **Thuần thư viện + CLI + Skill (0 gọi LLM bên trong):** Các nền tảng AI (ChatGPT, Gemini, Claude, Manus, Cursor, Windsurf) hoặc mã nguồn của bạn gọi trực tiếp `banana-slides-cli` để tra cứu tri thức thiết kế và xuất file HTML5 / PPTX chuẩn xác, nhất quán.
 - **Trọn bộ tri thức UI/UX Pro Max:** Đóng gói đầy đủ **52 bộ dữ liệu CSV** (13 bộ cốt lõi UI/UX, 8 bộ chiến lược/bố cục/biểu đồ/copywriting cho slide, 8 bộ nhận diện thương hiệu CIP/logo/icon, và 23 stack công nghệ) cùng **5 cẩm nang slide Markdown**, hỗ trợ tìm kiếm BM25 ngoại tuyến bằng cả **Tiếng Việt** và **Tiếng Anh**.
-- **18+ phong cách hoạt ảnh, chuyển cảnh & Parallax (+ Prompt tùy biến):** Đầy đủ các chủ đề *Lịch sử*, *Hoạt hình*, *Công nghệ*, *Học thuật*, *Khoa học*, *Phim ảnh*, *Lego*, *Tối giản*, *Cyberpunk*, *Thiên nhiên*, *Tạp chí*, *Origami*, *Retro 8-Bit*, *Sang trọng*, *Bản vẽ CAD*, *Truyện tranh*, *Màu nước*, *Neo-Brutalist Swiss* — hoặc tự mô tả phong cách riêng ngay trong prompt.
-- **Slide HTML5 độc lập một tệp duy nhất:** Không phụ thuộc CDN bên ngoài, 16 hiệu ứng chuyển cảnh 3D CSS, 13 hoạt ảnh xuất hiện theo nhịp stagger, parallax 4 tầng theo chuột, biểu đồ SVG sắc nét, điều khiển bàn phím/cảm ứng, ghi chú thuyết trình (`N`), lưới tổng quan (`O`) và tôn trọng `prefers-reduced-motion`.
-- **PowerPoint (`.pptx`) gốc chỉnh sửa 100%:** Hộp văn bản, khối hình, bảng, biểu đồ PowerPoint gốc, ghi chú thuyết trình, lớp parallax Morph (`!!layer`), chuyển cảnh OOXML chuẩn ECMA-376 (`p159:morph`, `p15:curtains`, `p15:pageCurlDouble`, `p14:prism`, `p14:flip` kèm `<mc:Fallback>` an toàn) và hoạt ảnh xuất hiện từng khối.
+- **21+ phong cách hoạt ảnh, chuyển cảnh & Parallax (+ Prompt tùy biến):** Bao gồm 3 preset chuyên biệt cho *Hội đồng Quản trị (`corporate-board`)*, *MBA & Tư vấn (`mba-case`)*, *Hội thảo Keynote (`keynote-seminar`)* cùng *Lịch sử*, *Hoạt hình*, *Công nghệ*, *Học thuật*, *Khoa học*, *Phim ảnh*, *Lego*, *Tối giản*, *Cyberpunk*, *Thiên nhiên*, *Tạp chí*, *Origami*, *Retro 8-Bit*, *Sang trọng*, *Bản vẽ CAD*, *Truyện tranh*, *Màu nước*, *Neo-Brutalist Swiss* — hoặc tự mô tả phong cách riêng ngay trong prompt.
+- **Slide HTML5 độc lập một tệp duy nhất:** Không phụ thuộc CDN bên ngoài, 16 hiệu ứng chuyển cảnh 3D CSS, 13 hoạt ảnh xuất hiện theo nhịp stagger, parallax 4 tầng theo chuột (tắt/bật riêng từng slide), biểu đồ SVG hỗ trợ cả giá trị âm & thập phân, điều khiển bàn phím/cảm ứng, ghi chú thuyết trình (`N`), lưới tổng quan (`O`), hỗ trợ `@media print` xuất PDF nhiều trang và `prefers-reduced-motion`.
+- **PowerPoint (`.pptx`) gốc chỉnh sửa 100%:** Hộp văn bản, khối hình, bảng, biểu đồ PowerPoint gốc (tự cân tương phản chữ legend/nhãn trên nền sáng & tối), ghi chú thuyết trình, trích dẫn `source`, lớp parallax Morph (`!!layer`), chế độ `pptxTrigger: "auto" | "click"` bấm từng ý khi Q&A, chuyển cảnh OOXML chuẩn ECMA-376 (`p159:morph`, `p15:curtains`, `p15:pageCurlDouble`, `p14:prism`, `p14:flip` kèm `<mc:Fallback>` an toàn) và hoạt ảnh xuất hiện theo nhịp stagger.
 - **Xuất Skill cho mọi AI Chat phổ biến:** Một lệnh duy nhất tạo trọn bộ hướng dẫn, catalog và gói `.skill`/`.zip` tối ưu riêng cho **ChatGPT**, **Google Gemini**, **Claude**, **Manus** và **Universal Agents**.
 
 ---
@@ -102,7 +102,7 @@ banana-slides-cli guide layout-patterns
 
 ---
 
-## 18+ Phong cách Hoạt ảnh, Đổi cảnh & Parallax
+## 21+ Phong cách Hoạt ảnh, Đổi cảnh & Parallax
 
 Xem danh sách hoặc kiểm tra chi tiết từng preset từ terminal:
 
@@ -132,6 +132,9 @@ banana-slides-cli motions inspect "hoạt hình"
 | `comic-book` | Truyện tranh & Action Panel | `slash-panel` / `wipe` | `impact-slam` | `deep-3d` |
 | `watercolor` | Màu nước & Hội họa | `ink-dissolve` / `dissolve` | `fade-scale` | `botanical-sway` |
 | `brutalist-swiss` | Tân thô mộc & Lưới Thụy Sĩ | `hard-cut` / `cut` | `impact-slam` | `stepped-blocks` |
+| `corporate-board` | Hội đồng Quản trị & Doanh nghiệp lớn | `fade` / `fade` | `fade-up` | `none` (trang trọng) |
+| `mba-case` | MBA & Tư vấn Chiến lược | `wipe` / `wipe` | `slide-glide` | `none` (sắc nét) |
+| `keynote-seminar` | Hội thảo & Diễn thuyết Chuyên gia | `morph` / `morph` | `fade-up` | `subtle` |
 
 ### Tự yêu cầu phong cách hoạt ảnh qua Prompt
 
@@ -142,7 +145,7 @@ banana-slides-cli motions resolve "phong cách vũ trụ retro bay chậm có ch
 banana-slides-cli motions resolve "tối giản nhanh dứt khoát không parallax" --json
 ```
 
-Ngoài ra, bạn có thể gán thuộc tính `"motion"` riêng cho **từng trang slide** trong tệp `deck.json`.
+Ngoài ra, bạn có thể gán thuộc tính `"motion"` riêng cho **từng trang slide** trong tệp `deck.json` (hỗ trợ cả `"parallaxEnabled": false`, `"pptxTrigger": "click"` để bấm từng ý khi Q&A/bảo vệ case MBA), thêm `"source"` để hiển thị nguồn trích dẫn ở chân trang, và xuất PDF nhiều trang trực tiếp từ bản HTML5 qua lệnh in trình duyệt.
 
 ---
 

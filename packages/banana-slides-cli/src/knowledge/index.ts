@@ -14,4 +14,9 @@ export {
   type SearchOptions,
   type SlideGuideName,
 } from './catalog.js';
-export { synthesizeDesignSystem } from './design-system.js';
+export {
+  contrastRatio,
+  ensureFontStack,
+  relativeLuminance,
+  synthesizeDesignSystem,
+} from './design-system.js';

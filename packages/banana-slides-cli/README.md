@@ -17,10 +17,10 @@
 
 - **Zero LLM API Calls Inside:** Pure deterministic CLI + TypeScript SDK + offline Skill Pack. Your favorite AI assistant (ChatGPT, Gemini, Claude, Manus, Cursor, Windsurf) or your own code calls `banana-slides-cli` to query design intelligence and compile production decks.
 - **Complete UI/UX Pro Max Knowledge Engine:** Bundles all **52 unique CSV datasets** (13 core UI/UX datasets, 8 slide strategy/layout/chart/copy datasets, 8 brand/CIP/logo/icon datasets, and 23 framework stack guides) plus **5 slide markdown playbooks** searchable offline via BM25 in both English and Vietnamese.
-- **18+ Curated Animation, Transition & Parallax Styles (+ Custom Prompt Synthesis):** Built-in styles spanning *Historical*, *Cartoon*, *Tech HUD*, *Academic*, *Science*, *Cinema*, *Lego*, *Minimalist*, *Cyberpunk*, *Botanical*, *Editorial*, *Origami*, *Retro Arcade*, *Luxury Gold*, *Blueprint*, *Comic Book*, *Watercolor*, and *Neo-Brutalist Swiss* — or pass any custom natural-language motion prompt.
+- **21+ Curated Animation, Transition & Parallax Styles (+ Custom Prompt Synthesis):** Built-in styles spanning *Corporate Boardroom*, *MBA Strategy*, *Keynote Seminar*, *Historical*, *Cartoon*, *Tech HUD*, *Academic*, *Science*, *Cinema*, *Lego*, *Minimalist*, *Cyberpunk*, *Botanical*, *Editorial*, *Origami*, *Retro Arcade*, *Luxury Gold*, *Blueprint*, *Comic Book*, *Watercolor*, and *Neo-Brutalist Swiss* — or pass any custom natural-language motion prompt.
 - **Dual High-Craft Renderers:**
-  - **HTML5 Single-File Deck:** Zero external CDN dependencies, 16 CSS 3D transitions, 13 staggered element entrance animations, 4-layer pointer parallax, inline SVG charts, keyboard/touch controls, presenter notes (`N`), overview grid (`O`), and `prefers-reduced-motion`.
-  - **100% Editable Native PowerPoint (`.pptx`):** Native text boxes, shapes, tables, editable charts, speaker notes, PowerPoint Morph `!!layer` parallax objects, and strict ECMA-376 OOXML transitions (`p159:morph`, `p15:curtains`, `p15:pageCurlDouble`, `p14:prism`, `p14:flip`, plus `<mc:Fallback>`) and entrance animations.
+  - **HTML5 Single-File Deck:** Zero external CDN dependencies, 16 CSS 3D transitions, 13 staggered element entrance animations, 4-layer pointer parallax (with per-slide enable/intensity), inline SVG charts (supporting negative/decimal scales), keyboard/touch controls, presenter notes (`N`), overview grid (`O`), multi-page `@media print` PDF export, and `prefers-reduced-motion`.
+  - **100% Editable Native PowerPoint (`.pptx`):** Native text boxes, shapes, tables, editable charts (legend/value colors adapted for light & dark themes), speaker notes, `source` citations, PowerPoint Morph `!!layer` parallax objects, per-slide `pptxTrigger: "auto" | "click"` animation sequencing, and strict ECMA-376 OOXML transitions (`p159:morph`, `p15:curtains`, `p15:pageCurlDouble`, `p14:prism`, `p14:flip`, plus `<mc:Fallback>`) and staggered entrance animations.
 - **Works Everywhere AI Chats Live:** Export tailored skill bundles & `.skill`/`.zip` archives for **ChatGPT** (Custom GPT + offline Python Code Interpreter helper), **Google Gemini** (Gems + Canvas), **Claude** (Claude Code + Claude.ai Artifacts + `.skill`), **Manus** (Linux VM + `.skill`), and **Universal Agents**.
 
 ---
@@ -62,7 +62,7 @@ banana-slides-cli build deck.json --format both --out ./cinema-out --motion "dra
 
 ---
 
-## 18+ Curated Motion, Scene Transition & Parallax Styles
+## 21+ Curated Motion, Scene Transition & Parallax Styles
 
 | Preset ID | Domain | HTML / PPTX Transition | Element Animation | Parallax Style |
 |---|---|---|---|---|
@@ -84,6 +84,9 @@ banana-slides-cli build deck.json --format both --out ./cinema-out --motion "dra
 | `comic-book` | Comic Action Panel | `slash-panel` / `wipe` | `impact-slam` | `deep-3d` |
 | `watercolor` | Watercolor Painterly | `ink-dissolve` / `dissolve` | `fade-scale` | `botanical-sway` |
 | `brutalist-swiss` | Neo-Brutalist Swiss | `hard-cut` / `cut` | `impact-slam` | `stepped-blocks` |
+| `corporate-board` | Corporate Boardroom / Doanh nghiệp lớn | `fade` / `fade` | `fade-up` | `none` (executive clean) |
+| `mba-case` | MBA Strategy / Tư vấn Chiến lược | `wipe` / `wipe` | `slide-glide` | `none` (high-signal) |
+| `keynote-seminar` | Keynote Seminar / Hội thảo | `morph` / `morph` | `fade-up` | `subtle` |
 
 Need something unique? Describe any style in English or Vietnamese:
 
@@ -159,7 +162,7 @@ fs.writeFileSync('deck.pptx', pptxBuffer);
 |---|---|
 | `search <query> [--domain] [--stack] [--limit] [--json]` | BM25 search across all 52 UI/UX Pro Max datasets |
 | `design-system <query> [--slides] [--motion] [--json]` | Synthesize palette, typography, layouts, charts & motion |
-| `motions list \| inspect <id> \| resolve <prompt>` | Browse 18 presets or synthesize bespoke motion from text |
+| `motions list \| inspect <id> \| resolve <prompt>` | Browse 21 presets or synthesize bespoke motion from text |
 | `init [file] [--preset] [--topic] [--lang en\|vi]` | Scaffold a validated starter `DeckSpec` JSON |
 | `validate <file> [--json]` | Validate JSON schema & presentation UX guardrails |
 | `build <file> [--format html\|pptx\|both] [--out] [--motion]` | Compile self-contained HTML5 and/or OOXML-animated PPTX |
