@@ -54,14 +54,17 @@ describe('AI Chat Platform Skill Exporter', () => {
       expect(res.zipPath?.endsWith('.skill')).toBe(true);
       const skillMd = fs.readFileSync(res.files.find((f) => f.endsWith('SKILL.md'))!, 'utf-8');
       expect(skillMd).toContain('visual-briefs');
-      expect(skillMd).toContain('21 Curated');
-      expect(skillMd).not.toContain('18 Curated');
+      expect(skillMd).toContain('route-visual');
+      expect(skillMd).toContain('23 Curated');
+      expect(skillMd).not.toContain('21 Curated');
 
       const catalog = JSON.parse(
         fs.readFileSync(res.files.find((f) => f.endsWith('design-and-motion-catalog.json'))!, 'utf-8'),
       );
-      expect(catalog.motionPresetsCount).toBeGreaterThanOrEqual(21);
+      expect(catalog.motionPresetsCount).toBeGreaterThanOrEqual(23);
       expect(catalog.supportedLayouts).toContain('story');
+      expect(catalog.supportedLayouts).toContain('diagram');
+      expect(catalog.visualizeStudio.colorLock.backdrops.light).toBe('#f6f5f0');
       expect(catalog.motionPresets[0].visualDirection.artMedium.length).toBeGreaterThan(10);
 
       const zip = await JSZip.loadAsync(fs.readFileSync(res.zipPath!));
@@ -71,9 +74,10 @@ describe('AI Chat Platform Skill Exporter', () => {
     }
 
     const cgMd = fs.readFileSync(chatgpt.files.find((f) => f.endsWith('CHATGPT_INSTRUCTIONS.md'))!, 'utf-8');
-    expect(cgMd).toContain('21 Styles');
-    expect(cgMd).not.toContain('18 Styles');
+    expect(cgMd).toContain('23 Styles');
+    expect(cgMd).not.toContain('21 Styles');
     expect(cgMd).toContain('visualDirection');
+    expect(cgMd).toContain('visualizeStudio');
   });
 
   it('exports a single platform cleanly without zip when createZip is false', async () => {

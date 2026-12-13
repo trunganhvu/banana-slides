@@ -270,6 +270,43 @@ export const CORE_AND_EXTENDED_DATASETS: readonly DatasetEntry[] = [
     searchColumns: ['Style Name', 'Category', 'Keywords', 'Best For', 'Era'],
     titleColumn: 'Style Name',
   },
+
+  // 5 Vendored Visualize v4 Studio datasets
+  {
+    id: 'visualize-color-lock',
+    group: 'visualize',
+    relativePath: 'visualize/color-lock.csv',
+    searchColumns: ['Token ID', 'Group', 'Engine', 'Light Hex', 'Dark Hex', 'Albedo Hex', 'Semantic Role', 'Usage Guidance'],
+    titleColumn: 'Token ID',
+  },
+  {
+    id: 'visualize-spreads',
+    group: 'visualize',
+    relativePath: 'visualize/spreads.csv',
+    searchColumns: ['Spread ID', 'Best For', 'Keywords', 'Overview Box', 'Callout Rails'],
+    titleColumn: 'Spread ID',
+  },
+  {
+    id: 'visualize-materials',
+    group: 'visualize',
+    relativePath: 'visualize/materials.csv',
+    searchColumns: ['Material ID', 'Family', 'Finish Type', 'Best For', 'Keywords'],
+    titleColumn: 'Material ID',
+  },
+  {
+    id: 'visualize-craft',
+    group: 'visualize',
+    relativePath: 'visualize/craft-rules.csv',
+    searchColumns: ['Rule ID', 'Category', 'Rule', 'Rationale', 'Keywords'],
+    titleColumn: 'Rule ID',
+  },
+  {
+    id: 'visualize-primitives',
+    group: 'visualize',
+    relativePath: 'visualize/primitives.csv',
+    searchColumns: ['Primitive ID', 'Engine', 'Mode', 'Purpose', 'Key Parameters', 'Best For'],
+    titleColumn: 'Primitive ID',
+  },
 ];
 
 export const STACK_DATASETS: readonly DatasetEntry[] = STACK_NAMES.map((stack) => ({
@@ -291,6 +328,7 @@ export const SLIDE_GUIDE_NAMES = [
   'html-template',
   'layout-patterns',
   'slide-strategies',
+  'visual-illustration',
 ] as const;
 
 export type SlideGuideName = (typeof SLIDE_GUIDE_NAMES)[number];
@@ -346,7 +384,7 @@ export function listDatasets(): Array<{
 }
 
 export interface SearchOptions {
-  domain?: KnowledgeDomain | 'all' | 'slides' | 'core' | 'brand';
+  domain?: KnowledgeDomain | 'all' | 'slides' | 'core' | 'brand' | 'visualize';
   stack?: StackName;
   limit?: number;
 }
@@ -365,7 +403,12 @@ export function searchKnowledge(query: string, options: SearchOptions = {}): Sea
     targetEntries = [entry];
   } else if (!options.domain || options.domain === 'all') {
     targetEntries = CORE_AND_EXTENDED_DATASETS;
-  } else if (options.domain === 'slides' || options.domain === 'core' || options.domain === 'brand') {
+  } else if (
+    options.domain === 'slides' ||
+    options.domain === 'core' ||
+    options.domain === 'brand' ||
+    options.domain === 'visualize'
+  ) {
     targetEntries = CORE_AND_EXTENDED_DATASETS.filter((d) => d.group === options.domain);
   } else {
     const single = getDatasetEntry(options.domain);

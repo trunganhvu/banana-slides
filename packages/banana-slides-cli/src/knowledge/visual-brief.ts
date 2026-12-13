@@ -7,6 +7,7 @@ import type {
   VisualDirectionSpec,
 } from '../types/knowledge.js';
 import type { ResolvedMotionConfig } from '../types/motion.js';
+import { routeVisualTopic } from './visual-router.js';
 
 interface ArtDirectionTemplate {
   artMedium: string;
@@ -186,6 +187,22 @@ const PRESET_VISUAL_ART_DIRECTION: Record<string, ArtDirectionTemplate> = {
     recommendedStorySlots:
       'Use 2 hero/story moments for Opening Hook and Closing Vision without crowding data slides',
   },
+  'studio-clay': {
+    artMedium:
+      'KeyShot-grade matte-clay 3D CAD cutaway industrial design render with Color Lock neutral clay albedos (#f1f0ea, #d6d4cc, #9b9991, #4b4e54), hairline architectural bevel edges, and selective semantic accents (#e05a1e, #2563eb)',
+    lightingAndMood:
+      'Soft overhead studio softbox key light with cool rim bounce and crisp ambient occlusion crevice shading on flat gallery paper (#f6f5f0) or studio obsidian (#111317)',
+    recommendedStorySlots:
+      'Prefer interactive layout: "diagram" (mode: "3d" or "isometric") with Dim & Illuminate steps; use raster story scenes only for physical hero context',
+  },
+  'tactile-diagram': {
+    artMedium:
+      'Dieter Rams / Braun industrial hardware instrument illustration, milled matte-ivory ceramic keycaps (#fbfaf6 / #eceae2), hairline orthogonal connectors, and tactile technical diagram composition',
+    lightingAndMood:
+      'Flat shadow-free drafting studio illumination with micro-bevel highlights on #f6f5f0 paper or #111317 obsidian, zero banded gradients',
+    recommendedStorySlots:
+      'Prefer declarative layout: "diagram" (mode: "tactile" or "isometric") with Dim & Illuminate step pills; reserve raster art for opening conceptual anchor',
+  },
 };
 
 const CATEGORY_FALLBACK_DIRECTION: Record<ResolvedMotionConfig['category'], ArtDirectionTemplate> = {
@@ -349,6 +366,10 @@ export function compileDeckVisualBriefs(
       ? rawSrc!
       : `assets/scene-${slideNumStr}-${slugifyAscii(slide.title)}.jpg`;
 
+    const route = routeVisualTopic(
+      `${slide.title} ${slide.subtitle ?? ''} ${slide.visualPrompt ?? ''}`,
+    );
+
     briefs.push({
       slideNumber: idx + 1,
       slideId: slide.id ?? `slide-${idx + 1}`,
@@ -360,6 +381,14 @@ export function compileDeckVisualBriefs(
       recommendedKenBurns: inferKenBurns(slide, idx, deck.slides.length),
       prompt,
       negativePrompt: slideDirection.negativePrompt,
+      visualRoute: {
+        engine: route.engine,
+        name: route.name,
+        recommendedDiagramMode: route.recommendedDiagramMode,
+        recommendedSpread: route.recommendedSpread,
+        confidence: route.confidence,
+        matchedSignals: route.matchedSignals,
+      },
     });
   });
 

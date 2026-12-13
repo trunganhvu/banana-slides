@@ -1,0 +1,20 @@
+Material ID,Family,Finish Type,Lit Hex,Dark Hex,Roughness,Metalness,Best For,Keywords
+clay-light-pbr,Engine A PBR,matte,#f1f0ea,#9b9991,0.78,0.06,Primary KeyShot matte-clay outer housings and covers,clay matte housing cowling architectural shell
+clay-mid-pbr,Engine A PBR,matte,#d6d4cc,#7a7870,0.78,0.06,Secondary inner baffles structural dividers and sub-casings,clay mid baffle casing divider
+graphite-pbr,Engine A PBR,satin,#4b4e54,#1d1f23,0.56,0.22,Coaxial shafts machined fasteners and internal frames,graphite shaft bolt fastener dark metal
+brushed-metal,Engine A PBR,metal,#e3e5e8,#3a3e44,0.34,0.82,Turned steel rotors shafts bearings and stainless rings,brushed steel metal rotor bearing industrial
+carbon-weave,Engine A PBR,satin,#32363e,#14161a,0.42,0.18,Lightweight composite shells fan blades and aero cowls,carbon fiber composite blade aerospace
+wood-grain,Engine A PBR,satin,#dfc094,#784c20,0.68,0.02,Natural timber piano rims acoustic soundboards with lockColor true,wood timber piano acoustic natural
+lacquer-gloss,Engine A PBR,satin,#262930,#0f1115,0.18,0.08,Clearcoat lacquer cabinets housings and optical bezels,lacquer gloss clearcoat piano bezel
+cast-bronze,Engine A PBR,metal,#f2d991,#7a560f,0.46,0.76,Acoustic frames bells bearings and horological bridges,bronze brass horology gear bridge
+frosted-glass,Engine A PBR,glass,#e4f1f8,#82a8c0,0.22,0.04,Cutaway fluid chambers optics syringes and inferred translucent parts,glass transparent vessel lens inferred chamber
+rig-steel,2.5D Rig,metal,#e3e5e8,#3a3e44,0.35,0.80,Machined steel standoffs trays valves and structural shafts,steel standoff valve tray isometric
+rig-alloy,2.5D Rig,satin,#f6f7f8,#767b82,0.45,0.60,Anodized aluminum collars bezels and shared ledger vaults,alloy aluminum collar vault isometric
+rig-obsidian,2.5D Rig,metal,#737a85,#1a1e25,0.38,0.55,Orchestrator hubs dark machined housings and control planes,obsidian hub orchestrator control plane
+rig-ceramic,2.5D Rig,satin,#fdfdfc,#b0afa9,0.55,0.05,Worker agent hoods and crisp tactile ceramic keycaps,ceramic blade hood tile tactile
+rig-frame,2.5D Rig,matte,#e9e9e6,#9c9b95,0.80,0.04,Architectural tier slabs and neutral recessive deck plates,frame tier slab plinth deck
+rig-cobalt,2.5D Rig,satin,#b9d2fb,#1c479c,0.45,0.20,Active compute beacons cool flow wafers and data conduits,cobalt blue beacon wafer flow
+rig-teal,2.5D Rig,satin,#a6e3d9,#0b675d,0.45,0.20,Verified vault seals healthy state indicators and clean passes,teal green seal verified healthy
+rig-amber,2.5D Rig,satin,#fcd896,#9a5e0e,0.45,0.20,Busy tool ports compression valves and caution thresholds,amber gold valve port caution
+rig-ruby,2.5D Rig,satin,#ec4f74,#6e0a24,0.45,0.20,Overflow wafers capacity cliffs fault states and eviction alerts,ruby red overflow fault eviction
+rig-subject,2.5D Rig,satin,#ffad86,#a83a12,0.45,0.20,Focused active subject anodized orange matching primary accent,subject orange focus active highlight

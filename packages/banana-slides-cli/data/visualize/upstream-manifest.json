@@ -1,0 +1,28 @@
+{
+  "name": "Visualize",
+  "repository": "https://github.com/Aaryan1524/Visualize",
+  "version": "4.0.0",
+  "pinnedCommit": "3f2a18f54fc928a9a3f51983cf61a6bbefd2f9da",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2026 Aaryan",
+  "offlineSelfContained": true,
+  "canonicalSpec": "v4 Studio Color Lock (2-Engine Studio Architecture: Engine A 3D Physical CAD + Engine C 2D Tactile Conceptual + Lean 2.5D Architectural Rig)",
+  "vendoredDatasets": [
+    "data/visualize/color-lock.csv",
+    "data/visualize/spreads.csv",
+    "data/visualize/materials.csv",
+    "data/visualize/craft-rules.csv",
+    "data/visualize/primitives.csv"
+  ],
+  "vendoredGuides": [
+    "data/slides/guides/visual-illustration.md"
+  ],
+  "adaptedModules": [
+    "src/knowledge/visual-router.ts",
+    "src/renderers/diagrams/color-lock.ts",
+    "src/renderers/diagrams/oklab.ts",
+    "src/renderers/diagrams/tactile.ts",
+    "src/renderers/diagrams/isometric.ts",
+    "src/renderers/diagrams/webgl3d-runtime.ts"
+  ]
+}

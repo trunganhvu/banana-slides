@@ -5,6 +5,11 @@ import { resolveMotion } from '../../motion/resolver.js';
 import type { DeckSpec, SlideSpec } from '../../types/deck.js';
 import { DeckSpecSchema } from '../../types/deck.js';
 import type { ResolvedMotionConfig } from '../../types/motion.js';
+import {
+  buildWebgl3dRuntimeScript,
+  deckUses3dDiagram,
+  renderDiagramHtml,
+} from '../diagrams/index.js';
 import { escapeHtml, renderChartSvg } from './chart-svg.js';
 import { buildMotionCss, sanitizeCssValue } from './motion-css.js';
 
@@ -143,7 +148,9 @@ function renderSplitMediaFrame(slide: SlideSpec, options: RenderHtmlOptions): st
 
 function renderSlideBody(
   slide: SlideSpec,
+  slideIdx: number,
   theme: RenderedTheme,
+  language: DeckSpec['language'],
   options: RenderHtmlOptions,
 ): string {
   const placement = slide.image?.placement;
@@ -325,6 +332,11 @@ function renderSlideBody(
       return `${renderHeader(slide)}<div class="card table-wrap anim-item parallax-fg" style="${nextStagger()}"><table class="data-table">${head}${body}</table></div>`;
     }
 
+    case 'diagram': {
+      const diagramHtml = renderDiagramHtml(slide, slideIdx, theme.background, language);
+      return `${renderHeader(slide)}<div class="diagram-shell anim-item" style="${nextStagger()}">${diagramHtml}</div>`;
+    }
+
     case 'cta': {
       return `<div class="layout-hero">
         ${slide.kicker ? `<div class="kicker anim-item parallax-accent" style="--stagger-index:0;">${escapeHtml(slide.kicker)}</div>` : ''}
@@ -373,6 +385,7 @@ export function renderHtmlDeck(
   const deckMotion = resolveMotion(options.motionOverride ?? deck.motion);
   const theme = resolveDeckTheme(deck, deckMotion);
   const motionCss = buildMotionCss(deckMotion);
+  const has3dDiagram = deckUses3dDiagram(deck);
 
   const safeHeadingFont = sanitizeCssValue(theme.headingFont, 'system-ui, sans-serif');
   const safeBodyFont = sanitizeCssValue(theme.bodyFont, 'system-ui, sans-serif');
@@ -380,7 +393,7 @@ export function renderHtmlDeck(
   const slidesMarkup = deck.slides
     .map((slide, index) => {
       const slideMotion = slide.motion ? resolveMotion(slide.motion) : deckMotion;
-      const body = renderSlideBody(slide, theme, options);
+      const body = renderSlideBody(slide, index, theme, deck.language, options);
       const mediaLayer = renderStoryMediaLayer(slide, options);
       const activeClass = index === 0 ? 'is-active' : 'is-next';
       const notesAttr = slide.notes ? escapeHtml(slide.notes) : '';
@@ -388,9 +401,15 @@ export function renderHtmlDeck(
         ? ` style="--transition-ms:${slideMotion.transitionDurationMs}ms;--element-ms:${slideMotion.elementDurationMs}ms;--stagger-ms:${slideMotion.staggerMs}ms;--ease-motion:${escapeHtml(sanitizeCssValue(slideMotion.easing, 'cubic-bezier(0.22, 1, 0.36, 1)'))};"`
         : '';
 
-      const slideParallaxIntensity = slideMotion.parallax.enabled ? slideMotion.parallax.intensity : 0;
+      const slideParallaxIntensity =
+        slide.layout === 'diagram'
+          ? 0
+          : slideMotion.parallax.enabled
+            ? slideMotion.parallax.intensity
+            : 0;
       const showOrbs =
         slide.layout !== 'story' &&
+        slide.layout !== 'diagram' &&
         slideMotion.visualAtmosphere.showOrbs !== false &&
         slideParallaxIntensity > 0;
       const orbMarkup = showOrbs
@@ -670,6 +689,161 @@ export function renderHtmlDeck(
     .data-table { width: 100%; border-collapse: collapse; font-size: 15px; }
     .data-table th, .data-table td { text-align: left; padding: 10px 14px; border-bottom: 1px solid color-mix(in srgb, var(--muted) 22%, transparent); }
     .data-table th { color: var(--primary); font-weight: 700; }
+
+    /* ============ VISUALIZE INTERACTIVE DIAGRAMS ============ */
+    .slide[data-layout="diagram"] .backdrop-layer {
+      display: none;
+    }
+    .slide[data-layout="diagram"] .slide-inner {
+      justify-content: flex-start;
+      gap: 12px;
+    }
+    .diagram-shell {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .vz-diagram {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .vz-svg-stage,
+    .vz-3d-stage {
+      position: relative;
+      flex: 1;
+      min-height: 260px;
+      border-radius: var(--card-radius);
+      border: 1px solid color-mix(in srgb, var(--muted) 26%, transparent);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .vz-svg {
+      width: 100%;
+      height: 100%;
+      max-height: 100%;
+      display: block;
+    }${
+      has3dDiagram
+        ? `
+    .vz-3d-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+      touch-action: none;
+    }
+    .vz-3d-canvas:active { cursor: grabbing; }
+    .vz-3d-fallback {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .vz-3d-stage.is-fallback .vz-3d-canvas,
+    .vz-3d-stage.is-fallback .vz-3d-toolbar { display: none; }
+    .vz-3d-stage.is-fallback .vz-3d-fallback { display: flex; }
+    .vz-3d-toolbar {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(17, 19, 23, 0.78);
+      color: #f6f5f0;
+      backdrop-filter: blur(8px);
+      font-size: 11px;
+    }
+    .vz-3d-hint { opacity: 0.82; padding: 0 6px; }
+    .vz-ctrl-btn {
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.1);
+      color: #f6f5f0;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .vz-ctrl-btn:hover { background: rgba(255, 255, 255, 0.22); }
+    .vz-ctrl-btn.is-on {
+      background: #e05a1e;
+      border-color: #e05a1e;
+      color: #ffffff;
+    }`
+        : ''
+    }
+    .vz-diagram-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .vz-step-caption {
+      font-size: 13.5px;
+      color: var(--text);
+      font-weight: 600;
+      min-height: 1.35em;
+    }
+    .vz-diagram-footer-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .vz-step-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .vz-step-pill {
+      border: 1px solid color-mix(in srgb, var(--muted) 32%, transparent);
+      background: var(--surface);
+      color: var(--text);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 180ms ease, border-color 180ms ease, color 180ms ease;
+    }
+    .vz-step-pill:hover {
+      border-color: var(--primary);
+    }
+    .vz-step-pill.is-current {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+    .vz-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .vz-legend-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+    }
+    .vz-legend-chip i {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      display: inline-block;
+    }
 
     .cta-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 10px; }
     .cta-btn {
@@ -1036,6 +1210,25 @@ export function renderHtmlDeck(
         animation: none !important;
         transform: scale(1.02) !important;
       }
+      .vz-step-bar {
+        display: none !important;
+      }${
+        has3dDiagram
+          ? `
+      .vz-3d-toolbar,
+      .vz-3d-canvas {
+        display: none !important;
+      }
+      .vz-3d-fallback {
+        display: flex !important;
+        position: relative !important;
+      }`
+          : ''
+      }
+      .vz-diagram[data-has-focus="true"] .vz-part:not(.vz-focused) {
+        opacity: 1 !important;
+        filter: none !important;
+      }
     }
   </style>
 </head>
@@ -1082,6 +1275,113 @@ export function renderHtmlDeck(
       let current = 0;
       let targetX = 0, targetY = 0, curX = 0, curY = 0;
 
+      const VZ_ACCENTS_LIGHT = {
+        orange: '#e05a1e',
+        cobalt: '#2563eb',
+        forest: '#15803d',
+        teal: '#15803d',
+        amber: '#b45309',
+        gold: '#b45309',
+        crimson: '#dc2626',
+        ember: '#dc2626'
+      };
+      const VZ_ACCENTS_DARK = {
+        orange: '#f2733b',
+        cobalt: '#60a5fa',
+        forest: '#22c55e',
+        teal: '#22c55e',
+        amber: '#eab308',
+        gold: '#eab308',
+        crimson: '#f87171',
+        ember: '#f87171'
+      };
+
+      function getDiagramEl(slideEl) {
+        return slideEl ? slideEl.querySelector('.vz-diagram[data-steps]') : null;
+      }
+
+      function applyDiagramStep(diagEl, stepIndex) {
+        if (!diagEl) return;
+        let steps = [];
+        try { steps = JSON.parse(diagEl.getAttribute('data-steps') || '[]'); } catch (e) { steps = []; }
+        const clamped = Math.max(-1, Math.min(steps.length - 1, stepIndex));
+        diagEl.setAttribute('data-active-step', String(clamped));
+
+        const pills = Array.from(diagEl.querySelectorAll('.vz-step-pill'));
+        pills.forEach((pill) => {
+          const idx = Number(pill.getAttribute('data-step-index'));
+          const isCur = idx === clamped;
+          pill.classList.toggle('is-current', isCur);
+          pill.setAttribute('aria-selected', isCur ? 'true' : 'false');
+        });
+
+        const step = clamped >= 0 ? steps[clamped] : null;
+        const captionEl = diagEl.querySelector('.vz-step-caption');
+        if (captionEl) {
+          captionEl.textContent = (step && step.caption) ? step.caption : (captionEl.getAttribute('data-default-caption') || '');
+        }
+
+        const focusIds = step && Array.isArray(step.focusIds) ? step.focusIds : [];
+        const hasFocus = focusIds.length > 0;
+        diagEl.setAttribute('data-has-focus', hasFocus ? 'true' : 'false');
+        const isDarkDiag = diagEl.getAttribute('data-diagram-theme') === 'dark';
+        const accentPalette = isDarkDiag ? VZ_ACCENTS_DARK : VZ_ACCENTS_LIGHT;
+        const accentHex = accentPalette[(step && step.accent) || 'orange'] || accentPalette.orange;
+        diagEl.style.setProperty('--vz-focus-accent', accentHex);
+
+        const parts = Array.from(diagEl.querySelectorAll('.vz-part[data-vz-id]'));
+        parts.forEach((el) => {
+          const id = el.getAttribute('data-vz-id');
+          const parentId = el.getAttribute('data-vz-parent');
+          const isDirect = hasFocus && focusIds.indexOf(id) !== -1;
+          const isParentLit = hasFocus && Boolean(parentId) && focusIds.indexOf(parentId) !== -1;
+          el.classList.toggle('vz-focused', isDirect || isParentLit);
+        });${
+          has3dDiagram
+            ? `
+        const stageId = diagEl.getAttribute('data-stage-id');
+        if (stageId && window.__bsDiagram3d && window.__bsDiagram3d[stageId]) {
+          window.__bsDiagram3d[stageId].applyStep(step);
+        }`
+            : ''
+        }
+      }
+
+      function stepForward() {
+        const diagEl = getDiagramEl(slides[current]);
+        if (diagEl) {
+          let steps = [];
+          try { steps = JSON.parse(diagEl.getAttribute('data-steps') || '[]'); } catch (e) { steps = []; }
+          const curStep = Number(diagEl.getAttribute('data-active-step'));
+          if (curStep < steps.length - 1) {
+            applyDiagramStep(diagEl, curStep + 1);
+            return;
+          }
+        }
+        updateSlides(current + 1);
+      }
+
+      function stepBackward() {
+        const diagEl = getDiagramEl(slides[current]);
+        if (diagEl) {
+          const curStep = Number(diagEl.getAttribute('data-active-step'));
+          if (curStep > -1) {
+            applyDiagramStep(diagEl, curStep - 1);
+            return;
+          }
+        }
+        updateSlides(current - 1);
+      }
+
+      document.querySelectorAll('.vz-diagram[data-steps]').forEach((diagEl) => {
+        diagEl.querySelectorAll('.vz-step-pill').forEach((pill) => {
+          pill.addEventListener('click', (e) => {
+            e.stopPropagation();
+            applyDiagramStep(diagEl, Number(pill.getAttribute('data-step-index')));
+          });
+        });
+      });
+
       function updateSlides(nextIdx) {
         current = Math.max(0, Math.min(slides.length - 1, nextIdx));
         slides.forEach((slide, i) => {
@@ -1100,6 +1400,20 @@ export function renderHtmlDeck(
         targetX = 0; targetY = 0; curX = 0; curY = 0;
         stage.style.setProperty('--px', '0px');
         stage.style.setProperty('--py', '0px');
+        const activeDiag = getDiagramEl(slides[current]);
+        if (activeDiag) {
+          applyDiagramStep(activeDiag, Number(activeDiag.getAttribute('data-active-step') || -1));
+        }${
+          has3dDiagram
+            ? ` else {
+          const stage3d = slides[current].querySelector('.vz-3d-stage');
+          const sid = stage3d && stage3d.getAttribute('data-stage-id');
+          if (sid && window.__bsDiagram3d && window.__bsDiagram3d[sid]) {
+            window.__bsDiagram3d[sid].renderNow();
+          }
+        }`
+            : ''
+        }
       }
 
       function buildOverview() {
@@ -1125,8 +1439,8 @@ export function renderHtmlDeck(
         });
       }
 
-      document.getElementById('btnPrev').addEventListener('click', () => updateSlides(current - 1));
-      document.getElementById('btnNext').addEventListener('click', () => updateSlides(current + 1));
+      document.getElementById('btnPrev').addEventListener('click', () => stepBackward());
+      document.getElementById('btnNext').addEventListener('click', () => stepForward());
       document.getElementById('btnNotes').addEventListener('click', () => notesDrawer.classList.toggle('open'));
       document.getElementById('btnOverview').addEventListener('click', () => {
         buildOverview();
@@ -1139,23 +1453,29 @@ export function renderHtmlDeck(
       });
 
       window.addEventListener('keydown', (e) => {
-        if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); updateSlides(current + 1); }
-        else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); updateSlides(current - 1); }
+        if (e.key === 'Escape') { overviewModal.classList.remove('open'); return; }
+        if (overviewModal.classList.contains('open')) return;
+        if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); stepForward(); }
+        else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); stepBackward(); }
         else if (e.key === 'Home') updateSlides(0);
         else if (e.key === 'End') updateSlides(slides.length - 1);
         else if (e.key === 'n' || e.key === 'N') notesDrawer.classList.toggle('open');
         else if (e.key === 'o' || e.key === 'O') { buildOverview(); overviewModal.classList.toggle('open'); }
-        else if (e.key === 'Escape') overviewModal.classList.remove('open');
         else if (e.key === 'f' || e.key === 'F') {
           if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
           else document.exitFullscreen?.();
         }
       });
 
-      // Touch swipe navigation
+      // Touch swipe navigation (yields to 3D orbit canvas interactions)
       let touchStartX = 0;
-      stage.addEventListener('touchstart', (e) => { touchStartX = e.touches[0].clientX; }, { passive: true });
+      let touchIn3d = false;
+      stage.addEventListener('touchstart', (e) => {
+        touchIn3d = Boolean(e.target && e.target.closest && e.target.closest('.vz-3d-stage'));
+        touchStartX = e.touches[0].clientX;
+      }, { passive: true });
       stage.addEventListener('touchend', (e) => {
+        if (touchIn3d) { touchIn3d = false; return; }
         const dx = e.changedTouches[0].clientX - touchStartX;
         if (Math.abs(dx) > 45) updateSlides(dx < 0 ? current + 1 : current - 1);
       }, { passive: true });
@@ -1196,6 +1516,7 @@ export function renderHtmlDeck(
       updateSlides(0);
     })();
   </script>
+  ${has3dDiagram ? `<script>\n${buildWebgl3dRuntimeScript()}\n  </script>` : ''}
 </body>
 </html>`;
 }

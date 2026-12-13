@@ -121,6 +121,25 @@ export function validateDeckSpec(
     if (slide.layout === 'two-column' && !slide.leftColumn && !slide.rightColumn) {
       warnings.push(`${label}: layout is "two-column" but neither leftColumn nor rightColumn was provided.`);
     }
+    if (slide.layout === 'diagram') {
+      if (!slide.diagram) {
+        warnings.push(`${label}: layout is "diagram" but no diagram specification was provided; renderer will synthesize a basic fallback.`);
+      } else {
+        const d = slide.diagram;
+        if (d.mode === '3d' && (!d.scene3d || d.scene3d.parts.length === 0)) {
+          warnings.push(`${label}: diagram.mode is "3d" without scene3d.parts; renderer will fall back to a static schematic.`);
+        }
+        if (d.mode === 'isometric' && !d.isometric) {
+          warnings.push(`${label}: diagram.mode is "isometric" without an isometric payload.`);
+        }
+        if (d.mode === 'tactile' && !d.tactile) {
+          warnings.push(`${label}: diagram.mode is "tactile" without a tactile payload.`);
+        }
+        if (d.steps && d.steps.length > 7) {
+          warnings.push(`${label}: diagram has ${d.steps.length} steps; Visualize craft rules recommend 3-7 crisp Dim & Illuminate steps.`);
+        }
+      }
+    }
     if (slide.layout === 'story' && !slide.image) {
       warnings.push(
         `${label}: layout is "story" without an image; generate style-matched artwork via "banana-slides-cli visual-briefs <deck.json> --json" and set slide.image.src.`,

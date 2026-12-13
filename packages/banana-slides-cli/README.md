@@ -16,8 +16,14 @@
 ## Why `banana-slides-cli`?
 
 - **Zero LLM API Calls Inside:** Pure deterministic CLI + TypeScript SDK + offline Skill Pack. Your favorite AI assistant (ChatGPT, Gemini, Claude, Manus, Cursor, Windsurf) or your own code calls `banana-slides-cli` to query design intelligence and compile production decks.
-- **Complete UI/UX Pro Max Knowledge Engine:** Bundles all **52 unique CSV datasets** (13 core UI/UX datasets, 8 slide strategy/layout/chart/copy datasets, 8 brand/CIP/logo/icon datasets, and 23 framework stack guides) plus **5 slide markdown playbooks** searchable offline via BM25 in both English and Vietnamese.
-- **21+ Curated Animation, Transition & Parallax Styles (+ Custom Prompt Synthesis):** Built-in styles spanning *Corporate Boardroom*, *MBA Strategy*, *Keynote Seminar*, *Historical*, *Cartoon*, *Tech HUD*, *Academic*, *Science*, *Cinema*, *Lego*, *Minimalist*, *Cyberpunk*, *Botanical*, *Editorial*, *Origami*, *Retro Arcade*, *Luxury Gold*, *Blueprint*, *Comic Book*, *Watercolor*, and *Neo-Brutalist Swiss* — or pass any custom natural-language motion prompt.
+- **Complete Offline Design & Visual Illustration Knowledge Engine:** Bundles all **57 unique CSV datasets** (52 UI/UX Pro Max datasets + 5 vendored **Visualize v4 Studio** datasets: Studio Color Lock, 6 zero-overlap Spreads, PBR/Rig Materials, Craft Rules, Primitives) plus **6 slide markdown playbooks** (`visual-illustration` included), searchable offline via BM25 in English and Vietnamese with **zero live GitHub/CDN dependencies**.
+- **23+ Curated Animation, Transition & Parallax Styles (+ Custom Prompt Synthesis):** Includes Visualize-aligned *Studio Clay CAD (`studio-clay`)* and *Braun/Rams Tactile Instrument (`tactile-diagram`)* alongside *Corporate Boardroom*, *MBA Strategy*, *Keynote Seminar*, *Historical*, *Cartoon*, *Tech HUD*, *Academic*, *Science*, *Cinema*, *Lego*, *Minimalist*, *Cyberpunk*, *Botanical*, *Editorial*, *Origami*, *Retro Arcade*, *Luxury Gold*, *Blueprint*, *Comic Book*, *Watercolor*, and *Neo-Brutalist Swiss* — or pass any custom natural-language motion prompt.
+- **Built-in Interactive Technical Diagrams (`layout: "diagram"`):**
+  - **2-Engine Bilingual Topic Router (`route-visual`):** Deterministically routes English & Vietnamese topics (with homograph disambiguation) to **Engine A** (3D Physical CAD) or **Engine C** (2D Tactile Conceptual).
+  - **Engine C Tactile 2D SVG (`mode: "tactile"`):** 5 locked Braun/Rams primitives (`strip`, `track`, `stageNode`, `flowPipe`, `arcLink`) with pure-Node A* obstacle-avoiding orthogonal routing & Bezier arcs.
+  - **2.5D Isometric Architectural Rig (`mode: "isometric"`):** Extruded `tiers`, `hubs`, `blades`, `wafers`, `valves`, `vaults`, `conduits`, and synchronized Gantt/Budget inspector lenses using pure-TS baked OKLab `#RRGGBB` hex shading (zero `color-mix(in oklab)`).
+  - **Offline Interactive 3D WebGL CAD (`mode: "3d"`):** Matte-clay KeyShot PBR studio lighting, Color Lock materials, orbit drag/zoom, Cutaway & Explode toggles, Dim & Illuminate step animations, and `@media print` / no-WebGL orthographic SVG fallback — **inlined into HTML5 only when a deck uses a 3D slide (0 bytes overhead for regular decks)**.
+  - **Dual Export Behavior:** Interactive clickable step pills + step-aware keyboard navigation (`ArrowRight`/`Space`/`ArrowLeft`) in HTML5; **1 single clean, 100% editable static overview slide** per diagram in native `.pptx`.
 - **Dual High-Craft Renderers:**
   - **HTML5 Single-File Deck:** Zero external CDN dependencies, 16 CSS 3D transitions, 13 staggered element entrance animations, 4-layer pointer parallax (with per-slide enable/intensity), inline SVG charts (supporting negative/decimal scales), keyboard/touch controls, presenter notes (`N`), overview grid (`O`), multi-page `@media print` PDF export, and `prefers-reduced-motion`.
   - **100% Editable Native PowerPoint (`.pptx`):** Native text boxes, shapes, tables, editable charts (legend/value colors adapted for light & dark themes), speaker notes, `source` citations, PowerPoint Morph `!!layer` parallax objects, per-slide `pptxTrigger: "auto" | "click"` animation sequencing, and strict ECMA-376 OOXML transitions (`p159:morph`, `p15:curtains`, `p15:pageCurlDouble`, `p14:prism`, `p14:flip`, plus `<mc:Fallback>`) and staggered entrance animations.
@@ -62,7 +68,7 @@ banana-slides-cli build deck.json --format both --out ./cinema-out --motion "dra
 
 ---
 
-## 21+ Curated Motion, Scene Transition & Parallax Styles
+## 23+ Curated Motion, Scene Transition & Parallax Styles
 
 | Preset ID | Domain | HTML / PPTX Transition | Element Animation | Parallax Style |
 |---|---|---|---|---|
@@ -87,6 +93,8 @@ banana-slides-cli build deck.json --format both --out ./cinema-out --motion "dra
 | `corporate-board` | Corporate Boardroom / Doanh nghiệp lớn | `fade` / `fade` | `fade-up` | `none` (executive clean) |
 | `mba-case` | MBA Strategy / Tư vấn Chiến lược | `wipe` / `wipe` | `slide-glide` | `none` (high-signal) |
 | `keynote-seminar` | Keynote Seminar / Hội thảo | `morph` / `morph` | `fade-up` | `subtle` |
+| `studio-clay` | Studio Clay CAD / Mô hình 3D Đất sét | `morph` / `morph` | `fade-scale` | `subtle` |
+| `tactile-diagram` | Braun/Rams Tactile / Sơ đồ Cơ khí | `morph` / `morph` | `slide-glide` | `subtle` |
 
 Need something unique? Describe any style in English or Vietnamese:
 
@@ -160,19 +168,20 @@ fs.writeFileSync('deck.pptx', pptxBuffer);
 
 | Command | Description |
 |---|---|
-| `search <query> [--domain] [--stack] [--limit] [--json]` | BM25 search across all 52 UI/UX Pro Max datasets |
-| `design-system <query> [--slides] [--motion] [--json]` | Synthesize palette, typography, layouts, charts, motion & `visualDirection` |
-| `visual-briefs <file> [--all] [--motion] [--json]` | Compile style- & palette-locked image prompts for `story`/`image`/`visualPrompt` slides |
-| `motions list \| inspect <id> \| resolve <prompt>` | Browse 21 presets or synthesize bespoke motion from text |
+| `search <query> [--domain] [--stack] [--limit] [--json]` | BM25 search across all 57 UI/UX Pro Max & Visualize v4 datasets |
+| `route-visual <topic> [--engine A\|C\|3d\|2d] [--json]` | Deterministically route EN/VI topics to Engine A (3D CAD) or Engine C (2D Tactile) |
+| `design-system <query> [--slides] [--motion] [--json]` | Synthesize palette, typography, layouts, charts, motion, `visualDirection` & `visualRouting` |
+| `visual-briefs <file> [--all] [--motion] [--json]` | Compile style- & palette-locked image prompts + `visualRoute` metadata |
+| `motions list \| inspect <id> \| resolve <prompt>` | Browse 23 presets or synthesize bespoke motion from text |
 | `init [file] [--preset] [--topic] [--lang en\|vi]` | Scaffold a validated starter `DeckSpec` JSON |
-| `validate <file> [--json]` | Validate JSON schema, local `image.src` paths & UX guardrails |
-| `build <file> [--format html\|pptx\|both] [--out] [-n\|--name] [--motion]` | Compile self-contained HTML5 (with inline base64 images & Ken Burns) and/or native PPTX |
+| `validate <file> [--json]` | Validate JSON schema, `diagram` specs, local `image.src` paths & UX guardrails |
+| `build <file> [--format html\|pptx\|both] [--out] [-n\|--name] [--motion]` | Compile self-contained HTML5 (with on-demand 3D WebGL, SVG diagrams, Ken Burns) and/or native PPTX |
 | `export-skill [--platform chatgpt\|gemini\|claude\|manus\|all] [--zip]` | Export AI chat platform instructions, helpers & `.skill` zips |
-| `datasets [--json]` / `guide <name>` | Inspect all 52 datasets and 5 bundled slide markdown guides |
+| `datasets [--json]` / `guide <name>` | Inspect all 57 datasets and 6 bundled slide markdown guides |
 
 ---
 
 ## License & Attribution
 
 - Licensed under the **MIT License** (see [LICENSE](./LICENSE)).
-- Bundles curated design datasets and slide guides adapted from [`nextlevelbuilder/ui-ux-pro-max-skill`](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) (MIT License — see [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md)).
+- Bundles curated design datasets and slide guides adapted from [`nextlevelbuilder/ui-ux-pro-max-skill`](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) (MIT License) and vendored visual illustration datasets, routing, and diagram algorithms adapted from [`Aaryan1524/Visualize`](https://github.com/Aaryan1524/Visualize) (`v4.0.0`, MIT License — see [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md)).

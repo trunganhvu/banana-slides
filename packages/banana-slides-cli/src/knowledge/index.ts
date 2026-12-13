@@ -25,3 +25,4 @@ export {
   compileDeckVisualBriefs,
   synthesizeVisualDirection,
 } from './visual-brief.js';
+export { VISUAL_ENGINES, routeVisualTopic } from './visual-router.js';

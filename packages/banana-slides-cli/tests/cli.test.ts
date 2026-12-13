@@ -40,14 +40,22 @@ describe('Built CLI End-to-End Execution', () => {
     expect(dsOut.motionRecommendation.presetId).toBe('science');
 
     const motionsList = JSON.parse(runCli(['motions', 'list', '--json']));
-    expect(motionsList.length).toBeGreaterThanOrEqual(21);
+    expect(motionsList.length).toBeGreaterThanOrEqual(23);
 
     const resolved = JSON.parse(runCli(['motions', 'resolve', 'lịch sử lật trang chậm', '--json']));
     expect(resolved.transition).toBe('page-curl');
 
     const datasets = JSON.parse(runCli(['datasets', '--json']));
-    expect(datasets.datasets.length).toBe(52);
-    expect(datasets.slideGuides.length).toBe(5);
+    expect(datasets.datasets.length).toBe(57);
+    expect(datasets.slideGuides.length).toBe(6);
+
+    const routeA = JSON.parse(runCli(['route-visual', 'Động cơ phản lực turbofan cắt bổ', '--json']));
+    expect(routeA.engine).toBe('A');
+    expect(routeA.recommendedDiagramMode).toBe('3d');
+
+    const routeC = JSON.parse(runCli(['route-visual', 'Transformer self-attention mechanism', '--json']));
+    expect(routeC.engine).toBe('C');
+    expect(routeC.recommendedDiagramMode).toBe('tactile');
   });
 
   it('runs init -> validate -> build (both HTML5 & PPTX) -> export-skill end-to-end', () => {

@@ -1,6 +1,6 @@
 /**
- * Knowledge engine types covering all 52 UI/UX Pro Max CSV datasets
- * and 5 slide reference guides.
+ * Knowledge engine types covering all 57 bundled CSV datasets
+ * (52 UI/UX Pro Max + 5 Visualize v4 Studio) and 6 slide reference guides.
  */
 
 export type KnowledgeDomain =
@@ -32,7 +32,12 @@ export type KnowledgeDomain =
   | 'brand-icon-style'
   | 'brand-logo-color'
   | 'brand-logo-industry'
-  | 'brand-logo-style';
+  | 'brand-logo-style'
+  | 'visualize-color-lock'
+  | 'visualize-spreads'
+  | 'visualize-materials'
+  | 'visualize-craft'
+  | 'visualize-primitives';
 
 export type StackName =
   | 'angular'
@@ -61,7 +66,7 @@ export type StackName =
 
 export interface DatasetEntry {
   id: string;
-  group: 'core' | 'slides' | 'brand' | 'stacks';
+  group: 'core' | 'slides' | 'brand' | 'stacks' | 'visualize';
   relativePath: string;
   searchColumns: string[];
   titleColumn: string;
@@ -80,6 +85,32 @@ export interface SearchResponse {
   domain: string;
   totalRowsScanned: number;
   matches: SearchMatch[];
+}
+
+export type VisualEngineCode = 'A' | 'C';
+
+export type RecommendedDiagramMode = '3d' | 'tactile' | 'isometric';
+
+export type VisualSpreadKind =
+  | 'cutaway-vessel'
+  | 'exploded-stack'
+  | 'axial-cutaway'
+  | 'linked-train'
+  | 'concept-plate'
+  | 'system-tiers';
+
+export interface VisualTopicRouteResult {
+  engine: VisualEngineCode;
+  name: string;
+  tagline: string;
+  recommendedDiagramMode: RecommendedDiagramMode;
+  recommendedSpread: VisualSpreadKind;
+  recommendedMotionPreset: 'studio-clay' | 'tactile-diagram';
+  reason: string;
+  confidence: number;
+  ambiguous: boolean;
+  matchedSignals: string[];
+  recommendedPrimitives: string[];
 }
 
 export interface DesignSystemRecommendation {
@@ -137,6 +168,7 @@ export interface DesignSystemRecommendation {
     parallaxStyle: string;
   };
   visualDirection: VisualDirectionSpec;
+  visualRouting: VisualTopicRouteResult;
   uxGuardrails: string[];
   antiPatterns: string[];
 }
@@ -169,6 +201,10 @@ export interface VisualBriefItem {
     | 'sail-return';
   prompt: string;
   negativePrompt: string;
+  visualRoute?: Pick<
+    VisualTopicRouteResult,
+    'engine' | 'name' | 'recommendedDiagramMode' | 'recommendedSpread' | 'confidence' | 'matchedSignals'
+  >;
 }
 
 export interface DeckVisualBriefReport {

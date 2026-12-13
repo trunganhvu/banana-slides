@@ -1,0 +1,16 @@
+Token ID,Group,Engine,Light Hex,Dark Hex,Albedo Hex,Semantic Role,Usage Guidance
+stage-paper,backdrop,Both,#f6f5f0,#111317,0xf6f5f0,Stage backdrop,Warm gallery paper in Light mode and deep studio obsidian in Dark mode; never add banded radial gradients
+clay-light,monochrome,Engine A,#f1f0ea,#f1f0ea,0xf1f0ea,Outer housings and plates,Primary matte-clay structural albedo for outer cowlings and machined shells
+clay-mid,monochrome,Engine A,#d6d4cc,#d6d4cc,0xd6d4cc,Secondary casings and baffles,Secondary matte-clay albedo separating inner sub-assemblies from outer walls
+clay-dark,monochrome,Engine A,#9b9991,#9b9991,0x9b9991,Structural frames and collars,Recessed support structures collars and internal brackets
+graphite,monochrome,Engine A,#4b4e54,#4b4e54,0x4b4e54,Shafts fasteners machined metal,Dark satin graphite for coaxial shafts bolts bearings and dense cores
+surface-clay-light,monochrome,Engine C,#f7f6f2,#1a1d24,0xf7f6f2,2D primary card surface,Braun/Rams light panel surface on warm paper or dark slate card on obsidian
+surface-clay-mid,monochrome,Engine C,#ebe9e2,#21252f,0xebe9e2,2D recessed rail and header,Milled rail wells switchboard plates and subtle header strips
+surface-clay-dark,monochrome,Engine C,#d4d1c7,#2a2f3b,0xd4d1c7,2D structural divider,Borders structural dividers and secondary panel trim
+surface-graphite,monochrome,Engine C,#2d3036,#333947,0x2d3036,2D dark instrument chassis,High-contrast dark bezel strokes and architectural edge hairlines
+ceramic-tile,monochrome,Engine C,#fbfaf6,#eceae2,0xfbfaf6,Tactile ceramic keycap tile,High-contrast matte-ivory ceramic tiles that remain tactile and legible in both Light and Dark themes
+accent-orange,accent,Both,#e05a1e,#f2733b,0xe05a1e,Primary focus drive energy,Reserved exclusively for active focus part driving force or primary causal change
+accent-cobalt,accent,Both,#2563eb,#60a5fa,0x2563eb,Cool flow reads data,Air/water intake cool flows read operations and active data paths
+accent-forest,accent,Both,#15803d,#22c55e,0x15803d,Verified state clean signal,Confirmed pass states verified commits clean output signals and healthy margins
+accent-amber,accent,Both,#b45309,#eab308,0xb45309,Compression torque caution,Mechanical compression torque tool call wait states and threshold warnings
+accent-crimson,accent,Both,#dc2626,#f87171,0xdc2626,Heat pressure fault eviction,Combustion heat high pressure overflow cliffs errors and cache evictions

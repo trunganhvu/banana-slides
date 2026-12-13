@@ -12,16 +12,16 @@ import {
 } from '../src/knowledge/index.js';
 
 describe('UI/UX Pro Max Knowledge Engine', () => {
-  it('loads all 52 unique CSV datasets cleanly with non-empty rows', () => {
-    expect(ALL_DATASETS.length).toBe(52);
+  it('loads all 57 unique CSV datasets cleanly with non-empty rows', () => {
+    expect(ALL_DATASETS.length).toBe(57);
     for (const entry of ALL_DATASETS) {
       const loaded = loadDataset(entry.id);
       expect(loaded.rows.length, `Dataset ${entry.id} should have rows`).toBeGreaterThan(0);
     }
   });
 
-  it('loads all 5 bundled UI/UX Pro Max slide markdown guides', () => {
-    expect(SLIDE_GUIDE_NAMES.length).toBe(5);
+  it('loads all 6 bundled UI/UX Pro Max & Visualize slide markdown guides', () => {
+    expect(SLIDE_GUIDE_NAMES.length).toBe(6);
     for (const name of SLIDE_GUIDE_NAMES) {
       const text = loadSlideGuide(name);
       expect(text.length, `Guide ${name} should be non-empty`).toBeGreaterThan(100);

@@ -1,7 +1,7 @@
 import type { MotionPreset } from '../types/motion.js';
 
 /**
- * 21 curated motion, scene-transition, element-animation, and parallax presets.
+ * 23 curated motion, scene-transition, element-animation, and parallax presets.
  * Every preset maps cleanly to both HTML5 CSS/JS animations and native PowerPoint OOXML
  * transitions (including Morph parallax layers and ECMA-376 fallbacks).
  */
@@ -898,6 +898,115 @@ export const MOTION_PRESETS: readonly MotionPreset[] = [
       accent: '#F59E0B',
       text: '#F8FAFC',
       muted: '#94A3B8',
+    },
+  },
+  {
+    id: 'studio-clay',
+    name: 'Studio Clay CAD',
+    nameVi: 'Mô hình 3D Studio Đất sét',
+    category: 'technology',
+    aliases: [
+      'clay',
+      'keyshot',
+      'cutaway',
+      '3d-cad',
+      '3d cad',
+      'studio clay',
+      'mo hinh 3d',
+      'dat set',
+      'cat bo',
+      'industrial design',
+    ],
+    summary:
+      'KeyShot matte-clay Studio Color Lock palette (#f6f5f0 paper + #e05a1e focus), smooth Morph transitions, and tactile CAD clarity.',
+    summaryVi:
+      'Bảng màu Studio Color Lock đất sét mờ chuẩn KeyShot, chuyển cảnh Morph mượt mà và điểm nhấn Dim & Illuminate cho mô hình kỹ thuật 3D.',
+    transition: 'morph',
+    transitionDurationMs: 680,
+    transitionDirection: 'left',
+    easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+    elementAnimation: 'fade-scale',
+    elementDurationMs: 520,
+    staggerMs: 85,
+    parallax: {
+      enabled: true,
+      style: 'subtle',
+      intensity: 0.24,
+      layers: { background: 0.12, midground: 0.32, foreground: 0.62, accent: 0.85 },
+      pptxMorphParallax: true,
+    },
+    pptxTransition: 'morph',
+    pptxEntrance: 'fade',
+    pptxTrigger: 'auto',
+    visualAtmosphere: {
+      backdropPattern: 'none',
+      borderRadiusPx: 10,
+      shadowStyle: 'paper',
+      showOrbs: false,
+      headingFontFallback: '"Space Grotesk", "Segoe UI", "Inter", system-ui, sans-serif',
+      bodyFontFallback: '"Inter", "Segoe UI", system-ui, sans-serif',
+    },
+    suggestedPalette: {
+      background: '#F6F5F0',
+      surface: '#EBE9E2',
+      primary: '#E05A1E',
+      accent: '#2563EB',
+      text: '#16171A',
+      muted: '#5B5E66',
+    },
+  },
+  {
+    id: 'tactile-diagram',
+    name: 'Braun/Rams Tactile Instrument',
+    nameVi: 'Sơ đồ Cơ khí Braun/Rams',
+    category: 'minimal',
+    aliases: [
+      'tactile',
+      'braun',
+      'rams',
+      'diagram',
+      'instrument',
+      'switchboard',
+      'so do',
+      'so do tuong tac',
+      'minh hoa he thong',
+    ],
+    summary:
+      'Dieter Rams / Braun hardware instrument restraint, ceramic keycap surfaces, crisp slide glides, and Dim & Illuminate focus pacing.',
+    summaryVi:
+      'Phong cách nhạc cụ phần cứng Dieter Rams / Braun, bề mặt gốm tinh gọn, chuyển nhịp dứt khoát và nhấn sáng Dim & Illuminate.',
+    transition: 'morph',
+    transitionDurationMs: 560,
+    transitionDirection: 'right',
+    easing: 'cubic-bezier(0.25, 0.1, 0.25, 1)',
+    elementAnimation: 'slide-glide',
+    elementDurationMs: 460,
+    staggerMs: 75,
+    parallax: {
+      enabled: true,
+      style: 'subtle',
+      intensity: 0.18,
+      layers: { background: 0.1, midground: 0.26, foreground: 0.52, accent: 0.72 },
+      pptxMorphParallax: true,
+    },
+    pptxTransition: 'morph',
+    pptxEntrance: 'fade',
+    pptxTrigger: 'auto',
+    visualAtmosphere: {
+      backdropPattern: 'none',
+      borderRadiusPx: 8,
+      shadowStyle: 'soft',
+      showOrbs: false,
+      headingFontFallback: '"IBM Plex Sans", "Segoe UI", "Inter", system-ui, sans-serif',
+      bodyFontFallback: '"IBM Plex Sans", "Segoe UI", "Inter", system-ui, sans-serif',
+    },
+    suggestedPalette: {
+      background: '#F6F5F0',
+      surface: '#F7F6F2',
+      primary: '#2D3036',
+      accent: '#E05A1E',
+      text: '#16171A',
+      muted: '#5B5E66',
     },
   },
 ] as const;

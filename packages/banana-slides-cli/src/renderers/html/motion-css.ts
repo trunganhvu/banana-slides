@@ -266,13 +266,39 @@ export function buildMotionCss(motion: ResolvedMotionConfig): string {
   100% { opacity: 1; transform: translateX(0); }
 }
 
+/* ============ VISUALIZE DIM & ILLUMINATE EFFECTS ============ */
+.vz-part {
+  transition: opacity 260ms cubic-bezier(0.22, 1, 0.36, 1), filter 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.vz-diagram[data-has-focus="true"] .vz-part:not(.vz-focused) {
+  opacity: 0.28;
+  filter: saturate(0.22);
+}
+.vz-diagram[data-has-focus="true"] .vz-part.vz-focused {
+  opacity: 1;
+  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--vz-focus-accent, #e05a1e) 42%, transparent));
+}
+.vz-part.vz-focused [data-vz-stroke="primary"] {
+  stroke: var(--vz-focus-accent, #e05a1e);
+  stroke-width: 2.4px;
+}
+.vz-pulse-dot {
+  animation: vzPulseDot 1.8s ease-in-out infinite;
+}
+@keyframes vzPulseDot {
+  0%, 100% { opacity: 0.95; }
+  50% { opacity: 0.45; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .slide,
   .slide.is-active .anim-item,
   .backdrop-layer,
   .parallax-mid,
   .parallax-fg,
-  .parallax-accent {
+  .parallax-accent,
+  .vz-part,
+  .vz-pulse-dot {
     animation: none !important;
     transition: opacity 150ms linear !important;
     transform: none !important;

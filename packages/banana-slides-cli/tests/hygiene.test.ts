@@ -16,7 +16,7 @@ function walkFiles(dir: string, ignoreDirs = new Set(['node_modules', 'dist', '.
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) {
       results.push(...walkFiles(full, ignoreDirs));
-    } else if (/\.(ts|js|json|csv|md|py|txt)$/i.test(entry.name) || entry.name === 'LICENSE') {
+    } else if (/\.(ts|js|json|csv|md|py|txt|css)$/i.test(entry.name) || entry.name === 'LICENSE') {
       results.push(full);
     }
   }

@@ -16,20 +16,21 @@ head:
       href: https://docs.bananaslides.app/npm-cli
   - - script
     - type: application/ld+json
-    - '{"@context":"https://schema.org","@type":"SoftwareApplication","name":"banana-slides-cli","applicationCategory":"DeveloperApplication","operatingSystem":"Windows, macOS, Linux","softwareVersion":"1.0.0","license":"https://opensource.org/licenses/MIT","url":"https://docs.bananaslides.app/npm-cli","codeRepository":"https://github.com/trunganhvu/banana-slides","description":"Serverless CLI, TypeScript SDK, and AI-chat skill toolkit for animated, parallax-rich HTML5 and 100% editable native PowerPoint (.pptx) decks powered by UI/UX Pro Max design intelligence.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}'
+    - '{"@context":"https://schema.org","@type":"SoftwareApplication","name":"banana-slides-cli","applicationCategory":"DeveloperApplication","operatingSystem":"Windows, macOS, Linux","softwareVersion":"1.2.0","license":"https://opensource.org/licenses/MIT","url":"https://docs.bananaslides.app/npm-cli","codeRepository":"https://github.com/trunganhvu/banana-slides","description":"Serverless CLI, TypeScript SDK, and AI-chat skill toolkit for animated, parallax-rich HTML5 and 100% editable native PowerPoint (.pptx) decks powered by UI/UX Pro Max design intelligence.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}'
 ---
 
 # `banana-slides-cli` — Serverless CLI, SDK & AI Chat Skill Toolkit
 
-`banana-slides-cli` is the standalone, **MIT-licensed npm package** (`banana-slides-cli` / `slide-cli`) that brings the entire **UI/UX Pro Max** design intelligence library, **21+ animation & parallax styles** (plus custom natural-language motion synthesis), and deterministic **HTML5 + 100% editable PowerPoint (`.pptx`)** rendering to any terminal, Node.js codebase, or AI chat platform — **with zero LLM API calls or backend server required**.
+`banana-slides-cli` is the standalone, **MIT-licensed npm package** (`banana-slides-cli` / `slide-cli`) that brings the entire **UI/UX Pro Max** design intelligence library, vendored **Visualize v4 Studio** technical illustration & interactive 2D/2.5D/3D diagram engines, **23+ animation & parallax styles** (plus custom natural-language motion synthesis), and deterministic **HTML5 + 100% editable PowerPoint (`.pptx`)** rendering to any terminal, Node.js codebase, or AI chat platform — **with zero LLM API calls, zero CDN dependencies, or backend server required**.
 
 > Looking for the REST API automation CLI that controls a running Banana Slides server? See [Backend CLI Tool (`banana-cli`)](/cli).
 
 ## Key Capabilities
 
 - **Zero LLM Calls Inside:** Deterministic library + CLI + offline Skill Pack. Your AI assistant (ChatGPT, Gemini, Claude, Manus, Cursor, Windsurf) or application script invokes `banana-slides-cli` to query design rules and compile production decks.
-- **Full UI/UX Pro Max Knowledge Base:** Ships all **52 unique CSV datasets** (13 core UI/UX datasets, 8 slide strategy/layout/chart/copy datasets, 8 brand/CIP/logo/icon datasets, and 23 framework stack guides) plus **5 slide markdown playbooks**, searchable offline with BM25 in English and Vietnamese.
-- **21+ Motion, Scene Transition & Parallax Presets + Custom Prompts:** Built-in presets covering *Corporate Boardroom*, *MBA Strategy*, *Keynote Seminar*, *Historical*, *Cartoon*, *Tech*, *Academic*, *Science*, *Cinema*, *Lego*, *Minimalist*, *Cyberpunk*, *Botanical*, *Editorial*, *Origami*, *Retro Arcade*, *Luxury Gold*, *Blueprint*, *Comic Book*, *Watercolor*, and *Neo-Brutalist Swiss* — or describe any custom style in natural language.
+- **Full Offline Design & Visual Illustration Knowledge Base:** Ships all **57 unique CSV datasets** (52 UI/UX Pro Max datasets + 5 vendored **Visualize v4 Studio** datasets: Color Lock, 6 Spreads, Materials, Craft Rules, Primitives) plus **6 slide markdown playbooks** (including `visual-illustration`), searchable offline with BM25 in English and Vietnamese.
+- **23+ Motion, Scene Transition & Parallax Presets + Custom Prompts:** Includes *Studio Clay CAD (`studio-clay`)* and *Braun/Rams Tactile Instrument (`tactile-diagram`)* alongside *Corporate Boardroom*, *MBA Strategy*, *Keynote Seminar*, *Historical*, *Cartoon*, *Tech*, *Academic*, *Science*, *Cinema*, *Lego*, *Minimalist*, *Cyberpunk*, *Botanical*, *Editorial*, *Origami*, *Retro Arcade*, *Luxury Gold*, *Blueprint*, *Comic Book*, *Watercolor*, and *Neo-Brutalist Swiss* — or describe any custom style in natural language.
+- **Built-in Interactive Technical Diagrams (`layout: "diagram"`):** Declarative `tactile` (Engine C Braun/Rams 2D SVG with pure-Node A* obstacle-avoiding orthogonal routing & Bezier arcs), `isometric` (compact 2.5D architectural SVG rig with pure-TS baked OKLab `#RRGGBB` hex shading — zero `color-mix(in oklab)`), and `3d` (100% offline zero-CDN WebGL matte-clay CAD with orbit/zoom, Cutaway/Explode toggles, Dim & Illuminate steps, and `@media print` SVG fallback — **inlined only when a deck uses a 3D slide**, 0 bytes overhead otherwise). PPTX exports **1 single static editable overview slide** per diagram.
 - **Self-Contained HTML5 Slides:** Zero external CDN dependencies, 16 CSS 3D stage transitions, 13 staggered element entrance animations, 4-layer pointer parallax (with per-slide enable/intensity overrides), inline SVG charts (supporting negative and decimal scales), keyboard & swipe navigation, speaker notes (`N`), overview grid (`O`), multi-page `@media print` PDF export, and `prefers-reduced-motion`.
 - **100% Editable Native PowerPoint (`.pptx`):** Native editable shapes, text boxes, tables, PowerPoint charts (dark/light contrast-aware legends & data labels), speaker notes, `source` citations, PowerPoint Morph `!!layer` parallax objects, `pptxTrigger: "auto" | "click"` sequencing, and strict ECMA-376 OOXML transitions (`p159:morph`, `p15:curtains`, `p15:pageCurlDouble`, `p14:prism`, `p14:flip` with safe `<mc:Fallback>`) and staggered entrance animations.
 - **AI Chat Platform Skill Export:** One command exports tailored bundles and `.skill`/`.zip` archives for **ChatGPT**, **Google Gemini**, **Claude**, **Manus**, and **Universal Agents**.
@@ -78,7 +79,7 @@ banana-slides-cli build deck.json --format both --out ./cinema-deck \
 
 ## Querying UI/UX Pro Max Design Intelligence
 
-Search any of the **52 bundled CSV datasets** offline via BM25:
+Search any of the **57 bundled CSV datasets** offline via BM25:
 
 ```bash
 # Search slide layout patterns
@@ -97,14 +98,19 @@ banana-slides-cli search "time series revenue trend" --domain slide-chart
 banana-slides-cli search "responsive grid layout" --stack html-tailwind
 banana-slides-cli search "memoization rendering" --stack react
 
-# List all 52 datasets and read any of the 5 bundled slide guides
+# Search vendored Visualize v4 Studio datasets & route technical topics (EN/VI)
+banana-slides-cli search "studio color lock ceramic tile" --domain visualize-color-lock
+banana-slides-cli route-visual "How a turbofan jet engine works" --json
+banana-slides-cli route-visual "Cơ chế bộ nhớ đệm LRU Cache" --json
+
+# List all 57 datasets and read any of the 6 bundled slide guides
 banana-slides-cli datasets
-banana-slides-cli guide layout-patterns
+banana-slides-cli guide visual-illustration
 ```
 
 ---
 
-## 21+ Motion, Transition & Parallax Presets
+## 23+ Motion, Transition & Parallax Presets
 
 List or inspect all curated presets from the terminal:
 
@@ -137,10 +143,12 @@ banana-slides-cli motions inspect lego
 | `corporate-board` | Corporate Boardroom | `fade` / `fade` | `fade-up` | `none` |
 | `mba-case` | MBA Strategy & Consulting | `wipe` / `wipe` | `slide-glide` | `none` |
 | `keynote-seminar` | Executive Keynote & Seminar | `morph` / `morph` | `fade-up` | `subtle` |
+| `studio-clay` | Studio Clay CAD | `morph` / `morph` | `fade-scale` | `subtle` |
+| `tactile-diagram` | Braun/Rams Tactile Instrument | `morph` / `morph` | `slide-glide` | `subtle` |
 
 ### Custom User-Requested Motion Prompts
 
-Users and AI agents are not limited to the 21 presets. Pass **any English or Vietnamese description** (or a structured `CustomMotionSpec` object inside `deck.json`) and `banana-slides-cli` deterministically synthesizes transitions, easing curves, stagger timings, and parallax velocities:
+Users and AI agents are not limited to the 23 presets. Pass **any English or Vietnamese description** (or a structured `CustomMotionSpec` object inside `deck.json`) and `banana-slides-cli` deterministically synthesizes transitions, easing curves, stagger timings, and parallax velocities:
 
 ```bash
 banana-slides-cli motions resolve "slow dramatic space orbital with 3d cube transition and heavy parallax" --json
@@ -158,6 +166,15 @@ banana-slides-cli visual-briefs deck.json --json
 ```
 
 Local image paths referenced in `slide.image.src` are validated by `validate` and automatically embedded as self-contained base64 inside HTML5 (or native slide media inside `.pptx`) during `build`.
+
+### Interactive Technical Diagrams (`layout: "diagram"` + `route-visual`)
+
+Use `route-visual` to route any English or Vietnamese technical topic deterministically to **Engine A** (3D Physical CAD) or **Engine C** (2D Tactile Conceptual), then author a declarative `layout: "diagram"` slide:
+
+- **`mode: "tactile"`:** Braun/Rams 2D SVG (`strips`, `tracks`, `nodes`, `pipes` with A* obstacle-avoiding routing, `arcs`).
+- **`mode: "isometric"`:** Lean 2.5D architectural SVG rig (`tiers`, `hubs`, `blades`, `wafers`, `valves`, `vaults`, `conduits`, Gantt/Budget inspector) with pure-TS baked OKLab `#RRGGBB` hex shading.
+- **`mode: "3d"`:** Zero-CDN offline WebGL matte-clay CAD (`scene3d.parts`, orbit drag/zoom, Cutaway & Explode controls, Dim & Illuminate step camera animations, and `@media print`/no-WebGL SVG fallback). Inlined only when a deck includes a 3D slide (0 bytes overhead on regular decks).
+- **Dim & Illuminate `steps[]`:** Clickable step pills + step-aware `ArrowRight`/`Space`/`ArrowLeft` navigation in HTML5; **1 single static editable overview slide** in `.pptx`.
 
 ---
 
@@ -230,12 +247,12 @@ await exportPlatformSkill({
 
 ## Supported `DeckSpec` Slide Layouts
 
-`banana-slides-cli` supports **12 structured layouts** across both HTML5 and native editable PPTX:
+`banana-slides-cli` supports **14 structured layouts** across both HTML5 and native editable PPTX:
 
-`hero` · `section` · `bullets` · `two-column` · `metrics` · `cards` · `timeline` · `comparison` · `quote` · `chart` (`bar`, `line`, `pie`, `donut`) · `table` · `cta`
+`hero` · `section` · `story` · `diagram` (`tactile`, `isometric`, `3d`) · `bullets` · `two-column` · `metrics` · `cards` · `timeline` · `comparison` · `quote` · `chart` (`bar`, `line`, `pie`, `donut`) · `table` · `cta`
 
 ---
 
 ## License & Attribution
 
-`banana-slides-cli` is open-source under the **MIT License**. It incorporates curated design datasets and slide reference guides adapted from [`nextlevelbuilder/ui-ux-pro-max-skill`](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) (MIT License).
+`banana-slides-cli` is open-source under the **MIT License**. It incorporates curated design datasets and slide reference guides adapted from [`nextlevelbuilder/ui-ux-pro-max-skill`](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) (MIT License) and vendored visual illustration datasets, topic routing, and diagram engines adapted from [`Aaryan1524/Visualize`](https://github.com/Aaryan1524/Visualize) (`v4.0.0`, MIT License).

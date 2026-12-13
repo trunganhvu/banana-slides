@@ -8,6 +8,7 @@ import {
   compileDeckVisualBriefs,
   listDatasets,
   loadSlideGuide,
+  routeVisualTopic,
   searchKnowledge,
   synthesizeDesignSystem,
   type SlideGuideName,
@@ -32,16 +33,16 @@ program
   .description(
     'Serverless CLI & SDK for animated, parallax-rich HTML5 & 100% editable native PowerPoint (.pptx) decks powered by full UI/UX Pro Max design intelligence.',
   )
-  .version('1.1.0');
+  .version('1.2.0');
 
-// 1. SEARCH KNOWLEDGE (all 52 UI/UX Pro Max datasets)
+// 1. SEARCH KNOWLEDGE (all 57 bundled UI/UX Pro Max + Visualize v4 datasets)
 program
   .command('search')
-  .description('Search across all 52 bundled UI/UX Pro Max & slide design datasets using BM25')
+  .description('Search across all 57 bundled UI/UX Pro Max, slide & Visualize v4 datasets using BM25')
   .argument('<query>', 'Search query (English or Vietnamese)')
   .option(
     '-d, --domain <domain>',
-    'Dataset domain (all|core|slides|brand|style|color|typography|chart|icons|motion|landing|product|ux|reasoning|web|react-perf|google-fonts|slide-strategy|slide-layout|slide-chart|slide-copy|...)',
+    'Dataset domain (all|core|slides|brand|visualize|style|color|typography|chart|icons|motion|visualize-color-lock|visualize-spreads|visualize-materials|visualize-craft|visualize-primitives|...)',
     'all',
   )
   .option('-s, --stack <stack>', `Search a specific stack (${AVAILABLE_STACKS.slice(0, 8).join('|')}...)`)
@@ -50,7 +51,7 @@ program
   .action((query: string, opts: { domain: string; stack?: string; limit: string; json: boolean }) => {
     const limit = Number.parseInt(opts.limit, 10) || 5;
     const response = searchKnowledge(query, {
-      domain: opts.domain as KnowledgeDomain | 'all' | 'slides' | 'core' | 'brand',
+      domain: opts.domain as KnowledgeDomain | 'all' | 'slides' | 'core' | 'brand' | 'visualize',
       stack: opts.stack as StackName | undefined,
       limit,
     });
@@ -115,6 +116,13 @@ program
     console.log(`  Lighting:     ${rec.visualDirection.lightingAndMood}`);
     console.log(`  Color Grade:  ${rec.visualDirection.colorGrading}`);
     console.log(`  Story Slots:  ${rec.visualDirection.recommendedStorySlots}`);
+    console.log('\nVisualize v4 Engine Routing (for Interactive Diagrams):');
+    console.log(
+      `  Engine:       ${rec.visualRouting.engine} — ${rec.visualRouting.name} (confidence=${rec.visualRouting.confidence})`,
+    );
+    console.log(
+      `  Diagram Mode: ${rec.visualRouting.recommendedDiagramMode} | Spread: ${rec.visualRouting.recommendedSpread} | Preset: ${rec.visualRouting.recommendedMotionPreset}`,
+    );
     console.log('\nRecommended Layouts:');
     rec.recommendedLayouts.forEach((l) => console.log(`  - ${l.name}: ${l.useCase}`));
     console.log('\nUX Guardrails:');
@@ -124,7 +132,7 @@ program
 // 3. MOTIONS SUBCOMMAND GROUP
 const motionsCmd = program
   .command('motions')
-  .description('Explore 21+ curated animation/transition/parallax presets or synthesize custom motion from a prompt');
+  .description('Explore 23+ curated animation/transition/parallax presets or synthesize custom motion from a prompt');
 
 motionsCmd
   .command('list')
@@ -380,7 +388,7 @@ program
 // 8. DATASETS & SLIDE GUIDES INSPECTION
 program
   .command('datasets')
-  .description('List all 52 bundled UI/UX Pro Max CSV datasets and 5 slide guides')
+  .description('List all 57 bundled UI/UX Pro Max & Visualize v4 CSV datasets and 6 slide guides')
   .option('--json', 'Output deterministic JSON', false)
   .action((opts: { json: boolean }) => {
     const payload = {
@@ -397,7 +405,7 @@ program
 
 program
   .command('guide')
-  .description('Read one of the 5 bundled UI/UX Pro Max slide guides')
+  .description('Read one of the 6 bundled UI/UX Pro Max & Visualize slide guides')
   .argument('<name>', `Guide name (${SLIDE_GUIDE_NAMES.join(' | ')})`)
   .action((name: string) => {
     if (!SLIDE_GUIDE_NAMES.includes(name as SlideGuideName)) {
@@ -406,6 +414,27 @@ program
       return;
     }
     process.stdout.write(`${loadSlideGuide(name as SlideGuideName)}\n`);
+  });
+
+// 8b. VISUALIZE v4 2-ENGINE TOPIC ROUTER (EN + VI)
+program
+  .command('route-visual')
+  .description('Deterministically route any EN/VI topic to Engine A (3D Physical CAD) or Engine C (2D Tactile Conceptual)')
+  .argument('<topic>', 'Slide or presentation topic (English or Vietnamese)')
+  .option('-e, --engine <engine>', 'Manual override: A | C | 3d | 2d | physical | conceptual')
+  .option('--json', 'Output deterministic JSON', false)
+  .action((topic: string, opts: { engine?: string; json: boolean }) => {
+    const routed = routeVisualTopic(topic, { engine: opts.engine });
+    if (opts.json) {
+      process.stdout.write(`${JSON.stringify(routed, null, 2)}\n`);
+      return;
+    }
+    console.log(`\nVisualize v4 Topic Route: "${topic}"`);
+    console.log(`  Engine:       ${routed.engine} — ${routed.name} (confidence=${routed.confidence})`);
+    console.log(`  Diagram Mode: ${routed.recommendedDiagramMode} | Spread: ${routed.recommendedSpread}`);
+    console.log(`  Motion Style: ${routed.recommendedMotionPreset}`);
+    console.log(`  Primitives:   ${routed.recommendedPrimitives.slice(0, 8).join(', ')}`);
+    console.log(`  Reason:       ${routed.reason}`);
   });
 
 // 9. VISUAL BRIEFS COMPILER (STYLE- & CONTENT-MATCHED IMAGE PROMPTS)
@@ -462,6 +491,11 @@ program
       console.log(`\n[Slide ${b.slideNumber} | ${b.layout}] ${b.title}`);
       console.log(`  Save Path: ${b.suggestedAssetPath}`);
       console.log(`  Ken Burns: ${b.recommendedKenBurns} (${b.placement}, ${b.aspectRatio})`);
+      if (b.visualRoute) {
+        console.log(
+          `  Route:     Engine ${b.visualRoute.engine} (${b.visualRoute.recommendedDiagramMode} / ${b.visualRoute.recommendedSpread})`,
+        );
+      }
       console.log(`  Prompt:    ${b.prompt}`);
     });
   });

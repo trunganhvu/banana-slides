@@ -2,6 +2,7 @@ import { resolveMotion } from '../motion/resolver.js';
 import type { DesignSystemRecommendation } from '../types/knowledge.js';
 import { searchKnowledge } from './catalog.js';
 import { synthesizeVisualDirection } from './visual-brief.js';
+import { routeVisualTopic } from './visual-router.js';
 
 function cleanHex(value: string | undefined, fallback: string): string {
   if (!value) return fallback;
@@ -235,6 +236,7 @@ export function synthesizeDesignSystem(
   }
 
   const visualDirection = synthesizeVisualDirection(palette, resolvedMotion, query);
+  const visualRouting = routeVisualTopic(query);
 
   return {
     query,
@@ -253,6 +255,7 @@ export function synthesizeDesignSystem(
       parallaxStyle: resolvedMotion.parallax.style,
     },
     visualDirection,
+    visualRouting,
     uxGuardrails,
     antiPatterns,
   };

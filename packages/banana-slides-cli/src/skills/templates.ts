@@ -1,6 +1,12 @@
 import { listDatasets } from '../knowledge/catalog.js';
 import { synthesizeVisualDirection } from '../knowledge/visual-brief.js';
 import { listMotionPresets, resolveMotion } from '../motion/resolver.js';
+import {
+  ENGINE_A_CLAY_HEX,
+  ENGINE_C_SURFACES,
+  STUDIO_BACKDROPS,
+  STUDIO_SEMANTIC_ACCENTS,
+} from '../renderers/diagrams/color-lock.js';
 import type { ExportedFile, SkillPlatform } from '../types/platform.js';
 
 function buildCompactCatalogJson(): string {
@@ -51,8 +57,31 @@ function buildCompactCatalogJson(): string {
         'quote',
         'chart',
         'table',
+        'diagram',
         'cta',
       ],
+      visualizeStudio: {
+        version: '4.0.0',
+        engines: {
+          A: '3D Physical CAD Studio (mode: "3d", preset: "studio-clay") — machines, hardware, engines, optics, vehicles, organs',
+          C: '2D Tactile Conceptual Studio (mode: "tactile" | "isometric", preset: "tactile-diagram") — algorithms, protocols, distributed systems, ML, math, finance',
+        },
+        colorLock: {
+          backdrops: STUDIO_BACKDROPS,
+          engineAClay: ENGINE_A_CLAY_HEX,
+          engineCSurfaces: ENGINE_C_SURFACES,
+          semanticAccents: STUDIO_SEMANTIC_ACCENTS,
+        },
+        spreads: [
+          'cutaway-vessel',
+          'exploded-stack',
+          'axial-cutaway',
+          'linked-train',
+          'concept-plate',
+          'system-tiers',
+        ],
+        diagramModes: ['auto', 'tactile', 'isometric', '3d'],
+      },
       motionPresets: presets,
     },
     null,
@@ -337,6 +366,46 @@ def build_deck_from_spec(spec: dict, output_path: str = "deck.pptx") -> str:
             if s.get("subtitle"):
                 lines.append((s["subtitle"], 14, False, muted_col))
             _add_card(slide, 0.7, 4.1, 11.9, 2.8, surface, primary, lines)
+        elif layout == "diagram" and s.get("diagram"):
+            diag = s["diagram"]
+            mode = diag.get("mode", "tactile")
+            items = []
+            tac = diag.get("tactile") or {}
+            iso = diag.get("isometric") or {}
+            s3d = diag.get("scene3d") or {}
+            for stp in (tac.get("strips") or [])[:2]:
+                for itm in (stp.get("items") or [])[:4]:
+                    items.append((itm.get("key", itm.get("id", "Key")), stp.get("eyebrow", "Switchboard strip")))
+            for n in (tac.get("nodes") or [])[:6]:
+                items.append((n.get("value", n.get("id", "Node")), n.get("sublabel", "Stage node")))
+            for t in (tac.get("tracks") or [])[:2]:
+                for tl in (t.get("tiles") or [])[:4]:
+                    items.append((tl.get("key", tl.get("id", "Tile")), tl.get("sublabel", "Track slot")))
+            for tier in (iso.get("tiers") or [])[:2]:
+                items.append((tier.get("label", tier.get("id", "Tier")), "Isometric tier"))
+            for h in (iso.get("hubs") or []) + (iso.get("blades") or []) + (iso.get("wafers") or []) + (iso.get("valves") or []) + (iso.get("vaults") or []):
+                items.append((h.get("label", h.get("id", "Unit")), "Isometric rig"))
+            for p3 in (s3d.get("parts") or [])[:6]:
+                items.append((p3.get("label", p3.get("id", "Part")), f"3D {p3.get('type', 'part')}"))
+            if not items:
+                items = [(s.get("title", "Diagram"), f"Mode: {mode}")]
+            items = items[:6]
+            cols = len(items) if len(items) <= 2 else (2 if len(items) == 4 else 3)
+            rows = (len(items) + cols - 1) // cols
+            gap = 0.25
+            card_w = (11.9 - gap * (cols - 1)) / cols
+            card_h = (6.3 - top_y - gap * (rows - 1)) / rows
+            for i, (lbl, sub) in enumerate(items):
+                col, row = i % cols, i // cols
+                _add_card(slide, 0.7 + col * (card_w + gap), top_y + row * (card_h + gap), card_w, card_h, surface, primary, [(lbl, 15, True, text_col), (sub, 11, False, muted_col)])
+            steps = diag.get("steps") or []
+            if steps:
+                summary = " | ".join([f"{i + 1}. {st.get('label', '')}" for i, st in enumerate(steps[:5])])
+                sbox = slide.shapes.add_textbox(Inches(0.7), Inches(6.45), Inches(11.9), Inches(0.45))
+                sp = sbox.text_frame.paragraphs[0]
+                sp.text = summary
+                sp.font.size = Pt(11)
+                sp.font.color.rgb = accent
         elif layout == "cta" and s.get("cta"):
             cta = s["cta"]
             lines = [(cta.get("label", "Get Started"), 20, True, bg)]
@@ -387,26 +456,29 @@ export function generatePlatformFiles(platform: SkillPlatform): ExportedFile[] {
   const motionTable = buildMotionSummaryTable();
   const presetCount = listMotionPresets().length;
 
-  const visualStorytellingCliGuide = `## Visual Storytelling & Style-Matched Image Generation
-When the topic suits narrative storytelling (\`cinema\`, \`historical\`, \`cartoon\`, \`lego\`, \`botanical\`, \`luxury-gold\`, \`keynote-seminar\`, or the user asks for movie-like visuals):
-1. Include **2–4 \`layout: "story"\` slides** (Opening departure/hook, Midpoint turning point, Climax/Homecoming) or \`image: { placement: "split-right" }\` slides with descriptive \`visualPrompt\` fields.
-2. Compile deterministic, style-locked prompts from your \`deck.json\`:
-   \`\`\`bash
-   npx banana-slides-cli visual-briefs deck.json --json
-   \`\`\`
-   Each brief automatically locks the deck's \`artMedium\`, lighting mood, exact theme hex colors (\`background\`, \`primary\`, \`accent\`), lower-left text-safe composition, recommended Ken Burns motion (\`sail-out\`, \`zoom-in\`, \`sail-return\`), and strict no-text negative prompt.
-3. Generate each image with your platform's image tool (Nano Banana / DALL-E / Imagen / MCP), save to \`suggestedAssetPath\` (e.g. \`assets/scene-01.jpg\`), wire \`slide.image.src\`, then run \`validate\` and \`build\` (HTML5 automatically embeds local images as self-contained base64).`;
+  const visualStorytellingCliGuide = `## Visual Storytelling & Interactive Visualize v4 Diagrams
+1. **Interactive Technical Diagrams (\`layout: "diagram"\`):**
+   - Route any English or Vietnamese technical topic deterministically first:
+     \`\`\`bash
+     npx banana-slides-cli route-visual "<topic>" --json
+     \`\`\`
+     - **Engine A (\`mode: "3d"\`, preset \`studio-clay\`):** Physical objects, machines, engines, batteries, watches, vehicles, hardware, optics, organs — renders offline WebGL matte-clay CAD with orbit/zoom, Cutaway, Explode, and \`@media print\` SVG fallback (0 bytes overhead on non-3D decks).
+     - **Engine C (\`mode: "tactile"\` or \`"isometric"\`, preset \`tactile-diagram\`):** Algorithms, caches, protocols, distributed systems, ML, math, finance — renders Braun/Rams 2D SVG (A* obstacle-avoiding pipes + Bezier arcs) or 2.5D architectural rig with baked OKLab \`#RRGGBB\` hex fills.
+   - Add \`steps: [{ label, caption, focusIds, accent, camera?, explode?, cutaway? }]\` for interactive **Dim & Illuminate** step-through in HTML5 (and 1 clean static editable overview slide in PPTX).
+2. **Cinematic Storytelling Scenes (\`layout: "story"\` + \`visual-briefs\`):**
+   - When the topic suits narrative storytelling (\`cinema\`, \`historical\`, \`cartoon\`, \`lego\`, \`botanical\`, \`luxury-gold\`, \`keynote-seminar\`), include 2–4 \`layout: "story"\` slides with \`visualPrompt\`, then compile style- & palette-locked prompts:
+     \`\`\`bash
+     npx banana-slides-cli visual-briefs deck.json --json
+     \`\`\`
+   - Save images to \`suggestedAssetPath\`, wire \`slide.image.src\`, validate, and build.`;
 
-  const visualStorytellingCatalogGuide = `## Visual Storytelling & Style-Matched Image Generation
-When the presentation benefits from cinematic or narrative scenes (Opening, Turning Point, Closing):
-1. Read \`visualDirection\` inside \`design-and-motion-catalog.json\` for the chosen preset (\`artMedium\`, \`lightingAndMood\`, \`recommendedStorySlots\`).
-2. Compose every scene prompt by combining:
-   - \`16:9 widescreen\` + the preset's \`artMedium\` & \`lightingAndMood\`
-   - Exact slide content (\`title\`, \`subtitle\`, \`visualPrompt\`)
-   - Deck color grading anchored to the theme \`background\`, \`primary\`, and \`accent\` hexes (keeping every slide cohesive)
-   - Composition keeping the lower-left third darker/calm for lower-third caption legibility
-   - Strict directive: **NO text, NO words, NO letters, NO logos, NO watermarks**
-3. Save generated images (e.g. \`assets/scene-01.jpg\`) and attach \`layout: "story"\` + \`image: { src, kenBurns: "sail-out" | "zoom-in" | "sail-return", caption, letterbox: true }\`.`;
+  const visualStorytellingCatalogGuide = `## Visual Storytelling & Visualize v4 Interactive Diagrams
+1. **Declarative \`layout: "diagram"\` (No external API needed):**
+   - Check \`visualizeStudio\` inside \`design-and-motion-catalog.json\` for canonical **v4 Studio Color Lock** (\`#f6f5f0\` light paper / \`#111317\` dark obsidian; neutral clay tones; 5 semantic accents \`#e05a1e\`, \`#2563eb\`, \`#15803d\`, \`#b45309\`, \`#dc2626\`).
+   - Use **Engine A** (\`mode: "3d"\`, \`scene3d.parts\`, preset \`studio-clay\`) for physical machines/hardware/organs, and **Engine C** (\`mode: "tactile"\` with \`strips\`/\`tracks\`/\`nodes\`/\`pipes\`/\`arcs\`, or \`mode: "isometric"\` with \`tiers\`/\`hubs\`/\`blades\`/\`wafers\`/\`valves\`/\`vaults\`, preset \`tactile-diagram\`) for software/algorithms/architecture.
+   - Add \`steps[]\` for **Dim & Illuminate** step-through in HTML5 (PPTX exports 1 clean static editable overview slide).
+2. **Cinematic Storytelling Scenes (\`layout: "story"\`):**
+   - Read \`visualDirection\` inside \`design-and-motion-catalog.json\` for the chosen preset (\`artMedium\`, \`lightingAndMood\`, \`recommendedStorySlots\`), lock theme hex colors, keep lower-left third calm for captions, and enforce strict **NO text, NO words, NO letters, NO logos, NO watermarks**.`;
 
   switch (platform) {
     case 'chatgpt':
@@ -420,7 +492,7 @@ Because ChatGPT Code Interpreter runs Python offline (without \`npx\` internet a
 
 ## Workflow
 1. Read the uploaded \`design-and-motion-catalog.json\` to pick the best motion preset, color palette, \`visualDirection\`, and slide layout mix for the user's topic (or synthesize custom motion parameters if the user requests a bespoke mood).
-2. Plan a 6–12 slide narrative arc (max 4 bullets per slide, 6–8 words per headline, varied layouts: \`hero\`, \`story\`, \`metrics\`, \`cards\`, \`two-column\`, \`timeline\`, \`chart\`, \`comparison\`, \`quote\`, \`table\`, \`cta\`).
+2. Plan a 6–12 slide narrative arc (max 4 bullets per slide, 6–8 words per headline, varied layouts: \`hero\`, \`story\`, \`diagram\`, \`metrics\`, \`cards\`, \`two-column\`, \`timeline\`, \`chart\`, \`comparison\`, \`quote\`, \`table\`, \`cta\`).
 3. Ask whether the user wants:
    - **Editable PowerPoint (\`.pptx\`)** -> Run \`banana_pptx_helper.py\` inside Code Interpreter to build a real animated, Morph-parallax \`.pptx\` download link.
    - **Interactive HTML5 Slides (\`.html\`)** -> Generate a single-file self-contained HTML5 presentation with CSS 3D transitions, staggered element animations, Ken Burns story frames, and pointer parallax.
@@ -490,13 +562,14 @@ description: Generate animated, parallax-rich HTML5 & 100% editable native Power
 Use this skill whenever the user asks to design, architect, or build a presentation deck in HTML5 or PowerPoint (\`.pptx\`) with curated or custom animations, scene transitions, cinematic storytelling scenes, and parallax effects.
 
 ## Mode A: Claude Code / Terminal Environment (Preferred)
-1. Query UI/UX Pro Max design intelligence & visual direction:
+1. Query UI/UX Pro Max design intelligence, visual routing & visual direction:
    \`\`\`bash
    npx banana-slides-cli design-system "<topic or industry>" --slides 10 --motion "<preset or custom prompt>" --json
-   npx banana-slides-cli search "<query>" --domain slide-layout --limit 5 --json
+   npx banana-slides-cli route-visual "<technical topic>" --json
+   npx banana-slides-cli search "<query>" --domain visualize --limit 5 --json
    npx banana-slides-cli motions resolve "<custom motion prompt>" --json
    \`\`\`
-2. Write a validated \`deck.json\` following the \`DeckSpec\` schema (vary layouts across \`hero\`, \`story\`, \`metrics\`, \`cards\`, \`two-column\`, \`timeline\`, \`comparison\`, \`quote\`, \`chart\`, \`table\`, \`cta\`).
+2. Write a validated \`deck.json\` following the \`DeckSpec\` schema (vary layouts across \`hero\`, \`story\`, \`diagram\`, \`metrics\`, \`cards\`, \`two-column\`, \`timeline\`, \`comparison\`, \`quote\`, \`chart\`, \`table\`, \`cta\`).
 3. When using \`story\` or \`image\` slides, run \`npx banana-slides-cli visual-briefs deck.json --json\` to generate style- & palette-locked prompts before generating local images.
 4. Validate & build both HTML5 and native editable PPTX (with OOXML transitions, Morph \`!!layer\` parallax, embedded images, and entrance animations):
    \`\`\`bash
@@ -587,7 +660,8 @@ description: Universal AI Agent skill for banana-slides-cli — full UI/UX Pro M
 Compatible with Claude Code, Cursor, Windsurf, OpenCode, Codex, Manus, Gemini CLI, and Antigravity.
 
 ## Core Commands
-- \`npx banana-slides-cli search "<query>" [--domain style|color|typography|slide-layout|slide-strategy|slide-chart|motion|ux|all] [--stack react|html-tailwind|...]\`
+- \`npx banana-slides-cli search "<query>" [--domain style|color|typography|slide-layout|slide-strategy|slide-chart|motion|ux|visualize|all] [--stack react|html-tailwind|...]\`
+- \`npx banana-slides-cli route-visual "<topic>" [--engine A|C|3d|2d] --json\`
 - \`npx banana-slides-cli design-system "<topic>" --slides 10 --motion "<preset-or-prompt>" --json\`
 - \`npx banana-slides-cli visual-briefs deck.json [--all] [--motion <preset>] --json\`
 - \`npx banana-slides-cli motions list\` / \`motions resolve "<custom prompt>"\`
