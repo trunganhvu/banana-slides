@@ -104,9 +104,23 @@ Host Banana Slides publicly using **Cloudflare Pages + Functions** (frontend & r
 
 ---
 
-## CLI & Agent Skills
+## CLI, npm SDK & AI Chat Skills
 
-Automate presentation generation from the terminal or AI coding agents:
+### Standalone Serverless npm Toolkit (`banana-slides-cli` / `slide-cli`)
+Build animated, parallax-rich HTML5 & 100% editable native `.pptx` decks with all 52 UI/UX Pro Max datasets, 18+ curated motion styles (plus custom prompt synthesis), and tailored skill exports for **ChatGPT**, **Google Gemini**, **Claude**, and **Manus** — with zero backend server or LLM API calls inside:
+
+```bash
+# Run via npx (or install globally: npm i -g banana-slides-cli)
+npx banana-slides-cli design-system "AI Robotics Pitch Deck" --slides 10 --motion science --json
+npx banana-slides-cli init deck.json --preset tech --topic "Robotics 2026"
+npx banana-slides-cli build deck.json --format both --out ./slides-output
+npx banana-slides-cli export-skill --platform all --out ./ai-skills --zip
+```
+
+Full documentation: [docs.bananaslides.app/npm-cli](https://docs.bananaslides.app/npm-cli) | Package source: [`packages/banana-slides-cli`](./packages/banana-slides-cli/README.md).
+
+### Backend REST API CLI (`banana-cli`)
+Automate a running Banana Slides backend server from the terminal or AI coding agents:
 
 ```bash
 # Run CLI via uv
@@ -116,7 +130,7 @@ uv run banana-cli --help
 npx skills add trunganhvu/banana-slides -g
 ```
 
-See the full command reference at [docs.bananaslides.app/cli](https://docs.bananaslides.app/cli).
+See the full backend CLI reference at [docs.bananaslides.app/cli](https://docs.bananaslides.app/cli).
 
 ---
 

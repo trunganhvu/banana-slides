@@ -36,7 +36,8 @@ const enSidebar: DefaultTheme.SidebarItem[] = [
   {
     text: 'Developer',
     items: [
-      { text: 'CLI Tool', link: '/cli' },
+      { text: 'npm CLI & AI Skills (banana-slides-cli)', link: '/npm-cli' },
+      { text: 'Backend CLI Tool (banana-cli)', link: '/cli' },
     ],
   },
   {
@@ -81,7 +82,8 @@ const viSidebar: DefaultTheme.SidebarItem[] = [
   {
     text: 'Nhà phát triển',
     items: [
-      { text: 'Công cụ dòng lệnh (CLI)', link: '/vi/cli' },
+      { text: 'npm CLI & AI Skills (banana-slides-cli)', link: '/vi/npm-cli' },
+      { text: 'Công cụ dòng lệnh Backend (banana-cli)', link: '/vi/cli' },
     ],
   },
   {
@@ -174,6 +176,7 @@ export default defineConfig({
         nav: [
           { text: 'Quick Start', link: '/quickstart' },
           { text: 'Comparison', link: '/comparison' },
+          { text: 'npm CLI & Skills', link: '/npm-cli' },
           { text: 'CLI', link: '/cli' },
           { text: 'Open App ↗', link: 'https://bananaslides.app' },
         ],
@@ -192,6 +195,7 @@ export default defineConfig({
         nav: [
           { text: 'Bắt đầu nhanh', link: '/vi/quickstart' },
           { text: 'Triển khai Cloud', link: '/vi/deployment' },
+          { text: 'npm CLI & Skills', link: '/vi/npm-cli' },
           { text: 'CLI', link: '/vi/cli' },
           { text: 'Mở Ứng dụng ↗', link: 'https://bananaslides.app/?lang=vi' },
         ],

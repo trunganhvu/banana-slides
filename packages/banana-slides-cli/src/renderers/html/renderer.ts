@@ -1,0 +1,707 @@
+import { synthesizeDesignSystem } from '../../knowledge/design-system.js';
+import { resolveMotion } from '../../motion/resolver.js';
+import type { DeckSpec, SlideSpec } from '../../types/deck.js';
+import { DeckSpecSchema } from '../../types/deck.js';
+import type { ResolvedMotionConfig } from '../../types/motion.js';
+import { escapeHtml, renderChartSvg } from './chart-svg.js';
+import { buildMotionCss } from './motion-css.js';
+
+export interface RenderHtmlOptions {
+  /** Override deck-wide motion preset or natural-language motion prompt. */
+  motionOverride?: string;
+}
+
+export interface RenderedTheme {
+  background: string;
+  surface: string;
+  primary: string;
+  accent: string;
+  text: string;
+  muted: string;
+  headingFont: string;
+  bodyFont: string;
+}
+
+export function resolveDeckTheme(
+  deck: DeckSpec,
+  motion: ResolvedMotionConfig,
+): RenderedTheme {
+  const ds = deck.theme?.designQuery
+    ? synthesizeDesignSystem(deck.theme.designQuery, {
+        slides: deck.slides.length,
+        motion: motion.id,
+      })
+    : undefined;
+
+  return {
+    background: deck.theme?.background ?? ds?.palette.background ?? motion.suggestedPalette.background,
+    surface: deck.theme?.surface ?? ds?.palette.surface ?? motion.suggestedPalette.surface,
+    primary: deck.theme?.primary ?? ds?.palette.primary ?? motion.suggestedPalette.primary,
+    accent: deck.theme?.accent ?? ds?.palette.accent ?? motion.suggestedPalette.accent,
+    text: deck.theme?.text ?? ds?.palette.text ?? motion.suggestedPalette.text,
+    muted: deck.theme?.muted ?? ds?.palette.muted ?? motion.suggestedPalette.muted,
+    headingFont: deck.theme?.headingFont ?? ds?.typography.headingFont ?? motion.visualAtmosphere.headingFontFallback,
+    bodyFont: deck.theme?.bodyFont ?? ds?.typography.bodyFont ?? motion.visualAtmosphere.bodyFontFallback,
+  };
+}
+
+function renderSlideBody(
+  slide: SlideSpec,
+  theme: RenderedTheme,
+): string {
+  let idx = 1;
+  const nextStagger = () => `--stagger-index:${idx++};`;
+
+  switch (slide.layout) {
+    case 'hero':
+    case 'section': {
+      const bullets = slide.bullets?.length
+        ? `<div class="hero-pills parallax-fg">${slide.bullets
+            .map((b) => `<span class="pill anim-item" style="${nextStagger()}">${escapeHtml(b)}</span>`)
+            .join('')}</div>`
+        : '';
+      return `<div class="layout-hero">
+        ${slide.kicker ? `<div class="kicker anim-item parallax-accent" style="--stagger-index:0;">${escapeHtml(slide.kicker)}</div>` : ''}
+        <h1 class="hero-title anim-item parallax-fg" style="${nextStagger()}">${escapeHtml(slide.title)}</h1>
+        ${slide.subtitle ? `<p class="hero-subtitle anim-item parallax-mid" style="${nextStagger()}">${escapeHtml(slide.subtitle)}</p>` : ''}
+        ${bullets}
+      </div>`;
+    }
+
+    case 'metrics': {
+      const items = (slide.metrics ?? []).map(
+        (m) => `<div class="card metric-card anim-item parallax-fg" style="${nextStagger()}">
+          <div class="metric-value">${escapeHtml(m.value)}</div>
+          <div class="metric-label">${escapeHtml(m.label)}</div>
+          ${m.delta ? `<div class="metric-delta">${escapeHtml(m.delta)}</div>` : ''}
+        </div>`,
+      );
+      return `${renderHeader(slide)}<div class="grid-metrics">${items.join('')}</div>`;
+    }
+
+    case 'cards': {
+      const items = (slide.cards ?? []).map(
+        (c) => `<div class="card feature-card anim-item parallax-fg" style="${nextStagger()}">
+          ${c.tag ? `<div class="card-tag">${escapeHtml(c.tag)}</div>` : ''}
+          <h3 class="card-title">${escapeHtml(c.title)}</h3>
+          <p class="card-body">${escapeHtml(c.body)}</p>
+        </div>`,
+      );
+      return `${renderHeader(slide)}<div class="grid-cards">${items.join('')}</div>`;
+    }
+
+    case 'two-column': {
+      const left = slide.leftColumn;
+      const right = slide.rightColumn;
+      return `${renderHeader(slide)}
+      <div class="grid-two-col">
+        <div class="card col-card anim-item parallax-mid" style="${nextStagger()}">
+          ${left?.heading ? `<h3 class="card-title">${escapeHtml(left.heading)}</h3>` : ''}
+          <ul class="bullet-list">${(left?.bullets ?? []).map((b) => `<li>${escapeHtml(b)}</li>`).join('')}</ul>
+        </div>
+        <div class="card col-card anim-item parallax-fg" style="${nextStagger()}">
+          ${right?.heading ? `<h3 class="card-title">${escapeHtml(right.heading)}</h3>` : ''}
+          <ul class="bullet-list">${(right?.bullets ?? []).map((b) => `<li>${escapeHtml(b)}</li>`).join('')}</ul>
+        </div>
+      </div>`;
+    }
+
+    case 'timeline': {
+      const steps = (slide.timeline ?? []).map(
+        (step, i) => `<div class="timeline-step card anim-item parallax-fg" style="${nextStagger()}">
+          <div class="timeline-badge">${escapeHtml(step.period || `0${i + 1}`)}</div>
+          <h3 class="card-title">${escapeHtml(step.title)}</h3>
+          ${step.detail ? `<p class="card-body">${escapeHtml(step.detail)}</p>` : ''}
+        </div>`,
+      );
+      return `${renderHeader(slide)}<div class="timeline-track">${steps.join('')}</div>`;
+    }
+
+    case 'comparison': {
+      const cols = (slide.comparison ?? []).map(
+        (col) => `<div class="card compare-card ${col.highlight ? 'is-highlight' : ''} anim-item parallax-fg" style="${nextStagger()}">
+          <h3 class="card-title">${escapeHtml(col.heading)}</h3>
+          <ul class="bullet-list">${col.points.map((p) => `<li>${escapeHtml(p)}</li>`).join('')}</ul>
+        </div>`,
+      );
+      return `${renderHeader(slide)}<div class="grid-compare">${cols.join('')}</div>`;
+    }
+
+    case 'quote': {
+      const q = slide.quote;
+      return `${renderHeader(slide)}
+      <blockquote class="quote-box card anim-item parallax-fg" style="${nextStagger()}">
+        <p class="quote-text">&ldquo;${escapeHtml(q?.text ?? slide.subtitle ?? slide.title)}&rdquo;</p>
+        ${
+          q?.author
+            ? `<footer class="quote-author">&mdash; ${escapeHtml(q.author)}${q.role ? `, <span>${escapeHtml(q.role)}</span>` : ''}</footer>`
+            : ''
+        }
+      </blockquote>`;
+    }
+
+    case 'chart': {
+      const chartHtml = slide.chart
+        ? renderChartSvg(slide.chart, {
+            primary: theme.primary,
+            accent: theme.accent,
+            text: theme.text,
+            muted: theme.muted,
+            surface: theme.surface,
+          })
+        : '';
+      const bulletsHtml = slide.bullets?.length
+        ? `<ul class="bullet-list chart-notes">${slide.bullets
+            .map((b) => `<li class="anim-item" style="${nextStagger()}">${escapeHtml(b)}</li>`)
+            .join('')}</ul>`
+        : '';
+      return `${renderHeader(slide)}<div class="chart-layout"><div class="card anim-item parallax-fg" style="${nextStagger()}">${chartHtml}</div>${bulletsHtml}</div>`;
+    }
+
+    case 'table': {
+      const table = slide.table;
+      const head = table
+        ? `<thead><tr>${table.headers.map((h) => `<th>${escapeHtml(h)}</th>`).join('')}</tr></thead>`
+        : '';
+      const body = table
+        ? `<tbody>${table.rows
+            .map((r) => `<tr>${r.map((cell) => `<td>${escapeHtml(cell)}</td>`).join('')}</tr>`)
+            .join('')}</tbody>`
+        : '';
+      return `${renderHeader(slide)}<div class="card table-wrap anim-item parallax-fg" style="${nextStagger()}"><table class="data-table">${head}${body}</table></div>`;
+    }
+
+    case 'cta': {
+      return `<div class="layout-hero">
+        ${slide.kicker ? `<div class="kicker anim-item parallax-accent" style="--stagger-index:0;">${escapeHtml(slide.kicker)}</div>` : ''}
+        <h2 class="hero-title anim-item parallax-fg" style="${nextStagger()}">${escapeHtml(slide.title)}</h2>
+        ${slide.subtitle ? `<p class="hero-subtitle anim-item parallax-mid" style="${nextStagger()}">${escapeHtml(slide.subtitle)}</p>` : ''}
+        ${
+          slide.cta
+            ? `<div class="cta-wrap anim-item parallax-accent" style="${nextStagger()}">
+                <span class="cta-btn">${escapeHtml(slide.cta.label)}</span>
+                ${slide.cta.url ? `<div class="cta-url">${escapeHtml(slide.cta.url)}</div>` : ''}
+                ${slide.cta.note ? `<div class="cta-note">${escapeHtml(slide.cta.note)}</div>` : ''}
+              </div>`
+            : ''
+        }
+      </div>`;
+    }
+
+    case 'bullets':
+    default: {
+      const items = (slide.bullets ?? []).map(
+        (b) => `<li class="bullet-card anim-item parallax-fg" style="${nextStagger()}"><span class="bullet-dot"></span><span>${escapeHtml(b)}</span></li>`,
+      );
+      return `${renderHeader(slide)}<ul class="bullet-cards">${items.join('')}</ul>`;
+    }
+  }
+}
+
+function renderHeader(slide: SlideSpec): string {
+  return `<header class="slide-header parallax-mid">
+    ${slide.kicker ? `<div class="kicker anim-item" style="--stagger-index:0;">${escapeHtml(slide.kicker)}</div>` : ''}
+    <h2 class="slide-title anim-item" style="--stagger-index:0;">${escapeHtml(slide.title)}</h2>
+    ${slide.subtitle ? `<p class="slide-subtitle anim-item" style="--stagger-index:1;">${escapeHtml(slide.subtitle)}</p>` : ''}
+  </header>`;
+}
+
+/**
+ * Renders a validated DeckSpec into a single self-contained HTML5 presentation file
+ * with scene transitions, element animations, multi-layer parallax, inline SVG charts,
+ * keyboard/touch controls, presenter notes, and overview mode.
+ */
+export function renderHtmlDeck(
+  inputDeck: DeckSpec,
+  options: RenderHtmlOptions = {},
+): string {
+  const deck = DeckSpecSchema.parse(inputDeck);
+  const deckMotion = resolveMotion(options.motionOverride ?? deck.motion);
+  const theme = resolveDeckTheme(deck, deckMotion);
+  const motionCss = buildMotionCss(deckMotion);
+
+  const slidesMarkup = deck.slides
+    .map((slide, index) => {
+      const slideMotion = slide.motion ? resolveMotion(slide.motion) : deckMotion;
+      const body = renderSlideBody(slide, theme);
+      const activeClass = index === 0 ? 'is-active' : 'is-next';
+      const notesAttr = slide.notes ? escapeHtml(slide.notes) : '';
+
+      return `<section
+        class="slide ${activeClass}"
+        data-index="${index}"
+        data-layout="${escapeHtml(slide.layout)}"
+        data-transition="${escapeHtml(slideMotion.transition)}"
+        data-anim="${escapeHtml(slideMotion.elementAnimation)}"
+        data-motion-name="${escapeHtml(slideMotion.name)}"
+        data-notes="${notesAttr}"
+        aria-label="${escapeHtml(`Slide ${index + 1}: ${slide.title}`)}"
+      >
+        <div class="backdrop-layer"></div>
+        <div class="parallax-orb orb-a parallax-mid" aria-hidden="true"></div>
+        <div class="parallax-orb orb-b parallax-accent" aria-hidden="true"></div>
+        <div class="slide-inner">
+          ${body}
+        </div>
+        <div class="slide-footer">
+          <span>${escapeHtml(deck.title)}</span>
+          <span>${index + 1} / ${deck.slides.length}</span>
+        </div>
+      </section>`;
+    })
+    .join('\n');
+
+  const aspectW = deck.aspectRatio === '4:3' ? 1200 : 1280;
+  const aspectH = deck.aspectRatio === '4:3' ? 900 : 720;
+
+  return `<!DOCTYPE html>
+<html lang="${escapeHtml(deck.language)}">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${escapeHtml(deck.title)}</title>
+  <meta name="generator" content="banana-slides-cli" />
+  <style>
+    :root {
+      --bg: ${escapeHtml(theme.background)};
+      --surface: ${escapeHtml(theme.surface)};
+      --primary: ${escapeHtml(theme.primary)};
+      --accent: ${escapeHtml(theme.accent)};
+      --text: ${escapeHtml(theme.text)};
+      --muted: ${escapeHtml(theme.muted)};
+      --font-heading: ${theme.headingFont};
+      --font-body: ${theme.bodyFont};
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #05070d;
+      color: var(--text);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .deck-viewport {
+      width: 100vw;
+      height: 100vh;
+      display: grid;
+      place-items: center;
+      perspective: 1800px;
+      position: relative;
+    }
+
+    .deck-stage {
+      width: min(100vw, calc(100vh * (${aspectW} / ${aspectH})));
+      height: min(100vh, calc(100vw * (${aspectH} / ${aspectW})));
+      position: relative;
+      overflow: hidden;
+      background: var(--bg);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.55);
+      border-radius: 8px;
+    }
+
+    .slide {
+      background: var(--bg);
+      color: var(--text);
+      padding: clamp(28px, 4.4vw, 60px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .parallax-orb {
+      position: absolute;
+      border-radius: 999px;
+      pointer-events: none;
+      z-index: 0;
+      filter: blur(42px);
+      opacity: 0.24;
+    }
+    .orb-a { width: 320px; height: 320px; top: -90px; right: -70px; background: var(--primary); }
+    .orb-b { width: 260px; height: 260px; bottom: -80px; left: -60px; background: var(--accent); }
+
+    .slide-inner {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 20px;
+      min-height: 0;
+    }
+
+    .slide-footer {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: var(--muted);
+      padding-top: 12px;
+      border-top: 1px solid color-mix(in srgb, var(--muted) 22%, transparent);
+    }
+
+    .kicker {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .slide-title, .hero-title {
+      font-family: var(--font-heading);
+      font-weight: 800;
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+    }
+
+    .hero-title { font-size: clamp(32px, 4.8vw, 62px); }
+    .slide-title { font-size: clamp(24px, 3.2vw, 42px); }
+    .hero-subtitle { font-size: clamp(16px, 1.8vw, 23px); color: var(--muted); max-width: 780px; line-height: 1.45; }
+    .slide-subtitle { font-size: clamp(14px, 1.4vw, 18px); color: var(--muted); margin-top: 6px; }
+
+    .layout-hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 16px;
+      padding: 16px;
+    }
+
+    .hero-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 8px; }
+    .pill {
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--primary) 16%, var(--surface));
+      border: 1px solid color-mix(in srgb, var(--primary) 40%, transparent);
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid color-mix(in srgb, var(--muted) 24%, transparent);
+      border-radius: var(--card-radius);
+      box-shadow: var(--card-shadow);
+      padding: clamp(16px, 2vw, 24px);
+    }
+
+    .bullet-cards { list-style: none; display: grid; gap: 12px; }
+    .bullet-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      background: var(--surface);
+      border: 1px solid color-mix(in srgb, var(--muted) 20%, transparent);
+      border-radius: var(--card-radius);
+      padding: 14px 18px;
+      font-size: clamp(15px, 1.55vw, 20px);
+      line-height: 1.42;
+      box-shadow: var(--card-shadow);
+    }
+    .bullet-dot {
+      width: 10px;
+      height: 10px;
+      margin-top: 8px;
+      flex: 0 0 10px;
+      border-radius: 999px;
+      background: var(--primary);
+    }
+
+    .bullet-list { list-style: disc; padding-left: 20px; display: grid; gap: 10px; font-size: 16px; line-height: 1.45; }
+
+    .grid-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
+    .metric-card { text-align: center; display: flex; flex-direction: column; gap: 6px; }
+    .metric-value { font-family: var(--font-heading); font-size: clamp(28px, 3.6vw, 48px); font-weight: 800; color: var(--primary); }
+    .metric-label { font-size: 15px; color: var(--text); font-weight: 600; }
+    .metric-delta { font-size: 13px; color: var(--accent); font-weight: 700; }
+
+    .grid-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+    .card-tag { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 6px; }
+    .card-title { font-family: var(--font-heading); font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+    .card-body { font-size: 15px; color: var(--muted); line-height: 1.45; }
+
+    .grid-two-col, .grid-compare { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+    .compare-card.is-highlight { border: 2px solid var(--primary); }
+
+    .timeline-track { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
+    .timeline-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--primary);
+      color: var(--bg);
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .quote-box { padding: clamp(24px, 3.5vw, 44px); border-left: 6px solid var(--primary); }
+    .quote-text { font-family: var(--font-heading); font-size: clamp(20px, 2.5vw, 32px); line-height: 1.38; font-style: italic; }
+    .quote-author { margin-top: 18px; font-size: 15px; color: var(--muted); font-weight: 600; }
+
+    .chart-layout { display: grid; gap: 14px; }
+    .chart-frame { width: 100%; }
+    .chart-title { font-weight: 700; font-size: 16px; margin-bottom: 8px; }
+    .chart-svg { width: 100%; height: auto; max-height: 310px; display: block; }
+    .chart-legend { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin-top: 8px; font-size: 13px; }
+    .chart-legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .chart-legend-item i { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+
+    .table-wrap { overflow: auto; }
+    .data-table { width: 100%; border-collapse: collapse; font-size: 15px; }
+    .data-table th, .data-table td { text-align: left; padding: 10px 14px; border-bottom: 1px solid color-mix(in srgb, var(--muted) 22%, transparent); }
+    .data-table th { color: var(--primary); font-weight: 700; }
+
+    .cta-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 10px; }
+    .cta-btn {
+      display: inline-block;
+      padding: 14px 32px;
+      border-radius: var(--card-radius);
+      background: var(--primary);
+      color: var(--bg);
+      font-weight: 800;
+      font-size: 18px;
+      box-shadow: var(--card-shadow);
+    }
+    .cta-url { font-family: monospace; font-size: 15px; color: var(--accent); }
+    .cta-note { font-size: 14px; color: var(--muted); }
+
+    /* ============ CONTROLS & HUD ============ */
+    .hud-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 4px;
+      background: var(--primary);
+      z-index: 40;
+      transition: width 260ms ease;
+    }
+
+    .hud-bar {
+      position: fixed;
+      bottom: 14px;
+      right: 18px;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(10, 14, 24, 0.78);
+      color: #f8fafc;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+    }
+
+    .hud-bar button {
+      border: 0;
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .hud-bar button:hover { background: rgba(255, 255, 255, 0.24); }
+    .hud-badge { opacity: 0.85; padding: 0 6px; }
+
+    .notes-drawer {
+      position: fixed;
+      left: 18px;
+      bottom: 14px;
+      max-width: min(520px, 78vw);
+      z-index: 40;
+      background: rgba(10, 14, 24, 0.9);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 13px;
+      line-height: 1.5;
+      display: none;
+    }
+    .notes-drawer.open { display: block; }
+
+    .overview-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(5, 7, 13, 0.92);
+      padding: 32px;
+      overflow-y: auto;
+      display: none;
+    }
+    .overview-modal.open { display: block; }
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+      max-width: 1200px;
+      margin: 24px auto;
+    }
+    .overview-item {
+      background: var(--surface);
+      color: var(--text);
+      border: 2px solid color-mix(in srgb, var(--muted) 25%, transparent);
+      border-radius: 10px;
+      padding: 16px;
+      cursor: pointer;
+      text-align: left;
+    }
+    .overview-item.current { border-color: var(--primary); }
+
+    ${motionCss}
+  </style>
+</head>
+<body>
+  <div class="hud-progress" id="hudProgress"></div>
+  <main class="deck-viewport" id="deckViewport" data-motion-preset="${escapeHtml(deckMotion.id)}" data-parallax-style="${escapeHtml(deckMotion.parallax.style)}">
+    <div class="deck-stage" id="deckStage">
+      ${slidesMarkup}
+    </div>
+  </main>
+
+  <aside class="notes-drawer" id="notesDrawer" aria-live="polite"></aside>
+
+  <nav class="hud-bar" aria-label="Presentation controls">
+    <button type="button" id="btnPrev" title="Previous (Left Arrow)">&larr;</button>
+    <span class="hud-badge" id="hudCounter">1 / ${deck.slides.length}</span>
+    <button type="button" id="btnNext" title="Next (Right Arrow / Space)">&rarr;</button>
+    <button type="button" id="btnNotes" title="Speaker Notes (N)">Notes</button>
+    <button type="button" id="btnOverview" title="Overview Grid (O)">Grid</button>
+    <button type="button" id="btnFs" title="Fullscreen (F)">Full</button>
+    <span class="hud-badge">${escapeHtml(deckMotion.name)}</span>
+  </nav>
+
+  <div class="overview-modal" id="overviewModal" role="dialog" aria-label="Slide overview">
+    <div style="display:flex;justify-content:space-between;align-items:center;max-width:1200px;margin:0 auto;color:#fff;">
+      <h3>${escapeHtml(deck.title)} &mdash; Overview</h3>
+      <button type="button" id="btnCloseOverview" style="padding:8px 16px;border-radius:8px;border:0;cursor:pointer;">Close (Esc)</button>
+    </div>
+    <div class="overview-grid" id="overviewGrid"></div>
+  </div>
+
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const stage = document.getElementById('deckStage');
+      const progress = document.getElementById('hudProgress');
+      const counter = document.getElementById('hudCounter');
+      const notesDrawer = document.getElementById('notesDrawer');
+      const overviewModal = document.getElementById('overviewModal');
+      const overviewGrid = document.getElementById('overviewGrid');
+      const parallaxIntensity = ${deckMotion.parallax.enabled ? deckMotion.parallax.intensity : 0};
+      const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let current = 0;
+
+      function updateSlides(nextIdx) {
+        current = Math.max(0, Math.min(slides.length - 1, nextIdx));
+        slides.forEach((slide, i) => {
+          slide.classList.remove('is-active', 'is-prev', 'is-next');
+          if (i === current) slide.classList.add('is-active');
+          else if (i < current) slide.classList.add('is-prev');
+          else slide.classList.add('is-next');
+        });
+        const pct = slides.length > 1 ? ((current + 1) / slides.length) * 100 : 100;
+        progress.style.width = pct + '%';
+        counter.textContent = (current + 1) + ' / ' + slides.length;
+        const notes = slides[current].getAttribute('data-notes') || 'No speaker notes for this slide.';
+        notesDrawer.textContent = 'Notes: ' + notes;
+        if (!prefersReducedMotion && parallaxIntensity > 0) {
+          stage.style.setProperty('--px', '0px');
+          stage.style.setProperty('--py', '0px');
+        }
+      }
+
+      function buildOverview() {
+        overviewGrid.innerHTML = '';
+        slides.forEach((slide, i) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'overview-item' + (i === current ? ' current' : '');
+          const heading = slide.querySelector('h1, h2');
+          btn.innerHTML = '<div style="font-size:12px;opacity:0.7;margin-bottom:6px;">Slide ' + (i + 1) + '</div>' +
+            '<div style="font-weight:700;">' + (heading ? heading.textContent : 'Slide ' + (i + 1)) + '</div>';
+          btn.addEventListener('click', () => {
+            updateSlides(i);
+            overviewModal.classList.remove('open');
+          });
+          overviewGrid.appendChild(btn);
+        });
+      }
+
+      document.getElementById('btnPrev').addEventListener('click', () => updateSlides(current - 1));
+      document.getElementById('btnNext').addEventListener('click', () => updateSlides(current + 1));
+      document.getElementById('btnNotes').addEventListener('click', () => notesDrawer.classList.toggle('open'));
+      document.getElementById('btnOverview').addEventListener('click', () => {
+        buildOverview();
+        overviewModal.classList.toggle('open');
+      });
+      document.getElementById('btnCloseOverview').addEventListener('click', () => overviewModal.classList.remove('open'));
+      document.getElementById('btnFs').addEventListener('click', () => {
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+        else document.exitFullscreen?.();
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); updateSlides(current + 1); }
+        else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); updateSlides(current - 1); }
+        else if (e.key === 'Home') updateSlides(0);
+        else if (e.key === 'End') updateSlides(slides.length - 1);
+        else if (e.key === 'n' || e.key === 'N') notesDrawer.classList.toggle('open');
+        else if (e.key === 'o' || e.key === 'O') { buildOverview(); overviewModal.classList.toggle('open'); }
+        else if (e.key === 'Escape') overviewModal.classList.remove('open');
+        else if (e.key === 'f' || e.key === 'F') {
+          if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+          else document.exitFullscreen?.();
+        }
+      });
+
+      // Touch swipe navigation
+      let touchStartX = 0;
+      stage.addEventListener('touchstart', (e) => { touchStartX = e.touches[0].clientX; }, { passive: true });
+      stage.addEventListener('touchend', (e) => {
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        if (Math.abs(dx) > 45) updateSlides(dx < 0 ? current + 1 : current - 1);
+      }, { passive: true });
+
+      // Multi-layer pointer parallax
+      if (!prefersReducedMotion && parallaxIntensity > 0) {
+        let targetX = 0, targetY = 0, curX = 0, curY = 0;
+        const maxShift = 28 * parallaxIntensity;
+        window.addEventListener('pointermove', (e) => {
+          const nx = (e.clientX / window.innerWidth) - 0.5;
+          const ny = (e.clientY / window.innerHeight) - 0.5;
+          targetX = -nx * maxShift;
+          targetY = -ny * maxShift;
+        }, { passive: true });
+
+        function tick() {
+          curX += (targetX - curX) * 0.1;
+          curY += (targetY - curY) * 0.1;
+          stage.style.setProperty('--px', curX.toFixed(2) + 'px');
+          stage.style.setProperty('--py', curY.toFixed(2) + 'px');
+          requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+      }
+
+      updateSlides(0);
+    })();
+  </script>
+</body>
+</html>`;
+}

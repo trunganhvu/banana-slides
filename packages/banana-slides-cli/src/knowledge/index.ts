@@ -1,0 +1,17 @@
+export { Bm25Index, tokenize } from './bm25.js';
+export { parseCsv } from './csv-parser.js';
+export {
+  ALL_DATASETS,
+  AVAILABLE_STACKS,
+  CORE_AND_EXTENDED_DATASETS,
+  SLIDE_GUIDE_NAMES,
+  STACK_DATASETS,
+  listDatasets,
+  loadDataset,
+  loadSlideGuide,
+  resolveDataRoot,
+  searchKnowledge,
+  type SearchOptions,
+  type SlideGuideName,
+} from './catalog.js';
+export { synthesizeDesignSystem } from './design-system.js';

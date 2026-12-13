@@ -4,6 +4,7 @@
 
 - **Web App (English & Vietnamese):** [https://bananaslides.app/](https://bananaslides.app/)
 - **Official Documentation (VitePress):** [https://docs.bananaslides.app/](https://docs.bananaslides.app/)
+- **Serverless npm CLI, SDK & AI Chat Skills (`banana-slides-cli`):** [https://docs.bananaslides.app/npm-cli](https://docs.bananaslides.app/npm-cli) | [Tiếng Việt](https://docs.bananaslides.app/vi/npm-cli)
 - **Banana Slides vs Gamma AI & Tome (2026 Comparison):** [https://bananaslides.app/en/banana-slides-vs-gamma](https://bananaslides.app/en/banana-slides-vs-gamma)
 - **Editable PPTX Guide:** [https://bananaslides.app/en/editable-pptx-ai-generator](https://bananaslides.app/en/editable-pptx-ai-generator)
 - **Convert PDF / DOCX / Markdown to Slides:** [https://bananaslides.app/en/pdf-to-powerpoint-ai](https://bananaslides.app/en/pdf-to-powerpoint-ai)
@@ -22,6 +23,7 @@
 - **100% Native Editable `.pptx` + PDF + High-Res Images:** Export structured PowerPoint objects editable in Microsoft PowerPoint and Google Slides.
 - **4 Curated Studio Styles:** *Apple Liquid Glass*, *Minimalist Clean*, *Vibrant Infographic*, and *Corporate Consulting* (plus custom reference templates).
 - **Cloud & Self-Hostable:** Use the hosted web workspace at [bananaslides.app](https://bananaslides.app/) or self-host via Docker, Cloudflare, or Desktop with your own AI API keys (see [`README_EN.md`](./README_EN.md) and [docs.bananaslides.app](https://docs.bananaslides.app/)).
+- **Standalone npm CLI, SDK & AI Chat Skill Toolkit (`banana-slides-cli`):** Generate animated, parallax-rich HTML5 & 100% editable native `.pptx` decks offline with all 52 UI/UX Pro Max datasets, 18+ motion/parallax styles (plus custom prompt synthesis), and skill exports for ChatGPT, Gemini, Claude, and Manus (`npx banana-slides-cli --help` — see [`packages/banana-slides-cli`](./packages/banana-slides-cli/README.md)).
 
 ---
 

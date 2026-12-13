@@ -1,0 +1,107 @@
+{
+  "name": "banana-slides-cli",
+  "version": "1.0.0",
+  "description": "Serverless CLI, TypeScript SDK, and AI-chat skill toolkit for creating animated, parallax-rich HTML5 & 100% editable native PowerPoint (.pptx) presentations powered by full UI/UX Pro Max design intelligence.",
+  "license": "MIT",
+  "author": "Banana Slides Contributors <https://bananaslides.app>",
+  "homepage": "https://docs.bananaslides.app/npm-cli",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/trunganhvu/banana-slides.git",
+    "directory": "packages/banana-slides-cli"
+  },
+  "bugs": {
+    "url": "https://github.com/trunganhvu/banana-slides/issues"
+  },
+  "keywords": [
+    "banana-slides",
+    "banana-slides-cli",
+    "slide-cli",
+    "pptx",
+    "powerpoint",
+    "html-slides",
+    "presentation",
+    "slide-deck",
+    "parallax",
+    "slide-animations",
+    "pptx-transitions",
+    "ooxml",
+    "morph-transition",
+    "ui-ux-pro-max",
+    "design-system",
+    "ai-agent-skill",
+    "chatgpt-gpt",
+    "gemini-gems",
+    "claude-skill",
+    "claude-artifacts",
+    "manus-skill",
+    "cli",
+    "typescript"
+  ],
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./knowledge": {
+      "types": "./dist/knowledge/index.d.ts",
+      "import": "./dist/knowledge/index.js"
+    },
+    "./motion": {
+      "types": "./dist/motion/index.d.ts",
+      "import": "./dist/motion/index.js"
+    },
+    "./renderers/html": {
+      "types": "./dist/renderers/html/index.d.ts",
+      "import": "./dist/renderers/html/index.js"
+    },
+    "./renderers/pptx": {
+      "types": "./dist/renderers/pptx/index.d.ts",
+      "import": "./dist/renderers/pptx/index.js"
+    },
+    "./skills": {
+      "types": "./dist/skills/index.d.ts",
+      "import": "./dist/skills/index.js"
+    }
+  },
+  "bin": {
+    "banana-slides-cli": "./dist/cli/index.js",
+    "slide-cli": "./dist/cli/index.js"
+  },
+  "files": [
+    "dist",
+    "data",
+    "README.md",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "clean": "node -e \"import('node:fs').then(fs => fs.rmSync('dist', { recursive: true, force: true }))\"",
+    "prepublishOnly": "npm run clean && npm run build && npm test"
+  },
+  "dependencies": {
+    "commander": "^13.1.0",
+    "jszip": "^3.10.1",
+    "pptxgenjs": "^4.0.1",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.4",
+    "tsx": "^4.19.3",
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.7"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

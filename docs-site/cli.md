@@ -5,6 +5,8 @@ description: "Use banana-cli to operate Banana Slides from the command line"
 
 # CLI Tool
 
+> **New standalone npm toolkit:** Need a serverless CLI, TypeScript SDK, or AI Chat Skill (ChatGPT, Gemini, Claude, Manus) powered by full UI/UX Pro Max design intelligence and 18+ animated/parallax HTML5 & PPTX styles without running a backend server? See **[`banana-slides-cli` (npm CLI & AI Skills)](/npm-cli)**.
+
 ## Overview
 
 `banana-cli` is the command-line tool for Banana Slides, implementing all features through the backend REST API. Ideal for:

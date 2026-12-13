@@ -1,0 +1,416 @@
+import { listDatasets } from '../knowledge/catalog.js';
+import { listMotionPresets } from '../motion/resolver.js';
+import type { ExportedFile, SkillPlatform } from '../types/platform.js';
+
+function buildCompactCatalogJson(): string {
+  const presets = listMotionPresets().map((p) => ({
+    id: p.id,
+    name: p.name,
+    nameVi: p.nameVi,
+    category: p.category,
+    aliases: p.aliases,
+    transition: p.transition,
+    pptxTransition: p.pptxTransition,
+    elementAnimation: p.elementAnimation,
+    pptxEntrance: p.pptxEntrance,
+    transitionDurationMs: p.transitionDurationMs,
+    staggerMs: p.staggerMs,
+    parallax: {
+      style: p.parallax.style,
+      intensity: p.parallax.intensity,
+      pptxMorphParallax: p.parallax.pptxMorphParallax,
+    },
+    palette: p.suggestedPalette,
+  }));
+
+  return JSON.stringify(
+    {
+      package: 'banana-slides-cli',
+      datasetsCount: listDatasets().length,
+      motionPresetsCount: presets.length,
+      supportedLayouts: [
+        'hero',
+        'section',
+        'bullets',
+        'two-column',
+        'metrics',
+        'cards',
+        'timeline',
+        'comparison',
+        'quote',
+        'chart',
+        'table',
+        'cta',
+      ],
+      motionPresets: presets,
+    },
+    null,
+    2,
+  );
+}
+
+function buildMotionSummaryTable(): string {
+  const rows = listMotionPresets().map(
+    (p) =>
+      `| \`${p.id}\` | ${p.name} (${p.nameVi}) | \`${p.transition}\` / \`${p.pptxTransition}\` | \`${p.elementAnimation}\` | \`${p.parallax.style}\` (${p.parallax.intensity}) |`,
+  );
+  return [
+    '| Preset ID | Style | HTML / PPTX Transition | Element Animation | Parallax |',
+    '|-----------|-------|------------------------|-------------------|----------|',
+    ...rows,
+  ].join('\n');
+}
+
+function buildChatGptPythonHelper(): string {
+  return `"""
+banana_pptx_helper.py — Offline Code Interpreter helper exported by banana-slides-cli.
+Allows ChatGPT Custom GPTs & Projects to build 100% editable animated/parallax PPTX files
+using only built-in python-pptx + zipfile (no internet or npm required).
+"""
+from __future__ import annotations
+import json
+import re
+import zipfile
+from pathlib import Path
+from pptx import Presentation
+from pptx.dml.color import RGBColor
+from pptx.util import Inches, Pt
+
+
+def hex_rgb(hex_color: str) -> RGBColor:
+    clean = hex_color.lstrip("#")
+    return RGBColor(int(clean[0:2], 16), int(clean[2:4], 16), int(clean[4:6], 16))
+
+
+def build_transition_xml(pptx_transition: str = "morph", dur_ms: int = 700) -> str:
+    spd = "fast" if dur_ms <= 450 else ("slow" if dur_ms >= 850 else "med")
+    if pptx_transition == "morph":
+        return (
+            '<mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006">'
+            '<mc:Choice xmlns:p159="http://schemas.microsoft.com/office/powerpoint/2015/09/main" Requires="p159">'
+            f'<p:transition spd="{spd}" xmlns:p14="http://schemas.microsoft.com/office/powerpoint/2010/main" p14:dur="{dur_ms}">'
+            '<p159:morph option="byObject"/></p:transition></mc:Choice>'
+            f'<mc:Fallback><p:transition spd="{spd}"><p:fade/></p:transition></mc:Fallback>'
+            '</mc:AlternateContent>'
+        )
+    if pptx_transition in ("curtain", "pageCurlDouble"):
+        return (
+            '<mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006">'
+            '<mc:Choice xmlns:p15="http://schemas.microsoft.com/office/powerpoint/2012/main" Requires="p15">'
+            f'<p:transition spd="{spd}" xmlns:p14="http://schemas.microsoft.com/office/powerpoint/2010/main" p14:dur="{dur_ms}">'
+            f'<p15:prstTrans prst="{pptx_transition}"/></p:transition></mc:Choice>'
+            f'<mc:Fallback><p:transition spd="{spd}"><p:fade/></p:transition></mc:Fallback>'
+            '</mc:AlternateContent>'
+        )
+    if pptx_transition == "cube":
+        return (
+            '<mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006">'
+            '<mc:Choice xmlns:p14="http://schemas.microsoft.com/office/powerpoint/2010/main" Requires="p14">'
+            f'<p:transition spd="{spd}" p14:dur="{dur_ms}"><p14:prism dir="l" isContent="0" isInverted="0"/></p:transition></mc:Choice>'
+            f'<mc:Fallback><p:transition spd="{spd}"><p:push dir="l"/></p:transition></mc:Fallback>'
+            '</mc:AlternateContent>'
+        )
+    tag_map = {
+        "fade": "<p:fade/>",
+        "push": '<p:push dir="l"/>',
+        "wipe": '<p:wipe dir="l"/>',
+        "zoom": '<p:zoom dir="in"/>',
+        "circle": "<p:circle/>",
+        "split": '<p:split orient="vert" dir="out"/>',
+        "dissolve": "<p:dissolve/>",
+        "cut": '<p:cut thruBlk="0"/>',
+    }
+    inner = tag_map.get(pptx_transition, "<p:fade/>")
+    return f'<p:transition spd="{spd}">{inner}</p:transition>'
+
+
+def inject_ooxml_transitions(pptx_path: str, pptx_transition: str = "morph", dur_ms: int = 700) -> str:
+    src = Path(pptx_path)
+    tmp = src.with_suffix(".tmp.pptx")
+    trans_xml = build_transition_xml(pptx_transition, dur_ms)
+
+    with zipfile.ZipFile(src, "r") as zin, zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as zout:
+        for item in zin.infolist():
+            data = zin.read(item.filename)
+            if re.match(r"^ppt/slides/slide\\d+\\.xml$", item.filename):
+                xml = data.decode("utf-8")
+                ext_idx = xml.rfind("<p:extLst")
+                if ext_idx != -1:
+                    xml = xml[:ext_idx] + trans_xml + xml[ext_idx:]
+                else:
+                    xml = xml.replace("</p:sld>", trans_xml + "</p:sld>", 1)
+                data = xml.encode("utf-8")
+            zout.writestr(item, data)
+
+    tmp.replace(src)
+    return str(src)
+
+
+def build_deck_from_spec(spec: dict, output_path: str = "deck.pptx") -> str:
+    prs = Presentation()
+    prs.slide_width = Inches(13.333)
+    prs.slide_height = Inches(7.5)
+    blank = prs.slide_layouts[6]
+
+    theme = spec.get("theme") or {}
+    bg = hex_rgb(theme.get("background", "#080D1A"))
+    primary = hex_rgb(theme.get("primary", "#38BDF8"))
+    accent = hex_rgb(theme.get("accent", "#818CF8"))
+    text_col = hex_rgb(theme.get("text", "#F1F5F9"))
+    muted_col = hex_rgb(theme.get("muted", "#94A3B8"))
+
+    slides = spec.get("slides", [])
+    total = max(1, len(slides))
+
+    for idx, s in enumerate(slides):
+        slide = prs.slides.add_slide(blank)
+        fill = slide.background.fill
+        fill.solid()
+        fill.fore_color.rgb = bg
+
+        # Morph parallax accent bar (!! prefix enables PowerPoint Morph matching)
+        bar = slide.shapes.add_shape(1, Inches(0), Inches(0), Inches(13.333 * (idx + 1) / total), Inches(0.08))
+        bar.name = "!!parallax-accent-bar"
+        bar.fill.solid()
+        bar.fill.fore_color.rgb = primary
+        bar.line.fill.background()
+
+        title_box = slide.shapes.add_textbox(Inches(0.7), Inches(0.6), Inches(11.9), Inches(1.0))
+        tf = title_box.text_frame
+        tf.word_wrap = True
+        p = tf.paragraphs[0]
+        p.text = s.get("title", f"Slide {idx + 1}")
+        p.font.size = Pt(32)
+        p.font.bold = True
+        p.font.color.rgb = text_col
+
+        if s.get("subtitle"):
+            sub_box = slide.shapes.add_textbox(Inches(0.7), Inches(1.5), Inches(11.9), Inches(0.6))
+            sp = sub_box.text_frame.paragraphs[0]
+            sp.text = s["subtitle"]
+            sp.font.size = Pt(16)
+            sp.font.color.rgb = muted_col
+
+        bullets = s.get("bullets") or []
+        if bullets:
+            body = slide.shapes.add_textbox(Inches(0.8), Inches(2.3), Inches(11.7), Inches(4.4))
+            btf = body.text_frame
+            btf.word_wrap = True
+            for bi, item in enumerate(bullets):
+                bp = btf.paragraphs[0] if bi == 0 else btf.add_paragraph()
+                bp.text = f"• {item}"
+                bp.font.size = Pt(18)
+                bp.font.color.rgb = text_col
+                bp.space_after = Pt(12)
+
+        if s.get("notes"):
+            slide.notes_slide.notes_text_frame.text = s["notes"]
+
+    prs.save(output_path)
+    pptx_trans = spec.get("pptxTransition", "morph")
+    return inject_ooxml_transitions(output_path, pptx_transition=pptx_trans)
+
+
+if __name__ == "__main__":
+    sample = {
+        "title": "Banana Slides Offline Sample",
+        "pptxTransition": "morph",
+        "slides": [
+            {"title": "Executive Overview", "subtitle": "Generated offline with Banana Slides helper", "bullets": ["UI/UX Pro Max palette tokens", "Morph parallax layers", "100% editable shapes"]},
+            {"title": "Next Milestones", "bullets": ["Export HTML5 or PPTX", "Customize any motion style"]},
+        ],
+    }
+    print("Created:", build_deck_from_spec(sample, "sample.pptx"))
+`;
+}
+
+export function generatePlatformFiles(platform: SkillPlatform): ExportedFile[] {
+  const catalogJson = buildCompactCatalogJson();
+  const motionTable = buildMotionSummaryTable();
+
+  switch (platform) {
+    case 'chatgpt':
+      return [
+        {
+          relativePath: 'CHATGPT_INSTRUCTIONS.md',
+          content: `# Banana Slides Pro Skill — ChatGPT (Custom GPT / Projects / Code Interpreter)
+
+You are a presentation architect powered by **banana-slides-cli** and **UI/UX Pro Max** design intelligence.
+Because ChatGPT Code Interpreter runs Python offline (without \`npx\` internet access), follow this exact workflow:
+
+## Workflow
+1. Read the uploaded \`design-and-motion-catalog.json\` to pick the best motion preset, color palette, and slide layout mix for the user's topic (or synthesize custom motion parameters if the user requests a bespoke mood).
+2. Plan a 6–12 slide narrative arc (max 4 bullets per slide, 6–8 words per headline, varied layouts: \`hero\`, \`metrics\`, \`cards\`, \`two-column\`, \`timeline\`, \`chart\`, \`comparison\`, \`cta\`).
+3. Ask whether the user wants:
+   - **Editable PowerPoint (\`.pptx\`)** -> Run \`banana_pptx_helper.py\` inside Code Interpreter to build a real animated, Morph-parallax \`.pptx\` download link.
+   - **Interactive HTML5 Slides (\`.html\`)** -> Generate a single-file self-contained HTML5 presentation with CSS 3D transitions, staggered element animations, and pointer parallax.
+   - **DeckSpec JSON** -> Output clean JSON compatible with \`npx banana-slides-cli build deck.json --format both\`.
+
+## Available Curated Motion & Parallax Presets (18 Styles)
+${motionTable}
+
+## Custom User Prompts
+If the user requests a style not listed above (e.g. "noir detective slow parallax" or "phong cách vũ trụ retro xoay 3D"), combine the closest base transition (\`morph\`, \`curtain\`, \`pageCurlDouble\`, \`cube\`, \`fade\`, \`zoom\`, \`wipe\`) with matching typography, palette contrast (>=4.5:1), and parallax velocity.
+`,
+        },
+        {
+          relativePath: 'banana_pptx_helper.py',
+          content: buildChatGptPythonHelper(),
+        },
+        {
+          relativePath: 'design-and-motion-catalog.json',
+          content: catalogJson,
+        },
+      ];
+
+    case 'gemini':
+      return [
+        {
+          relativePath: 'GEMINI_GEM_INSTRUCTIONS.md',
+          content: `# Banana Slides Pro Skill — Google Gemini Gems & Canvas
+
+You are an expert presentation designer using **banana-slides-cli** and **UI/UX Pro Max** design rules, optimized for **Google Gemini Canvas** live HTML5 rendering.
+
+## Workflow for Gemini Canvas
+1. Consult \`design-and-motion-catalog.json\` to select the ideal color system, typography hierarchy, slide strategy, and motion/parallax preset (or synthesize custom motion CSS from the user's prompt).
+2. Always output a **single self-contained HTML5 file** (\`<!DOCTYPE html>...\`) with:
+   - Zero external JS dependencies (inline CSS + inline JS + inline SVG charts) so Gemini Canvas renders immediately with zero broken imports.
+   - True multi-layer pointer parallax (\`--px\`, \`--py\` across background, midground, foreground, accent layers).
+   - Keyboard navigation (\`ArrowRight\`, \`ArrowLeft\`, \`Space\`, \`N\` notes, \`O\` overview grid) + touch swipe + \`prefers-reduced-motion\` support.
+3. Also provide a compact \`DeckSpec\` JSON block when the user asks to export to native PowerPoint via:
+   \`\`\`bash
+   npx banana-slides-cli build deck.json --format pptx --out ./output
+   \`\`\`
+
+## Curated Motion, Transition & Parallax Presets
+${motionTable}
+`,
+        },
+        {
+          relativePath: 'design-and-motion-catalog.json',
+          content: catalogJson,
+        },
+      ];
+
+    case 'claude':
+      return [
+        {
+          relativePath: 'SKILL.md',
+          content: `---
+name: banana-slides-cli
+description: Generate animated, parallax-rich HTML5 & 100% editable native PowerPoint (.pptx) presentations using UI/UX Pro Max design intelligence via banana-slides-cli (no LLM API keys needed inside the tool).
+---
+
+# Banana Slides CLI Skill (Claude Code & Claude.ai)
+
+Use this skill whenever the user asks to design, architect, or build a presentation deck in HTML5 or PowerPoint (\`.pptx\`) with curated or custom animations, scene transitions, and parallax effects.
+
+## Mode A: Claude Code / Terminal Environment (Preferred)
+1. Query UI/UX Pro Max design intelligence:
+   \`\`\`bash
+   npx banana-slides-cli design-system "<topic or industry>" --slides 10 --motion "<preset or custom prompt>" --json
+   npx banana-slides-cli search "<query>" --domain slide-layout --limit 5 --json
+   npx banana-slides-cli motions resolve "<custom motion prompt>" --json
+   \`\`\`
+2. Write a validated \`deck.json\` following the \`DeckSpec\` schema (vary layouts across \`hero\`, \`metrics\`, \`cards\`, \`two-column\`, \`timeline\`, \`comparison\`, \`quote\`, \`chart\`, \`table\`, \`cta\`).
+3. Validate & build both HTML5 and native editable PPTX (with OOXML transitions, Morph \`!!layer\` parallax, and entrance animations):
+   \`\`\`bash
+   npx banana-slides-cli validate deck.json
+   npx banana-slides-cli build deck.json --format both --out ./slides-output
+   \`\`\`
+
+## Mode B: Claude.ai Interactive Artifacts (No Shell)
+Render a single self-contained HTML5 Artifact using the palette, typography, transitions, and 4-layer parallax recipes from \`design-and-motion-catalog.json\`, and offer the exact \`deck.json\` + \`npx banana-slides-cli build\` command for native \`.pptx\` export.
+
+## 18 Curated Motion & Parallax Styles (plus Custom Prompt Synthesis)
+${motionTable}
+`,
+        },
+        {
+          relativePath: 'CLAUDE_ARTIFACTS_GUIDE.md',
+          content: `# Claude.ai Artifacts Quick Guide
+
+When running inside Claude.ai without terminal access:
+1. Choose a preset from \`design-and-motion-catalog.json\` (or match the user's custom style prompt).
+2. Emit a single self-contained HTML Artifact with inline CSS keyframes, inline SVG charts, keyboard navigation (\`ArrowLeft\` / \`ArrowRight\` / \`Space\`), speaker notes drawer (\`N\`), and pointer parallax.
+3. Respect \`@media (prefers-reduced-motion: reduce)\` and WCAG AA contrast (>= 4.5:1).
+`,
+        },
+        {
+          relativePath: 'design-and-motion-catalog.json',
+          content: catalogJson,
+        },
+      ];
+
+    case 'manus':
+      return [
+        {
+          relativePath: 'SKILL.md',
+          content: `---
+name: banana-slides-cli
+description: Build animated HTML5 and 100% editable native PowerPoint (.pptx) decks on Manus Linux VM using banana-slides-cli and full UI/UX Pro Max design datasets.
+---
+
+# Banana Slides CLI Skill — Manus Agent Playbook
+
+Manus runs in a full Linux VM with Node.js access. Always run \`banana-slides-cli\` directly via \`npx\` for deterministic, textbook-grade HTML5 & PPTX output!
+
+## End-to-End Manus Execution Steps
+\`\`\`bash
+# 1. Synthesize UI/UX Pro Max design tokens & slide strategy
+npx banana-slides-cli design-system "<user topic>" --slides 10 --motion "<preset or custom prompt>" --json > design-system.json
+
+# 2. Scaffold or author deck.json using the recommended palette, typography, and varied layouts
+npx banana-slides-cli init deck.json --preset tech --topic "<user topic>"
+
+# 3. Validate deck schema and accessibility guardrails
+npx banana-slides-cli validate deck.json
+
+# 4. Build both interactive HTML5 + native animated/Morph-parallax PPTX
+npx banana-slides-cli build deck.json --format both --out ./deliverables
+\`\`\`
+
+## 18 Curated Motion & Parallax Styles
+${motionTable}
+`,
+        },
+        {
+          relativePath: 'design-and-motion-catalog.json',
+          content: catalogJson,
+        },
+      ];
+
+    case 'universal':
+    default:
+      return [
+        {
+          relativePath: 'SKILL.md',
+          content: `---
+name: banana-slides-cli
+description: Universal AI Agent skill for banana-slides-cli — full UI/UX Pro Max knowledge base + 18+ animated/parallax HTML5 & native PPTX deck generation.
+---
+
+# Banana Slides CLI — Universal Agent Skill
+
+Compatible with Claude Code, Cursor, Windsurf, OpenCode, Codex, Manus, Gemini CLI, and Antigravity.
+
+## Core Commands
+- \`npx banana-slides-cli search "<query>" [--domain style|color|typography|slide-layout|slide-strategy|slide-chart|motion|ux|all] [--stack react|html-tailwind|...]\`
+- \`npx banana-slides-cli design-system "<topic>" --slides 10 --motion "<preset-or-prompt>" --json\`
+- \`npx banana-slides-cli motions list\` / \`motions resolve "<custom prompt>"\`
+- \`npx banana-slides-cli init deck.json --preset <preset> --topic "<topic>"\`
+- \`npx banana-slides-cli validate deck.json\`
+- \`npx banana-slides-cli build deck.json --format html|pptx|both --out ./dist-slides\`
+- \`npx banana-slides-cli export-skill --platform chatgpt|gemini|claude|manus|all --out ./skills --zip\`
+
+## 18 Curated Motion & Parallax Styles
+${motionTable}
+`,
+        },
+        {
+          relativePath: 'design-and-motion-catalog.json',
+          content: catalogJson,
+        },
+      ];
+  }
+}

@@ -60,6 +60,7 @@
 !docs-site/**/*.md
 !docs-site/public/**/*.png
 !docs-site/public/**/*.svg
+!packages/banana-slides-cli/**/*.md
 !.github/**/*.md
 *.pyc
 .env

@@ -1,0 +1,95 @@
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { afterEach, describe, expect, it } from 'vitest';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const CLI_ENTRY = path.resolve(__dirname, '../dist/cli/index.js');
+
+const tempDirs: string[] = [];
+
+function makeTempDir(): string {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bs-cli-test-'));
+  tempDirs.push(dir);
+  return dir;
+}
+
+function runCli(args: string[]): string {
+  return execFileSync(process.execPath, [CLI_ENTRY, ...args], {
+    encoding: 'utf-8',
+    timeout: 25_000,
+  });
+}
+
+afterEach(() => {
+  while (tempDirs.length > 0) {
+    fs.rmSync(tempDirs.pop()!, { recursive: true, force: true });
+  }
+});
+
+describe('Built CLI End-to-End Execution', () => {
+  it('runs search, design-system, motions, and datasets subcommands with --json', () => {
+    const searchOut = JSON.parse(runCli(['search', 'fintech dashboard', '--domain', 'color', '--limit', '2', '--json']));
+    expect(searchOut.matches.length).toBeGreaterThan(0);
+
+    const dsOut = JSON.parse(runCli(['design-system', 'AI Robotics Keynote', '--slides', '8', '--motion', 'science', '--json']));
+    expect(dsOut.slideCount).toBe(8);
+    expect(dsOut.motionRecommendation.presetId).toBe('science');
+
+    const motionsList = JSON.parse(runCli(['motions', 'list', '--json']));
+    expect(motionsList.length).toBeGreaterThanOrEqual(18);
+
+    const resolved = JSON.parse(runCli(['motions', 'resolve', 'lịch sử lật trang chậm', '--json']));
+    expect(resolved.transition).toBe('page-curl');
+
+    const datasets = JSON.parse(runCli(['datasets', '--json']));
+    expect(datasets.datasets.length).toBe(52);
+    expect(datasets.slideGuides.length).toBe(5);
+  });
+
+  it('runs init -> validate -> build (both HTML5 & PPTX) -> export-skill end-to-end', () => {
+    const tmp = makeTempDir();
+    const deckPath = path.join(tmp, 'demo.json');
+    const outDir = path.join(tmp, 'out');
+    const skillDir = path.join(tmp, 'skills');
+
+    runCli(['init', deckPath, '--preset', 'lego', '--topic', 'Lego Architecture', '--lang', 'vi']);
+    expect(fs.existsSync(deckPath)).toBe(true);
+
+    const val = JSON.parse(runCli(['validate', deckPath, '--json']));
+    expect(val.valid).toBe(true);
+    expect(val.stats.slideCount).toBe(6);
+
+    const buildOut = JSON.parse(
+      runCli(['build', deckPath, '--format', 'both', '--out', outDir, '--json']),
+    );
+    expect(buildOut.status).toBe('ok');
+    expect(fs.existsSync(buildOut.outputs.html)).toBe(true);
+    expect(fs.existsSync(buildOut.outputs.pptx)).toBe(true);
+    expect(fs.statSync(buildOut.outputs.html).size).toBeGreaterThan(5_000);
+    expect(fs.statSync(buildOut.outputs.pptx).size).toBeGreaterThan(20_000);
+
+    const skillOut = JSON.parse(
+      runCli(['export-skill', '--platform', 'all', '--out', skillDir, '--zip', '--json']),
+    );
+    expect(skillOut.length).toBe(5);
+    expect(fs.existsSync(path.join(skillDir, 'banana-slides-cli-claude.skill'))).toBe(true);
+  });
+
+  it('exits non-zero on invalid deck JSON', () => {
+    const tmp = makeTempDir();
+    const badPath = path.join(tmp, 'bad.json');
+    fs.writeFileSync(badPath, JSON.stringify({ title: 'No slides', slides: [] }), 'utf-8');
+
+    let exitCode = 0;
+    try {
+      runCli(['validate', badPath]);
+    } catch (err) {
+      exitCode = (err as { status?: number }).status ?? 1;
+    }
+    expect(exitCode).not.toBe(0);
+  });
+});

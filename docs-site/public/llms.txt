@@ -18,6 +18,7 @@
 - [Materials & Files](https://docs.bananaslides.app/features/materials): Upload PDF, DOCX, PPTX, TXT, and Markdown reference files.
 - [Export Options](https://docs.bananaslides.app/features/export): Export native editable PPTX (Gemini Vision + OpenCV inpainting), PDF, images, and narrated video.
 - [Import & Export Format](https://docs.bananaslides.app/features/import-export): Human-readable Markdown outline and description specification.
+- [npm CLI & AI Chat Skills (banana-slides-cli)](https://docs.bananaslides.app/npm-cli): Serverless npm package (`banana-slides-cli` / `slide-cli`), TypeScript SDK, 52 UI/UX Pro Max datasets, 18+ animation/transition/parallax presets + custom prompt motion, HTML5 & 100% editable Morph-parallax PPTX rendering, and skill packs for ChatGPT, Gemini, Claude, and Manus.
 - [CLI Tool](https://docs.bananaslides.app/cli): Command-line automation and Agent Skills (`npx skills add trunganhvu/banana-slides`).
 - [Manage Projects](https://docs.bananaslides.app/history): Project workspace management.
 - [Features Overview](https://docs.bananaslides.app/features/overview): Summary of all product capabilities.
@@ -38,6 +39,7 @@
 - [Tư liệu & Tài liệu tham khảo](https://docs.bananaslides.app/vi/features/materials): Tải lên tài liệu, dán ảnh và Hộp công cụ Tư liệu.
 - [Tùy chọn Xuất bản](https://docs.bananaslides.app/vi/features/export): Xuất PPTX, Editable PPTX (Gemini Vision + OpenCV), PDF, bộ ảnh và Video thuyết minh.
 - [Định dạng Nhập & Xuất Markdown](https://docs.bananaslides.app/vi/features/import-export): Quy chuẩn Markdown cho dàn ý và mô tả trang.
+- [npm CLI & AI Chat Skills (banana-slides-cli)](https://docs.bananaslides.app/vi/npm-cli): Bộ công cụ npm độc lập (`banana-slides-cli` / `slide-cli`), SDK TypeScript, 52 bộ tri thức UI/UX Pro Max, 18+ phong cách hoạt ảnh & parallax cho HTML5/PPTX và bộ Skill cho ChatGPT, Gemini, Claude, Manus.
 - [Công cụ dòng lệnh (CLI)](https://docs.bananaslides.app/vi/cli): Thao tác tự động hóa qua CLI và Agent Skill.
 - [Quản lý dự án](https://docs.bananaslides.app/vi/history): Xem lại, đổi tên và xóa dự án.
 - [Tổng quan tính năng](https://docs.bananaslides.app/vi/features/overview): Tóm tắt toàn bộ tính năng của Banana Slides.

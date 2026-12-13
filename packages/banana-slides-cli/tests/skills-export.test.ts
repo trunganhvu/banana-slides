@@ -1,0 +1,66 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import JSZip from 'jszip';
+import { afterEach, describe, expect, it } from 'vitest';
+import {
+  ALL_SKILL_PLATFORMS,
+  exportAllPlatformSkills,
+  exportPlatformSkill,
+} from '../src/skills/index.js';
+
+const tempDirs: string[] = [];
+
+function makeTempDir(): string {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bs-skills-test-'));
+  tempDirs.push(dir);
+  return dir;
+}
+
+afterEach(() => {
+  while (tempDirs.length > 0) {
+    fs.rmSync(tempDirs.pop()!, { recursive: true, force: true });
+  }
+});
+
+describe('AI Chat Platform Skill Exporter', () => {
+  it('exports tailored bundles for ChatGPT, Gemini, Claude, Manus, and Universal with valid zip archives', async () => {
+    const outDir = makeTempDir();
+    const results = await exportAllPlatformSkills(outDir, true);
+
+    expect(results.length).toBe(ALL_SKILL_PLATFORMS.length);
+
+    const byPlatform = new Map(results.map((r) => [r.platform, r]));
+
+    // ChatGPT includes offline Python Code Interpreter helper & catalog
+    const chatgpt = byPlatform.get('chatgpt')!;
+    expect(chatgpt.files.some((f) => f.endsWith('CHATGPT_INSTRUCTIONS.md'))).toBe(true);
+    expect(chatgpt.files.some((f) => f.endsWith('banana_pptx_helper.py'))).toBe(true);
+    expect(chatgpt.zipPath && fs.existsSync(chatgpt.zipPath)).toBe(true);
+
+    // Gemini includes Canvas single-file HTML guidance
+    const gemini = byPlatform.get('gemini')!;
+    expect(gemini.files.some((f) => f.endsWith('GEMINI_GEM_INSTRUCTIONS.md'))).toBe(true);
+
+    // Claude & Manus produce .skill archives containing SKILL.md
+    for (const p of ['claude', 'manus'] as const) {
+      const res = byPlatform.get(p)!;
+      expect(res.zipPath?.endsWith('.skill')).toBe(true);
+      const zip = await JSZip.loadAsync(fs.readFileSync(res.zipPath!));
+      const names = Object.keys(zip.files);
+      expect(names.some((n) => n.endsWith('SKILL.md'))).toBe(true);
+      expect(names.some((n) => n.endsWith('design-and-motion-catalog.json'))).toBe(true);
+    }
+  });
+
+  it('exports a single platform cleanly without zip when createZip is false', async () => {
+    const outDir = makeTempDir();
+    const res = await exportPlatformSkill({
+      platform: 'universal',
+      outputDir: outDir,
+      createZip: false,
+    });
+    expect(res.zipPath).toBeUndefined();
+    expect(res.files.length).toBe(2);
+  });
+});

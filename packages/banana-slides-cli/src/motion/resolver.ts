@@ -1,0 +1,396 @@
+import type {
+  CustomMotionSpec,
+  ElementAnimationKind,
+  MotionPreset,
+  ParallaxStyleKind,
+  PptxEntranceEffect,
+  PptxTransitionFamily,
+  ResolvedMotionConfig,
+  TransitionKind,
+} from '../types/motion.js';
+import { MOTION_PRESETS, MOTION_PRESET_MAP } from './presets.js';
+
+/**
+ * Strips accents/diacritics (including Vietnamese tones) and lowercases text
+ * for reliable bilingual preset and prompt signal matching.
+ */
+export function normalizeText(input: string): string {
+  return input
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/Đ/g, 'd')
+    .toLowerCase()
+    .trim();
+}
+
+function mapTransitionToPptx(transition: TransitionKind): PptxTransitionFamily {
+  switch (transition) {
+    case 'fade':
+      return 'fade';
+    case 'push':
+      return 'push';
+    case 'wipe':
+    case 'slash-panel':
+      return 'wipe';
+    case 'zoom':
+      return 'zoom';
+    case 'morph':
+      return 'morph';
+    case 'curtain':
+      return 'curtain';
+    case 'page-curl':
+      return 'pageCurlDouble';
+    case 'flip-3d':
+    case 'origami-fold':
+      return 'flip';
+    case 'cube-3d':
+      return 'cube';
+    case 'iris':
+      return 'circle';
+    case 'glitch':
+      return 'split';
+    case 'ink-dissolve':
+      return 'dissolve';
+    case 'pixel-wipe':
+      return 'push';
+    case 'hard-cut':
+      return 'cut';
+  }
+}
+
+function mapElementAnimationToPptx(anim: ElementAnimationKind): PptxEntranceEffect {
+  switch (anim) {
+    case 'bounce-pop':
+      return 'bounce';
+    case 'brick-snap':
+    case 'fade-up':
+    case 'velvet-rise':
+      return 'fly-up';
+    case 'slide-glide':
+    case 'kinetic-reveal':
+    case 'type-scan':
+      return 'fly-left';
+    case 'fade-scale':
+    case 'orbital-float':
+    case 'impact-slam':
+      return 'zoom';
+    case 'draft-draw':
+      return 'wipe';
+    case 'pixel-step':
+    case 'none':
+      return 'appear';
+  }
+}
+
+export function listMotionPresets(): readonly MotionPreset[] {
+  return MOTION_PRESETS;
+}
+
+export function findMotionPreset(idOrAlias: string): MotionPreset | undefined {
+  const norm = normalizeText(idOrAlias);
+  if (!norm) return undefined;
+
+  const exact = MOTION_PRESET_MAP.get(norm);
+  if (exact) return exact;
+
+  for (const preset of MOTION_PRESETS) {
+    if (
+      normalizeText(preset.name) === norm ||
+      normalizeText(preset.nameVi) === norm ||
+      preset.aliases.some((alias) => normalizeText(alias) === norm)
+    ) {
+      return preset;
+    }
+  }
+  return undefined;
+}
+
+interface PromptSignalRule<T> {
+  patterns: RegExp[];
+  label: string;
+  value: T;
+}
+
+const TRANSITION_SIGNAL_RULES: PromptSignalRule<TransitionKind>[] = [
+  { patterns: [/\bmorph\b/, /bien hinh/, /seamless/], label: 'transition:morph', value: 'morph' },
+  { patterns: [/\bpage[\s-]?curl\b/, /lat trang/, /book/, /scroll/], label: 'transition:page-curl', value: 'page-curl' },
+  { patterns: [/\bcurtain\b/, /man nhung/, /rem san khau/, /theater/], label: 'transition:curtain', value: 'curtain' },
+  { patterns: [/\bcube\b/, /lap phuong/, /3d box/, /xoay 3d/], label: 'transition:cube-3d', value: 'cube-3d' },
+  { patterns: [/\bflip\b/, /lat the/, /3d flip/], label: 'transition:flip-3d', value: 'flip-3d' },
+  { patterns: [/\borigami\b/, /gap giay/, /fold/], label: 'transition:origami-fold', value: 'origami-fold' },
+  { patterns: [/\bglitch\b/, /nhieu/, /cyber/, /chromatic/], label: 'transition:glitch', value: 'glitch' },
+  { patterns: [/\bzoom\b/, /phong to/, /dolly/], label: 'transition:zoom', value: 'zoom' },
+  { patterns: [/\biris\b/, /khau do/, /spotlight/], label: 'transition:iris', value: 'iris' },
+  { patterns: [/\bslash\b/, /chem khung/, /diagonal/], label: 'transition:slash-panel', value: 'slash-panel' },
+  { patterns: [/\bpixel\b/, /8[\s-]?bit/, /arcade/], label: 'transition:pixel-wipe', value: 'pixel-wipe' },
+  { patterns: [/\bink\b/, /loang/, /watercolor/, /mau nuoc/], label: 'transition:ink-dissolve', value: 'ink-dissolve' },
+  { patterns: [/\bwipe\b/, /quet/], label: 'transition:wipe', value: 'wipe' },
+  { patterns: [/\bpush\b/, /day ngang/, /slide/], label: 'transition:push', value: 'push' },
+  { patterns: [/\bhard[\s-]?cut\b/, /cat nhanh/, /instant/], label: 'transition:hard-cut', value: 'hard-cut' },
+  { patterns: [/\bfade\b/, /mo dan/, /dissolve/], label: 'transition:fade', value: 'fade' },
+];
+
+const ANIMATION_SIGNAL_RULES: PromptSignalRule<ElementAnimationKind>[] = [
+  { patterns: [/\bbounce\b/, /nay/, /elastic/, /spring/, /cartoon/], label: 'anim:bounce-pop', value: 'bounce-pop' },
+  { patterns: [/\bbrick\b/, /\blego\b/, /lap ghep/, /snap/], label: 'anim:brick-snap', value: 'brick-snap' },
+  { patterns: [/\borbit/, /quy dao/, /planet/, /space/, /vu tru/], label: 'anim:orbital-float', value: 'orbital-float' },
+  { patterns: [/\btypewriter\b/, /\bscan\b/, /danh may/, /terminal/, /hud/], label: 'anim:type-scan', value: 'type-scan' },
+  { patterns: [/\bslam\b/, /impact/, /manh me/, /punchy/], label: 'anim:impact-slam', value: 'impact-slam' },
+  { patterns: [/\bdraft\b/, /blueprint/, /ve net/, /cad/], label: 'anim:draft-draw', value: 'draft-draw' },
+  { patterns: [/\bpixel\b/, /8[\s-]?bit/], label: 'anim:pixel-step', value: 'pixel-step' },
+  { patterns: [/\bkinetic\b/, /editorial/, /magazine/], label: 'anim:kinetic-reveal', value: 'kinetic-reveal' },
+  { patterns: [/\bvelvet\b/, /luxury/, /cinematic/, /dramatic/, /sang trong/], label: 'anim:velvet-rise', value: 'velvet-rise' },
+  { patterns: [/\bglide\b/, /truot nhe/, /minimal/], label: 'anim:slide-glide', value: 'slide-glide' },
+];
+
+const PARALLAX_STYLE_RULES: PromptSignalRule<ParallaxStyleKind>[] = [
+  { patterns: [/no parallax/, /flat/, /khong parallax/, /static/, /phang/], label: 'parallax:none', value: 'none' },
+  { patterns: [/orbit/, /space/, /vu tru/, /cosmos/, /galaxy/], label: 'parallax:orbital', value: 'orbital' },
+  { patterns: [/lego/, /voxel/, /block/, /khoi/], label: 'parallax:stepped-blocks', value: 'stepped-blocks' },
+  { patterns: [/arcade/, /side[\s-]?scroll/, /game/, /cartoon/], label: 'parallax:side-scroller', value: 'side-scroller' },
+  { patterns: [/archival/, /history/, /lich su/, /documentary/, /ken burns/], label: 'parallax:archival-pan', value: 'archival-pan' },
+  { patterns: [/botanical/, /nature/, /leaf/, /wind/, /thien nhien/], label: 'parallax:botanical-sway', value: 'botanical-sway' },
+  { patterns: [/blueprint/, /cad/, /grid/, /ky thuat/], label: 'parallax:blueprint-grid', value: 'blueprint-grid' },
+  { patterns: [/3d/, /deep/, /hologram/, /chieu sau manh/, /heavy parallax/], label: 'parallax:deep-3d', value: 'deep-3d' },
+  { patterns: [/cinema/, /dolly/, /film/, /phim/], label: 'parallax:cinematic', value: 'cinematic' },
+];
+
+function scoreBasePresetFromPrompt(normPrompt: string): { preset: MotionPreset; score: number } {
+  let bestPreset = MOTION_PRESETS.find((p) => p.id === 'minimalist') ?? MOTION_PRESETS[0]!;
+  let bestScore = 0;
+
+  for (const preset of MOTION_PRESETS) {
+    let score = 0;
+    const tokens = [
+      preset.id,
+      normalizeText(preset.name),
+      normalizeText(preset.nameVi),
+      ...preset.aliases.map(normalizeText),
+    ];
+
+    for (const token of tokens) {
+      if (token.length < 2) continue;
+      if (normPrompt.includes(token)) {
+        score += token.includes(' ') ? 4 : 3;
+      }
+    }
+
+    if (score > bestScore) {
+      bestScore = score;
+      bestPreset = preset;
+    }
+  }
+
+  return { preset: bestPreset, score: bestScore };
+}
+
+/**
+ * Resolves a motion preset ID, bilingual alias, free-form user prompt, or
+ * granular CustomMotionSpec into a deterministic ResolvedMotionConfig.
+ */
+export function resolveMotion(
+  input?: string | CustomMotionSpec | null,
+): ResolvedMotionConfig {
+  const defaultPreset = MOTION_PRESET_MAP.get('minimalist') ?? MOTION_PRESETS[0]!;
+
+  if (!input) {
+    return {
+      ...clonePreset(defaultPreset),
+      source: 'preset',
+      matchedSignals: ['default:minimalist'],
+    };
+  }
+
+  if (typeof input === 'string') {
+    const trimmed = input.trim();
+    if (!trimmed) {
+      return {
+        ...clonePreset(defaultPreset),
+        source: 'preset',
+        matchedSignals: ['default:minimalist'],
+      };
+    }
+
+    const direct = findMotionPreset(trimmed);
+    if (direct) {
+      return {
+        ...clonePreset(direct),
+        source: 'preset',
+        inputQuery: trimmed,
+        matchedSignals: [`preset:${direct.id}`],
+      };
+    }
+
+    return synthesizeFromPrompt(trimmed);
+  }
+
+  // Structured CustomMotionSpec
+  const base = input.prompt
+    ? synthesizeFromPrompt(input.prompt, input.preset)
+    : resolveMotion(input.preset ?? 'minimalist');
+
+  const merged: ResolvedMotionConfig = {
+    ...clonePreset(base),
+    source:
+      input.transition ||
+      input.transitionDurationMs ||
+      input.elementAnimation ||
+      input.parallaxIntensity !== undefined ||
+      input.parallaxEnabled !== undefined ||
+      input.parallaxStyle
+        ? 'custom-override'
+        : base.source,
+    inputQuery: input.prompt ?? input.preset ?? base.inputQuery,
+    matchedSignals: [...base.matchedSignals],
+  };
+
+  if (input.transition) {
+    merged.transition = input.transition;
+    merged.pptxTransition = mapTransitionToPptx(input.transition);
+    merged.matchedSignals.push(`override:transition:${input.transition}`);
+  }
+  if (input.transitionDurationMs !== undefined) {
+    merged.transitionDurationMs = input.transitionDurationMs;
+  }
+  if (input.transitionDirection) {
+    merged.transitionDirection = input.transitionDirection;
+  }
+  if (input.easing) {
+    merged.easing = input.easing;
+  }
+  if (input.elementAnimation) {
+    merged.elementAnimation = input.elementAnimation;
+    merged.pptxEntrance = mapElementAnimationToPptx(input.elementAnimation);
+    merged.matchedSignals.push(`override:anim:${input.elementAnimation}`);
+  }
+  if (input.elementDurationMs !== undefined) {
+    merged.elementDurationMs = input.elementDurationMs;
+  }
+  if (input.staggerMs !== undefined) {
+    merged.staggerMs = input.staggerMs;
+  }
+  if (input.parallaxEnabled !== undefined) {
+    merged.parallax.enabled = input.parallaxEnabled;
+    if (!input.parallaxEnabled) {
+      merged.parallax.style = 'none';
+      merged.parallax.intensity = 0;
+    }
+  }
+  if (input.parallaxStyle) {
+    merged.parallax.style = input.parallaxStyle;
+    merged.parallax.enabled = input.parallaxStyle !== 'none';
+  }
+  if (input.parallaxIntensity !== undefined) {
+    const clamped = Math.max(0, Math.min(1, input.parallaxIntensity));
+    merged.parallax.intensity = clamped;
+    merged.parallax.enabled = clamped > 0;
+    merged.parallax.layers = scaleLayers(clamped);
+  }
+  if (input.pptxMorphParallax !== undefined) {
+    merged.parallax.pptxMorphParallax = input.pptxMorphParallax;
+  }
+
+  return merged;
+}
+
+function synthesizeFromPrompt(prompt: string, explicitBaseId?: string): ResolvedMotionConfig {
+  const norm = normalizeText(prompt);
+  const explicitBase = explicitBaseId ? findMotionPreset(explicitBaseId) : undefined;
+  const scored = scoreBasePresetFromPrompt(norm);
+  const basePreset = explicitBase ?? scored.preset;
+
+  const result: ResolvedMotionConfig = {
+    ...clonePreset(basePreset),
+    id: explicitBase ? `${explicitBase.id}-custom` : `custom-${basePreset.id}`,
+    name: `Custom Motion (${basePreset.name})`,
+    nameVi: `Tùy biến (${basePreset.nameVi})`,
+    source: 'prompt-synthesized',
+    inputQuery: prompt,
+    matchedSignals: [
+      scored.score > 0 ? `base:${basePreset.id}` : `fallback-base:${basePreset.id}`,
+    ],
+  };
+
+  for (const rule of TRANSITION_SIGNAL_RULES) {
+    if (rule.patterns.some((re) => re.test(norm))) {
+      result.transition = rule.value;
+      result.pptxTransition = mapTransitionToPptx(rule.value);
+      result.matchedSignals.push(rule.label);
+      break;
+    }
+  }
+
+  for (const rule of ANIMATION_SIGNAL_RULES) {
+    if (rule.patterns.some((re) => re.test(norm))) {
+      result.elementAnimation = rule.value;
+      result.pptxEntrance = mapElementAnimationToPptx(rule.value);
+      result.matchedSignals.push(rule.label);
+      break;
+    }
+  }
+
+  for (const rule of PARALLAX_STYLE_RULES) {
+    if (rule.patterns.some((re) => re.test(norm))) {
+      result.parallax.style = rule.value;
+      result.parallax.enabled = rule.value !== 'none';
+      if (rule.value === 'none') {
+        result.parallax.intensity = 0;
+        result.parallax.pptxMorphParallax = false;
+      }
+      result.matchedSignals.push(rule.label);
+      break;
+    }
+  }
+
+  // Tempo modifiers
+  if (/\b(slow|cham|dramatic|epic|calm|dreamy|muot cham)\b/.test(norm)) {
+    result.transitionDurationMs = Math.min(1800, Math.round(result.transitionDurationMs * 1.35));
+    result.elementDurationMs = Math.min(1400, Math.round(result.elementDurationMs * 1.3));
+    result.staggerMs = Math.min(240, Math.round(result.staggerMs * 1.25));
+    result.matchedSignals.push('tempo:slow');
+  } else if (/\b(fast|nhanh|snappy|energetic|punchy|rapid|toc do)\b/.test(norm)) {
+    result.transitionDurationMs = Math.max(260, Math.round(result.transitionDurationMs * 0.72));
+    result.elementDurationMs = Math.max(240, Math.round(result.elementDurationMs * 0.72));
+    result.staggerMs = Math.max(35, Math.round(result.staggerMs * 0.72));
+    result.matchedSignals.push('tempo:fast');
+  }
+
+  // Parallax depth modifiers
+  if (/\b(heavy parallax|strong parallax|deep parallax|parallax manh|chieu sau manh|multi[\s-]?layer)\b/.test(norm)) {
+    result.parallax.enabled = true;
+    result.parallax.intensity = 0.9;
+    result.parallax.layers = scaleLayers(0.9);
+    result.parallax.pptxMorphParallax = true;
+    result.matchedSignals.push('depth:heavy');
+  } else if (/\b(subtle parallax|light parallax|parallax nhe|gentle depth)\b/.test(norm)) {
+    result.parallax.enabled = true;
+    result.parallax.intensity = 0.3;
+    result.parallax.layers = scaleLayers(0.3);
+    result.matchedSignals.push('depth:subtle');
+  }
+
+  return result;
+}
+
+function scaleLayers(intensity: number) {
+  return {
+    background: Number((0.25 * intensity).toFixed(2)),
+    midground: Number((0.65 * intensity).toFixed(2)),
+    foreground: Number((1.05 * intensity).toFixed(2)),
+    accent: Number((1.5 * intensity).toFixed(2)),
+  };
+}
+
+function clonePreset(preset: MotionPreset): MotionPreset {
+  return {
+    ...preset,
+    aliases: [...preset.aliases],
+    parallax: {
+      ...preset.parallax,
+      layers: { ...preset.parallax.layers },
+    },
+    visualAtmosphere: { ...preset.visualAtmosphere },
+    suggestedPalette: { ...preset.suggestedPalette },
+  };
+}

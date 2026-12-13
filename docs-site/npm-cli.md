@@ -1,0 +1,212 @@
+---
+title: "banana-slides-cli (npm Package, CLI & AI Chat Skills)"
+description: "Install banana-slides-cli from npm to build animated, parallax-rich HTML5 & 100% editable native PowerPoint (.pptx) presentations with full UI/UX Pro Max design intelligence across CLI, TypeScript SDK, ChatGPT, Gemini, Claude, and Manus."
+---
+
+# `banana-slides-cli` — Serverless CLI, SDK & AI Chat Skill Toolkit
+
+`banana-slides-cli` is the standalone, **MIT-licensed npm package** (`banana-slides-cli` / `slide-cli`) that brings the entire **UI/UX Pro Max** design intelligence library, **18+ animation & parallax styles** (plus custom natural-language motion synthesis), and deterministic **HTML5 + 100% editable PowerPoint (`.pptx`)** rendering to any terminal, Node.js codebase, or AI chat platform — **with zero LLM API calls or backend server required**.
+
+> Looking for the REST API automation CLI that controls a running Banana Slides server? See [Backend CLI Tool (`banana-cli`)](/cli).
+
+## Key Capabilities
+
+- **Zero LLM Calls Inside:** Deterministic library + CLI + offline Skill Pack. Your AI assistant (ChatGPT, Gemini, Claude, Manus, Cursor, Windsurf) or application script invokes `banana-slides-cli` to query design rules and compile production decks.
+- **Full UI/UX Pro Max Knowledge Base:** Ships all **52 unique CSV datasets** (13 core UI/UX datasets, 8 slide strategy/layout/chart/copy datasets, 8 brand/CIP/logo/icon datasets, and 23 framework stack guides) plus **5 slide markdown playbooks**, searchable offline with BM25 in English and Vietnamese.
+- **18+ Motion, Scene Transition & Parallax Presets + Custom Prompts:** Built-in presets covering *Historical*, *Cartoon*, *Tech*, *Academic*, *Science*, *Cinema*, *Lego*, *Minimalist*, *Cyberpunk*, *Botanical*, *Editorial*, *Origami*, *Retro Arcade*, *Luxury Gold*, *Blueprint*, *Comic Book*, *Watercolor*, and *Neo-Brutalist Swiss* — or describe any custom style in natural language.
+- **Self-Contained HTML5 Slides:** Zero external CDN dependencies, 16 CSS 3D stage transitions, 13 staggered element entrance animations, 4-layer pointer parallax, inline SVG charts, keyboard & swipe navigation, speaker notes (`N`), overview grid (`O`), and `prefers-reduced-motion`.
+- **100% Editable Native PowerPoint (`.pptx`):** Native editable shapes, text boxes, tables, PowerPoint charts, speaker notes, PowerPoint Morph `!!layer` parallax objects, and strict ECMA-376 OOXML transitions (`p159:morph`, `p15:curtain`, `p15:pageCurlDouble`, `p14:prism`, `p14:flip` with safe `<mc:Fallback>`) and entrance animations.
+- **AI Chat Platform Skill Export:** One command exports tailored bundles and `.skill`/`.zip` archives for **ChatGPT**, **Google Gemini**, **Claude**, **Manus**, and **Universal Agents**.
+
+---
+
+## Installation
+
+Requires **Node.js 18+**.
+
+```bash
+# Run directly without installing globally
+npx banana-slides-cli --help
+
+# Install globally (provides both `banana-slides-cli` and `slide-cli`)
+npm install -g banana-slides-cli
+slide-cli --help
+
+# Install as a TypeScript / Node.js library
+npm install banana-slides-cli
+```
+
+---
+
+## Quick Start (60 Seconds)
+
+```bash
+# 1. Query UI/UX Pro Max to synthesize a presentation design system
+banana-slides-cli design-system "Fintech AI Series A Pitch Deck" --slides 10 --motion tech --json
+
+# 2. Scaffold a ready-to-edit starter DeckSpec JSON
+banana-slides-cli init deck.json --preset tech --topic "AI Payments 2026" --lang en
+
+# 3. Validate JSON schema and presentation readability rules
+banana-slides-cli validate deck.json
+
+# 4. Build BOTH interactive HTML5 + 100% editable native PPTX
+banana-slides-cli build deck.json --format both --out ./slides-output
+
+# 5. Re-render with any other curated style or custom motion prompt
+banana-slides-cli build deck.json --format both --out ./cinema-deck \
+  --motion "dramatic cinema curtain slow with heavy parallax"
+```
+
+---
+
+## Querying UI/UX Pro Max Design Intelligence
+
+Search any of the **52 bundled CSV datasets** offline via BM25:
+
+```bash
+# Search slide layout patterns
+banana-slides-cli search "metrics dashboard comparison" --domain slide-layout --limit 5
+
+# Search investor pitch deck strategies
+banana-slides-cli search "yc seed startup pitch" --domain slide-strategy --limit 3
+
+# Search UI styles, color palettes, typography, or chart rules
+banana-slides-cli search "dark glassmorphism fintech" --domain style
+banana-slides-cli search "healthcare clean accessible" --domain color
+banana-slides-cli search "editorial serif modern" --domain typography
+banana-slides-cli search "time series revenue trend" --domain slide-chart
+
+# Search any of the 23 bundled framework stacks
+banana-slides-cli search "responsive grid layout" --stack html-tailwind
+banana-slides-cli search "memoization rendering" --stack react
+
+# List all 52 datasets and read any of the 5 bundled slide guides
+banana-slides-cli datasets
+banana-slides-cli guide layout-patterns
+```
+
+---
+
+## 18+ Motion, Transition & Parallax Presets
+
+List or inspect all curated presets from the terminal:
+
+```bash
+banana-slides-cli motions list
+banana-slides-cli motions inspect historical
+banana-slides-cli motions inspect lego
+```
+
+| Preset ID | Style | HTML / PPTX Transition | Element Animation | Parallax Style |
+|---|---|---|---|---|
+| `historical` | Historical Archive | `page-curl` / `pageCurlDouble` | `velvet-rise` | `archival-pan` |
+| `cartoon` | Cartoon Cel Bounce | `zoom` / `zoom` | `bounce-pop` | `side-scroller` |
+| `tech` | Tech HUD & Hologram | `morph` / `morph` | `type-scan` | `deep-3d` |
+| `academic` | Academic Monograph | `fade` / `fade` | `fade-up` | `subtle` |
+| `science` | Science Observatory | `morph` / `morph` | `orbital-float` | `orbital` |
+| `cinema` | Cinema Widescreen | `curtain` / `curtain` | `velvet-rise` | `cinematic` |
+| `lego` | Lego Modular Bricks | `cube-3d` / `cube` | `brick-snap` | `stepped-blocks` |
+| `minimalist` | Minimalist Precision | `fade` / `morph` | `slide-glide` | `subtle` |
+| `cyberpunk` | Cyberpunk Glitch | `glitch` / `split` | `kinetic-reveal` | `deep-3d` |
+| `botanical` | Organic Botanical | `ink-dissolve` / `dissolve` | `fade-scale` | `botanical-sway` |
+| `editorial` | Avant-Garde Editorial | `wipe` / `wipe` | `kinetic-reveal` | `cinematic` |
+| `origami` | Origami Paper Fold | `origami-fold` / `flip` | `fade-scale` | `deep-3d` |
+| `retro-arcade` | Retro 8-Bit Arcade | `pixel-wipe` / `push` | `pixel-step` | `side-scroller` |
+| `luxury-gold` | Luxury Noir & Gold | `iris` / `circle` | `velvet-rise` | `cinematic` |
+| `blueprint` | Architectural Blueprint | `push` / `push` | `draft-draw` | `blueprint-grid` |
+| `comic-book` | Comic Action Panel | `slash-panel` / `wipe` | `impact-slam` | `deep-3d` |
+| `watercolor` | Watercolor Painterly | `ink-dissolve` / `dissolve` | `fade-scale` | `botanical-sway` |
+| `brutalist-swiss` | Neo-Brutalist Swiss | `hard-cut` / `cut` | `impact-slam` | `stepped-blocks` |
+
+### Custom User-Requested Motion Prompts
+
+Users and AI agents are not limited to the 18 presets. Pass **any English or Vietnamese description** (or a structured `CustomMotionSpec` object inside `deck.json`) and `banana-slides-cli` deterministically synthesizes transitions, easing curves, stagger timings, and parallax velocities:
+
+```bash
+banana-slides-cli motions resolve "slow dramatic space orbital with 3d cube transition and heavy parallax" --json
+banana-slides-cli motions resolve "hoạt hình vui nhộn tốc độ nhanh không parallax" --json
+```
+
+You can also override motion **per individual slide** by setting `"motion": "cinema"` or a custom motion object on any slide inside `deck.json`.
+
+---
+
+## Using with AI Chat Platforms (ChatGPT, Gemini, Claude, Manus)
+
+Export ready-to-install skill packs tailored to each AI platform's real execution capabilities:
+
+```bash
+banana-slides-cli export-skill --platform all --out ./ai-skills --zip
+```
+
+| Platform | Exported Files | How to Install & Use |
+|---|---|---|
+| **ChatGPT** (Custom GPT / Projects) | `CHATGPT_INSTRUCTIONS.md`, `design-and-motion-catalog.json`, `banana_pptx_helper.py`, `.zip` | Paste `CHATGPT_INSTRUCTIONS.md` into Custom GPT / Project Instructions, upload `design-and-motion-catalog.json` and `banana_pptx_helper.py` to Knowledge, and enable **Code Interpreter**. ChatGPT generates downloadable animated/Morph-parallax `.pptx` files offline using `python-pptx`! |
+| **Google Gemini** (Gems / Canvas) | `GEMINI_GEM_INSTRUCTIONS.md`, `design-and-motion-catalog.json` | Create a new **Gem**, paste `GEMINI_GEM_INSTRUCTIONS.md`, attach `design-and-motion-catalog.json`, and open outputs in **Gemini Canvas** for instant live HTML5 preview with parallax and keyboard controls. |
+| **Claude** (Claude Code & Claude.ai) | `SKILL.md`, `CLAUDE_ARTIFACTS_GUIDE.md`, `design-and-motion-catalog.json`, `banana-slides-cli-claude.skill` | Upload `banana-slides-cli-claude.skill` in Claude Skills, or place `SKILL.md` in `.claude/skills/banana-slides-cli/`. Claude Code runs `npx banana-slides-cli build` directly; Claude.ai renders interactive HTML5 Artifacts. |
+| **Manus** (Linux VM Agent) | `SKILL.md`, `design-and-motion-catalog.json`, `banana-slides-cli-manus.skill` | Upload `banana-slides-cli-manus.skill` to Manus Skills. Manus uses its Linux VM to run `npx banana-slides-cli design-system` and `npx banana-slides-cli build --format both`. |
+| **Universal** (Cursor, Windsurf, Codex, OpenCode) | `SKILL.md`, `design-and-motion-catalog.json` | Copy into `.agents/skills/banana-slides-cli/` or `.cursor/rules/`. |
+
+---
+
+## TypeScript / Node.js SDK Reference
+
+```ts
+import fs from 'node:fs';
+import {
+  searchKnowledge,
+  synthesizeDesignSystem,
+  resolveMotion,
+  createStarterDeck,
+  validateDeckSpec,
+  renderHtmlDeck,
+  renderPptxDeck,
+  exportPlatformSkill,
+} from 'banana-slides-cli';
+
+// Search any UI/UX Pro Max dataset
+const chartAdvice = searchKnowledge('quarterly comparison growth', {
+  domain: 'slide-chart',
+  limit: 3,
+});
+
+// Synthesize design tokens + motion recommendation
+const system = synthesizeDesignSystem('Clean Energy Investor Deck', {
+  slides: 10,
+  motion: 'botanical',
+});
+
+// Build HTML5 & native PowerPoint (.pptx)
+const deck = createStarterDeck({
+  topic: 'Clean Energy 2026',
+  preset: system.motionRecommendation.presetId,
+});
+
+const report = validateDeckSpec(deck);
+if (!report.valid) throw new Error(report.errors.join('\n'));
+
+fs.writeFileSync('clean-energy.html', renderHtmlDeck(deck), 'utf-8');
+fs.writeFileSync('clean-energy.pptx', await renderPptxDeck(deck));
+
+// Export a platform skill programmatically
+await exportPlatformSkill({
+  platform: 'claude',
+  outputDir: './exported-skills',
+  createZip: true,
+});
+```
+
+---
+
+## Supported `DeckSpec` Slide Layouts
+
+`banana-slides-cli` supports **12 structured layouts** across both HTML5 and native editable PPTX:
+
+`hero` · `section` · `bullets` · `two-column` · `metrics` · `cards` · `timeline` · `comparison` · `quote` · `chart` (`bar`, `line`, `pie`, `donut`) · `table` · `cta`
+
+---
+
+## License & Attribution
+
+`banana-slides-cli` is open-source under the **MIT License**. It incorporates curated design datasets and slide reference guides adapted from [`nextlevelbuilder/ui-ux-pro-max-skill`](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) (MIT License).

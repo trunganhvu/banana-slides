@@ -5,6 +5,8 @@ description: "Sử dụng banana-cli để tự động hóa mọi thao tác tr�
 
 # Công cụ dòng lệnh (CLI)
 
+> **Bộ công cụ npm độc lập mới:** Nếu bạn cần CLI không cần backend, thư viện TypeScript/npm hoặc bộ Skill cho ChatGPT, Gemini, Claude, Manus tích hợp trọn bộ tri thức UI/UX Pro Max và 18+ phong cách hoạt ảnh, chuyển cảnh, parallax cho HTML5 & PPTX, hãy xem **[`banana-slides-cli` (Gói npm, CLI & AI Skills)](/vi/npm-cli)**.
+
 ## Tổng quan
 
 `banana-cli` là công cụ dòng lệnh của Banana Slides, giao tiếp trực tiếp qua REST API của Backend. Rất phù hợp cho:
