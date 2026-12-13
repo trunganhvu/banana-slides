@@ -1,6 +1,22 @@
 ---
 title: "banana-slides-cli (npm Package, CLI & AI Chat Skills)"
 description: "Install banana-slides-cli from npm to build animated, parallax-rich HTML5 & 100% editable native PowerPoint (.pptx) presentations with full UI/UX Pro Max design intelligence across CLI, TypeScript SDK, ChatGPT, Gemini, Claude, and Manus."
+head:
+  - - link
+    - rel: alternate
+      hreflang: en
+      href: https://docs.bananaslides.app/npm-cli
+  - - link
+    - rel: alternate
+      hreflang: vi
+      href: https://docs.bananaslides.app/vi/npm-cli
+  - - link
+    - rel: alternate
+      hreflang: x-default
+      href: https://docs.bananaslides.app/npm-cli
+  - - script
+    - type: application/ld+json
+    - '{"@context":"https://schema.org","@type":"SoftwareApplication","name":"banana-slides-cli","applicationCategory":"DeveloperApplication","operatingSystem":"Windows, macOS, Linux","softwareVersion":"1.0.0","license":"https://opensource.org/licenses/MIT","url":"https://docs.bananaslides.app/npm-cli","codeRepository":"https://github.com/trunganhvu/banana-slides","description":"Serverless CLI, TypeScript SDK, and AI-chat skill toolkit for animated, parallax-rich HTML5 and 100% editable native PowerPoint (.pptx) decks powered by UI/UX Pro Max design intelligence.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}'
 ---
 
 # `banana-slides-cli` — Serverless CLI, SDK & AI Chat Skill Toolkit
@@ -15,7 +31,7 @@ description: "Install banana-slides-cli from npm to build animated, parallax-ric
 - **Full UI/UX Pro Max Knowledge Base:** Ships all **52 unique CSV datasets** (13 core UI/UX datasets, 8 slide strategy/layout/chart/copy datasets, 8 brand/CIP/logo/icon datasets, and 23 framework stack guides) plus **5 slide markdown playbooks**, searchable offline with BM25 in English and Vietnamese.
 - **18+ Motion, Scene Transition & Parallax Presets + Custom Prompts:** Built-in presets covering *Historical*, *Cartoon*, *Tech*, *Academic*, *Science*, *Cinema*, *Lego*, *Minimalist*, *Cyberpunk*, *Botanical*, *Editorial*, *Origami*, *Retro Arcade*, *Luxury Gold*, *Blueprint*, *Comic Book*, *Watercolor*, and *Neo-Brutalist Swiss* — or describe any custom style in natural language.
 - **Self-Contained HTML5 Slides:** Zero external CDN dependencies, 16 CSS 3D stage transitions, 13 staggered element entrance animations, 4-layer pointer parallax, inline SVG charts, keyboard & swipe navigation, speaker notes (`N`), overview grid (`O`), and `prefers-reduced-motion`.
-- **100% Editable Native PowerPoint (`.pptx`):** Native editable shapes, text boxes, tables, PowerPoint charts, speaker notes, PowerPoint Morph `!!layer` parallax objects, and strict ECMA-376 OOXML transitions (`p159:morph`, `p15:curtain`, `p15:pageCurlDouble`, `p14:prism`, `p14:flip` with safe `<mc:Fallback>`) and entrance animations.
+- **100% Editable Native PowerPoint (`.pptx`):** Native editable shapes, text boxes, tables, PowerPoint charts, speaker notes, PowerPoint Morph `!!layer` parallax objects, and strict ECMA-376 OOXML transitions (`p159:morph`, `p15:curtains`, `p15:pageCurlDouble`, `p14:prism`, `p14:flip` with safe `<mc:Fallback>`) and entrance animations.
 - **AI Chat Platform Skill Export:** One command exports tailored bundles and `.skill`/`.zip` archives for **ChatGPT**, **Google Gemini**, **Claude**, **Manus**, and **Universal Agents**.
 
 ---

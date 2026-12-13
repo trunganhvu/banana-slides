@@ -97,4 +97,64 @@ describe('PPTX Native Renderer & Strict ECMA-376 OOXML Motion Injector', () => {
     }
     expect(MOTION_PRESETS.length).toBeGreaterThanOrEqual(18);
   });
+
+  it('uses MS-PPTX plural prst="curtains" for cinema transitions and keeps table slides valid after </p:cSld>', async () => {
+    const buf = await renderPptxDeck({
+      title: 'Curtains & Table Regression',
+      language: 'vi',
+      aspectRatio: '16:9',
+      motion: 'cinema',
+      slides: [
+        { layout: 'section', title: 'Opening Curtain' },
+        {
+          layout: 'table',
+          title: 'Ragged Table Slide',
+          table: {
+            headers: ['Col A', 'Col B', 'Col C'],
+            rows: [
+              ['1', '2'],
+              ['3', '4', '5', 'EXTRA'],
+            ],
+          },
+        },
+        {
+          layout: 'chart',
+          title: 'Mismatched Chart Slide',
+          chart: {
+            type: 'bar',
+            labels: ['Q1', 'Q2', 'Q3', 'Q4'],
+            series: [{ name: 'Sales', values: [10, 25], color: '#FF5500' }],
+          },
+        },
+      ],
+    });
+
+    const zip = await JSZip.loadAsync(buf);
+
+    // Slide 1 must emit prst="curtains" (not invalid singular prst="curtain")
+    const s1 = await zip.file('ppt/slides/slide1.xml')!.async('string');
+    expect(s1).toContain('prst="curtains"');
+    expect(s1).not.toContain('prst="curtain"');
+
+    // Slide 2 (table) contains internal <p:extLst> inside <p:cSld>; transition & timing MUST appear strictly AFTER </p:cSld>
+    const s2 = await zip.file('ppt/slides/slide2.xml')!.async('string');
+    const cSldEnd = s2.indexOf('</p:cSld>');
+    const transIdx = s2.indexOf('<mc:AlternateContent');
+    const timingIdx = s2.indexOf('<p:timing>');
+    expect(cSldEnd).toBeGreaterThan(-1);
+    expect(transIdx).toBeGreaterThan(cSldEnd);
+    expect(timingIdx).toBeGreaterThan(transIdx);
+
+    // Table rows must all be normalized to exactly 3 <a:tc> cells per <a:tr>
+    const trMatches = [...s2.matchAll(/<a:tr\b[\s\S]*?<\/a:tr>/g)];
+    expect(trMatches.length).toBe(3); // 1 header + 2 body rows
+    for (const tr of trMatches) {
+      const cellCount = (tr[0].match(/<a:tc\b/g) ?? []).length;
+      expect(cellCount).toBe(3);
+    }
+
+    // Slide 3 (chart) must also have transition/timing strictly AFTER </p:cSld>
+    const s3 = await zip.file('ppt/slides/slide3.xml')!.async('string');
+    expect(s3.indexOf('<mc:AlternateContent')).toBeGreaterThan(s3.indexOf('</p:cSld>'));
+  });
 });

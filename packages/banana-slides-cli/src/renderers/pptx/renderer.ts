@@ -25,8 +25,9 @@ export interface RenderPptxOptions {
   motionOverride?: string;
 }
 
-function hexNoHash(color: string): string {
-  return color.replace(/^#/, '').toUpperCase();
+function hexNoHash(color: string, fallback = '38BDF8'): string {
+  const match = color.trim().match(/^#?([0-9a-fA-F]{6})$/);
+  return match ? match[1]!.toUpperCase() : fallback;
 }
 
 function firstFontFamily(fontStack: string): string {
@@ -350,16 +351,16 @@ function renderSlideLayout(
 
     case 'cards': {
       const topY = addSlideHeader(slide, spec, theme, headingFont, bodyFont, slideW);
-      const cards = spec.cards ?? [];
-      const cols = cards.length <= 2 ? Math.max(1, cards.length) : cards.length === 4 ? 2 : 3;
-      const rows = Math.ceil(cards.length / cols) || 1;
+      const visibleCards = (spec.cards ?? []).slice(0, 6);
+      const cols = visibleCards.length <= 2 ? Math.max(1, visibleCards.length) : visibleCards.length === 4 ? 2 : 3;
+      const rows = Math.ceil(visibleCards.length / cols) || 1;
       const gapX = 0.25;
       const gapY = 0.25;
-      const availH = slideH - topY - 0.85;
+      const availH = Math.max(1.5, slideH - topY - 0.85);
       const cardW = (contentW - gapX * (cols - 1)) / cols;
       const cardH = (availH - gapY * (rows - 1)) / rows;
 
-      cards.slice(0, 6).forEach((card, i) => {
+      visibleCards.forEach((card, i) => {
         const col = i % cols;
         const row = Math.floor(i / cols);
         const x = 0.65 + col * (cardW + gapX);
@@ -537,29 +538,49 @@ function renderSlideLayout(
                 ? pptx.ChartType.doughnut
                 : pptx.ChartType.bar;
 
-        const data = spec.chart.series.map((s) => ({
-          name: s.name,
-          labels: spec.chart!.labels,
-          values: s.values,
-        }));
+        const labels = spec.chart.labels;
+        const defaultColors = [
+          hexNoHash(theme.primary),
+          hexNoHash(theme.accent),
+          '10B981',
+          'F59E0B',
+          'EC4899',
+          '8B5CF6',
+        ];
+        const isPieLike = spec.chart.type === 'pie' || spec.chart.type === 'donut';
+
+        const data = spec.chart.series.map((s) => {
+          const normalized = labels.map((_, i) => {
+            const raw = s.values[i];
+            const num = typeof raw === 'number' && Number.isFinite(raw) ? raw : 0;
+            return isPieLike ? Math.max(0, num) : num;
+          });
+          return {
+            name: s.name,
+            labels,
+            values: normalized,
+          };
+        });
+
+        const chartColors = isPieLike
+          ? defaultColors
+          : spec.chart.series.map((s, idx) =>
+              s.color && /^#?[0-9a-fA-F]{6}$/.test(s.color.trim())
+                ? hexNoHash(s.color)
+                : defaultColors[idx % defaultColors.length]!,
+            );
 
         slide.addChart(chartType, data, {
           x: 0.7,
           y: topY,
           w: contentW,
           h: slideH - topY - 0.9,
-          showLegend: spec.chart.series.length > 1 || spec.chart.type === 'pie' || spec.chart.type === 'donut',
+          showLegend: spec.chart.series.length > 1 || isPieLike,
           legendPos: 'b',
           showTitle: Boolean(spec.chart.title),
           title: spec.chart.title,
           titleColor: hexNoHash(theme.text),
-          chartColors: [
-            hexNoHash(theme.primary),
-            hexNoHash(theme.accent),
-            '10B981',
-            'F59E0B',
-            'EC4899',
-          ],
+          chartColors,
           valAxisLabelColor: hexNoHash(theme.muted),
           catAxisLabelColor: hexNoHash(theme.text),
         });
@@ -570,6 +591,13 @@ function renderSlideLayout(
     case 'table': {
       const topY = addSlideHeader(slide, spec, theme, headingFont, bodyFont, slideW);
       if (spec.table) {
+        const colCount = spec.table.headers.length;
+        const maxRows = 10;
+        const visibleRows = spec.table.rows.slice(0, maxRows);
+        const bodyFontSize = visibleRows.length > 6 ? 10.5 : 12.5;
+        const availH = Math.max(1.6, slideH - topY - 0.85);
+        const rowH = Math.min(0.55, availH / (visibleRows.length + 1));
+
         const tableRows: PptxTableRow[] = [
           spec.table.headers.map((h) => ({
             text: h,
@@ -578,17 +606,17 @@ function renderSlideLayout(
               color: hexNoHash(theme.background),
               fill: { color: hexNoHash(theme.primary) },
               fontFace: headingFont,
-              fontSize: 13,
+              fontSize: Math.max(11, bodyFontSize + 0.5),
             },
           })),
-          ...spec.table.rows.map((r) =>
-            r.map((cell) => ({
-              text: cell,
+          ...visibleRows.map((r) =>
+            Array.from({ length: colCount }, (_, colIdx) => ({
+              text: r[colIdx] ?? '',
               options: {
                 color: hexNoHash(theme.text),
                 fill: { color: hexNoHash(theme.surface) },
                 fontFace: bodyFont,
-                fontSize: 12.5,
+                fontSize: bodyFontSize,
               },
             })),
           ),
@@ -598,8 +626,9 @@ function renderSlideLayout(
           x: 0.65,
           y: topY,
           w: contentW,
+          rowH,
           border: { pt: 0.75, color: hexNoHash(theme.muted) },
-          margin: 6,
+          margin: 5,
         });
       }
       return;
@@ -669,14 +698,19 @@ function renderSlideLayout(
     case 'bullets':
     default: {
       const topY = addSlideHeader(slide, spec, theme, headingFont, bodyFont, slideW);
-      const bullets = spec.bullets ?? [];
-      const rowH = Math.min(0.88, (slideH - topY - 0.9) / Math.max(1, bullets.length));
+      const visibleBullets = (spec.bullets ?? []).slice(0, 6);
+      const gap = 0.1;
+      const availH = Math.max(1.5, slideH - topY - 0.8);
+      const rowH = Math.min(
+        0.88,
+        (availH - gap * Math.max(0, visibleBullets.length - 1)) / Math.max(1, visibleBullets.length),
+      );
 
-      bullets.slice(0, 6).forEach((item, i) => {
+      visibleBullets.forEach((item, i) => {
         slide.addText(item, {
           objectName: `bullet-card-${i}`,
           x: 0.65,
-          y: topY + i * (rowH + 0.1),
+          y: topY + i * (rowH + gap),
           w: contentW,
           h: rowH,
           valign: 'middle',

@@ -93,12 +93,13 @@ def build_transition_xml(pptx_transition: str = "morph", dur_ms: int = 700) -> s
             f'<mc:Fallback><p:transition spd="{spd}"><p:fade/></p:transition></mc:Fallback>'
             '</mc:AlternateContent>'
         )
-    if pptx_transition in ("curtain", "pageCurlDouble"):
+    if pptx_transition in ("curtain", "curtains", "pageCurlDouble"):
+        prst = "curtains" if pptx_transition in ("curtain", "curtains") else "pageCurlDouble"
         return (
             '<mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006">'
             '<mc:Choice xmlns:p15="http://schemas.microsoft.com/office/powerpoint/2012/main" Requires="p15">'
             f'<p:transition spd="{spd}" xmlns:p14="http://schemas.microsoft.com/office/powerpoint/2010/main" p14:dur="{dur_ms}">'
-            f'<p15:prstTrans prst="{pptx_transition}"/></p:transition></mc:Choice>'
+            f'<p15:prstTrans prst="{prst}"/></p:transition></mc:Choice>'
             f'<mc:Fallback><p:transition spd="{spd}"><p:fade/></p:transition></mc:Fallback>'
             '</mc:AlternateContent>'
         )
@@ -107,6 +108,14 @@ def build_transition_xml(pptx_transition: str = "morph", dur_ms: int = 700) -> s
             '<mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006">'
             '<mc:Choice xmlns:p14="http://schemas.microsoft.com/office/powerpoint/2010/main" Requires="p14">'
             f'<p:transition spd="{spd}" p14:dur="{dur_ms}"><p14:prism dir="l" isContent="0" isInverted="0"/></p:transition></mc:Choice>'
+            f'<mc:Fallback><p:transition spd="{spd}"><p:push dir="l"/></p:transition></mc:Fallback>'
+            '</mc:AlternateContent>'
+        )
+    if pptx_transition == "flip":
+        return (
+            '<mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006">'
+            '<mc:Choice xmlns:p14="http://schemas.microsoft.com/office/powerpoint/2010/main" Requires="p14">'
+            f'<p:transition spd="{spd}" p14:dur="{dur_ms}"><p14:flip dir="l"/></p:transition></mc:Choice>'
             f'<mc:Fallback><p:transition spd="{spd}"><p:push dir="l"/></p:transition></mc:Fallback>'
             '</mc:AlternateContent>'
         )
@@ -134,16 +143,41 @@ def inject_ooxml_transitions(pptx_path: str, pptx_transition: str = "morph", dur
             data = zin.read(item.filename)
             if re.match(r"^ppt/slides/slide\\d+\\.xml$", item.filename):
                 xml = data.decode("utf-8")
-                ext_idx = xml.rfind("<p:extLst")
-                if ext_idx != -1:
-                    xml = xml[:ext_idx] + trans_xml + xml[ext_idx:]
-                else:
-                    xml = xml.replace("</p:sld>", trans_xml + "</p:sld>", 1)
+                # Split strictly after </p:cSld> so internal table/chart <p:extLst> is untouched
+                csld_end = xml.find("</p:cSld>")
+                if csld_end != -1:
+                    split_at = csld_end + len("</p:cSld>")
+                    head, tail = xml[:split_at], xml[split_at:]
+                    tail = re.sub(r"<mc:AlternateContent\\b[\\s\\S]*?</mc:AlternateContent>", "", tail)
+                    tail = re.sub(r"<p:transition\\b[\\s\\S]*?</p:transition>", "", tail)
+                    ext_idx = tail.find("<p:extLst")
+                    if ext_idx != -1:
+                        tail = tail[:ext_idx] + trans_xml + tail[ext_idx:]
+                    else:
+                        tail = tail.replace("</p:sld>", trans_xml + "</p:sld>", 1)
+                    xml = head + tail
                 data = xml.encode("utf-8")
             zout.writestr(item, data)
 
     tmp.replace(src)
     return str(src)
+
+
+def _add_card(slide, left, top, width, height, surface, border_col, lines):
+    shape = slide.shapes.add_shape(5, Inches(left), Inches(top), Inches(width), Inches(height))
+    shape.fill.solid()
+    shape.fill.fore_color.rgb = surface
+    shape.line.color.rgb = border_col
+    tf = shape.text_frame
+    tf.word_wrap = True
+    for i, (text, size, bold, color) in enumerate(lines):
+        p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
+        p.text = str(text)
+        p.font.size = Pt(size)
+        p.font.bold = bold
+        p.font.color.rgb = color
+        p.space_after = Pt(6)
+    return shape
 
 
 def build_deck_from_spec(spec: dict, output_path: str = "deck.pptx") -> str:
@@ -154,6 +188,7 @@ def build_deck_from_spec(spec: dict, output_path: str = "deck.pptx") -> str:
 
     theme = spec.get("theme") or {}
     bg = hex_rgb(theme.get("background", "#080D1A"))
+    surface = hex_rgb(theme.get("surface", "#111A2E"))
     primary = hex_rgb(theme.get("primary", "#38BDF8"))
     accent = hex_rgb(theme.get("accent", "#818CF8"))
     text_col = hex_rgb(theme.get("text", "#F1F5F9"))
@@ -175,33 +210,128 @@ def build_deck_from_spec(spec: dict, output_path: str = "deck.pptx") -> str:
         bar.fill.fore_color.rgb = primary
         bar.line.fill.background()
 
-        title_box = slide.shapes.add_textbox(Inches(0.7), Inches(0.6), Inches(11.9), Inches(1.0))
+        title_box = slide.shapes.add_textbox(Inches(0.7), Inches(0.55), Inches(11.9), Inches(0.9))
         tf = title_box.text_frame
         tf.word_wrap = True
         p = tf.paragraphs[0]
         p.text = s.get("title", f"Slide {idx + 1}")
-        p.font.size = Pt(32)
+        p.font.size = Pt(30)
         p.font.bold = True
         p.font.color.rgb = text_col
 
+        top_y = 1.55
         if s.get("subtitle"):
-            sub_box = slide.shapes.add_textbox(Inches(0.7), Inches(1.5), Inches(11.9), Inches(0.6))
+            sub_box = slide.shapes.add_textbox(Inches(0.7), Inches(1.4), Inches(11.9), Inches(0.55))
             sp = sub_box.text_frame.paragraphs[0]
             sp.text = s["subtitle"]
-            sp.font.size = Pt(16)
+            sp.font.size = Pt(15)
             sp.font.color.rgb = muted_col
+            top_y = 2.05
 
-        bullets = s.get("bullets") or []
-        if bullets:
-            body = slide.shapes.add_textbox(Inches(0.8), Inches(2.3), Inches(11.7), Inches(4.4))
-            btf = body.text_frame
-            btf.word_wrap = True
-            for bi, item in enumerate(bullets):
-                bp = btf.paragraphs[0] if bi == 0 else btf.add_paragraph()
-                bp.text = f"• {item}"
-                bp.font.size = Pt(18)
-                bp.font.color.rgb = text_col
-                bp.space_after = Pt(12)
+        layout = s.get("layout", "bullets")
+        if layout == "metrics" and s.get("metrics"):
+            items = s["metrics"][:4]
+            gap = 0.25
+            card_w = (11.9 - gap * (len(items) - 1)) / len(items)
+            for i, m in enumerate(items):
+                lines = [(m.get("value", ""), 32, True, primary), (m.get("label", ""), 14, True, text_col)]
+                if m.get("delta"):
+                    lines.append((m["delta"], 12, True, accent))
+                _add_card(slide, 0.7 + i * (card_w + gap), top_y + 0.3, card_w, 3.2, surface, primary, lines)
+        elif layout == "cards" and s.get("cards"):
+            items = s["cards"][:6]
+            cols = len(items) if len(items) <= 2 else (2 if len(items) == 4 else 3)
+            rows = (len(items) + cols - 1) // cols
+            gap = 0.25
+            card_w = (11.9 - gap * (cols - 1)) / cols
+            card_h = (6.8 - top_y - gap * (rows - 1)) / rows
+            for i, c in enumerate(items):
+                col, row = i % cols, i // cols
+                lines = []
+                if c.get("tag"):
+                    lines.append((c["tag"].upper(), 10, True, accent))
+                lines.append((c.get("title", ""), 16, True, text_col))
+                lines.append((c.get("body", ""), 13, False, muted_col))
+                _add_card(slide, 0.7 + col * (card_w + gap), top_y + row * (card_h + gap), card_w, card_h, surface, primary, lines)
+        elif layout == "timeline" and s.get("timeline"):
+            items = s["timeline"][:5]
+            gap = 0.2
+            card_w = (11.9 - gap * (len(items) - 1)) / len(items)
+            for i, step in enumerate(items):
+                lines = [(step.get("period", f"0{i + 1}"), 12, True, accent), (step.get("title", ""), 15, True, text_col)]
+                if step.get("detail"):
+                    lines.append((step["detail"], 12, False, muted_col))
+                _add_card(slide, 0.7 + i * (card_w + gap), top_y + 0.2, card_w, 3.8, surface, primary, lines)
+        elif layout == "two-column" and (s.get("leftColumn") or s.get("rightColumn")):
+            col_w = (11.9 - 0.35) / 2
+            for i, col in enumerate([s.get("leftColumn"), s.get("rightColumn")]):
+                if not col:
+                    continue
+                lines = []
+                if col.get("heading"):
+                    lines.append((col["heading"], 18, True, primary))
+                for b in col.get("bullets") or []:
+                    lines.append((f"• {b}", 14, False, text_col))
+                _add_card(slide, 0.7 + i * (col_w + 0.35), top_y, col_w, 4.6, surface, muted_col, lines)
+        elif layout == "comparison" and s.get("comparison"):
+            items = s["comparison"][:3]
+            gap = 0.28
+            col_w = (11.9 - gap * (len(items) - 1)) / len(items)
+            for i, col in enumerate(items):
+                border = primary if col.get("highlight") else muted_col
+                lines = [(col.get("heading", ""), 17, True, primary if col.get("highlight") else text_col)]
+                for pt in col.get("points") or []:
+                    lines.append((f"• {pt}", 13, False, text_col))
+                _add_card(slide, 0.7 + i * (col_w + gap), top_y, col_w, 4.6, surface, border, lines)
+        elif layout == "quote" and s.get("quote"):
+            q = s["quote"]
+            lines = [(f'"{q.get("text", "")}"', 22, False, text_col)]
+            if q.get("author"):
+                role = f", {q['role']}" if q.get("role") else ""
+                lines.append((f"— {q['author']}{role}", 14, True, accent))
+            _add_card(slide, 1.0, top_y + 0.3, 11.3, 3.8, surface, primary, lines)
+        elif layout == "table" and s.get("table"):
+            tbl = s["table"]
+            headers = tbl.get("headers") or []
+            rows_data = tbl.get("rows") or []
+            if headers:
+                cols = len(headers)
+                tshape = slide.shapes.add_table(len(rows_data) + 1, cols, Inches(0.7), Inches(top_y), Inches(11.9), Inches(min(4.5, 0.55 * (len(rows_data) + 1))))
+                table = tshape.table
+                for ci, h in enumerate(headers):
+                    cell = table.cell(0, ci)
+                    cell.text = str(h)
+                    cell.fill.solid()
+                    cell.fill.fore_color.rgb = primary
+                for ri, row in enumerate(rows_data):
+                    for ci in range(cols):
+                        cell = table.cell(ri + 1, ci)
+                        cell.text = str(row[ci]) if ci < len(row) else ""
+                        cell.fill.solid()
+                        cell.fill.fore_color.rgb = surface
+        elif layout == "cta" and s.get("cta"):
+            cta = s["cta"]
+            lines = [(cta.get("label", "Get Started"), 20, True, bg)]
+            _add_card(slide, 4.0, top_y + 1.0, 5.3, 1.1, primary, primary, lines)
+            meta = " • ".join([v for v in [cta.get("url"), cta.get("note")] if v])
+            if meta:
+                mbox = slide.shapes.add_textbox(Inches(1.0), Inches(top_y + 2.3), Inches(11.3), Inches(0.5))
+                mp = mbox.text_frame.paragraphs[0]
+                mp.text = meta
+                mp.font.size = Pt(13)
+                mp.font.color.rgb = accent
+        else:
+            bullets = s.get("bullets") or []
+            if bullets:
+                body = slide.shapes.add_textbox(Inches(0.8), Inches(top_y + 0.1), Inches(11.7), Inches(4.5))
+                btf = body.text_frame
+                btf.word_wrap = True
+                for bi, item in enumerate(bullets):
+                    bp = btf.paragraphs[0] if bi == 0 else btf.add_paragraph()
+                    bp.text = f"• {item}"
+                    bp.font.size = Pt(18)
+                    bp.font.color.rgb = text_col
+                    bp.space_after = Pt(12)
 
         if s.get("notes"):
             slide.notes_slide.notes_text_frame.text = s["notes"]

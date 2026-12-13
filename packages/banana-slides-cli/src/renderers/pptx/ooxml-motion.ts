@@ -78,7 +78,7 @@ export function buildTransitionXml(
         `<mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006">` +
         `<mc:Choice xmlns:p15="http://schemas.microsoft.com/office/powerpoint/2012/main" Requires="p15">` +
         `<p:transition spd="${spd}" xmlns:p14="http://schemas.microsoft.com/office/powerpoint/2010/main" p14:dur="${dur}">` +
-        `<p15:prstTrans prst="curtain"/>` +
+        `<p15:prstTrans prst="curtains"/>` +
         `</p:transition>` +
         `</mc:Choice>` +
         `<mc:Fallback><p:transition spd="${spd}"><p:fade/></p:transition></mc:Fallback>` +
@@ -255,8 +255,20 @@ export function injectMotionIntoSlideXml(
   slideXml: string,
   motion: ResolvedMotionConfig,
 ): string {
-  // Remove any pre-existing transition/timing blocks to keep injection idempotent
-  let cleaned = slideXml
+  // Split strictly at `</p:cSld>` so internal shape/table/chart `<p:extLst>` or
+  // `<mc:AlternateContent>` nodes inside `<p:cSld>` are never touched or misidentified
+  // as slide-level `<p:sld>` children.
+  const cSldCloseTag = '</p:cSld>';
+  const cSldCloseIdx = slideXml.indexOf(cSldCloseTag);
+  if (cSldCloseIdx === -1) {
+    throw new Error('Malformed slide XML: missing closing </p:cSld> tag.');
+  }
+
+  const head = slideXml.slice(0, cSldCloseIdx + cSldCloseTag.length);
+  let tail = slideXml.slice(cSldCloseIdx + cSldCloseTag.length);
+
+  // Remove any pre-existing slide-level transition/timing blocks to keep injection idempotent
+  tail = tail
     .replace(/<mc:AlternateContent\b[\s\S]*?<\/mc:AlternateContent>/g, '')
     .replace(/<p:transition\b[\s\S]*?<\/p:transition>/g, '')
     .replace(/<p:timing\b[\s\S]*?<\/p:timing>/g, '');
@@ -268,7 +280,7 @@ export function injectMotionIntoSlideXml(
   );
 
   // Animate foreground shapes only (skip Morph background/decorative parallax objects starting with `!!`)
-  const shapeRefs = extractSlideShapeRefs(cleaned);
+  const shapeRefs = extractSlideShapeRefs(head);
   const animatableIds = shapeRefs
     .filter((ref) => !ref.name.startsWith('!!') && !ref.name.startsWith('bg-'))
     .slice(0, 12)
@@ -286,19 +298,19 @@ export function injectMotionIntoSlideXml(
 
   const injection = `${transitionXml}${timingXml}`;
 
-  // Place strictly BEFORE `<p:extLst>` if present, otherwise strictly BEFORE `</p:sld>`.
-  const extLstIndex = cleaned.lastIndexOf('<p:extLst');
+  // Place strictly BEFORE slide-level `<p:extLst>` if present, otherwise strictly BEFORE `</p:sld>`.
+  const extLstIndex = tail.indexOf('<p:extLst');
   if (extLstIndex !== -1) {
-    cleaned = cleaned.slice(0, extLstIndex) + injection + cleaned.slice(extLstIndex);
+    tail = tail.slice(0, extLstIndex) + injection + tail.slice(extLstIndex);
   } else {
-    const closeIdx = cleaned.lastIndexOf('</p:sld>');
+    const closeIdx = tail.lastIndexOf('</p:sld>');
     if (closeIdx === -1) {
       throw new Error('Malformed slide XML: missing closing </p:sld> tag.');
     }
-    cleaned = cleaned.slice(0, closeIdx) + injection + cleaned.slice(closeIdx);
+    tail = tail.slice(0, closeIdx) + injection + tail.slice(closeIdx);
   }
 
-  return cleaned;
+  return head + tail;
 }
 
 /**

@@ -94,5 +94,53 @@ describe('HTML5 Presentation Renderer', () => {
     expect(html).not.toContain('<script>alert(1)</script>');
     expect(html).not.toContain('<img src=x onerror=alert(1)>');
     expect(html).toContain('&lt;script&gt;alert(1)&lt;/script&gt;');
+    // Overview grid must never use innerHTML to prevent DOM XSS via decoded textContent
+    expect(html).not.toContain('btn.innerHTML');
+  });
+
+  it('uses CSS translate for parallax (no transform collision), sanitizes CSS fonts/easing, and honors per-slide motion timing', () => {
+    const deck: DeckSpec = {
+      title: 'CSS & Per-Slide Timing Regression',
+      language: 'en',
+      aspectRatio: '16:9',
+      motion: 'minimalist',
+      theme: {
+        headingFont: 'Inter; }</style><script>evil()</script>',
+        bodyFont: 'Arial<>{}',
+      },
+      slides: [
+        {
+          layout: 'hero',
+          title: 'Hero',
+          motion: {
+            preset: 'cinema',
+            transitionDurationMs: 1450,
+            staggerMs: 210,
+            easing: 'ease-out; }</style><script>bad()</script>',
+          },
+        },
+        {
+          layout: 'chart',
+          title: 'All-Zero Donut',
+          chart: {
+            type: 'donut',
+            labels: ['A', 'B', 'C'],
+            series: [{ name: 'Empty', values: [0, 0, 0] }],
+          },
+        },
+      ],
+    };
+
+    const html = renderHtmlDeck(deck);
+    // Parallax uses individual CSS translate property (never collides with keyframe transform)
+    expect(html).toContain('.parallax-fg {\n  translate:');
+    // CSS/style breakout payloads stripped
+    expect(html).not.toContain('<script>evil()</script>');
+    expect(html).not.toContain('<script>bad()</script>');
+    // Per-slide CSS custom properties emitted on the slide section
+    expect(html).toContain('--transition-ms:1450ms;');
+    expect(html).toContain('--stagger-ms:210ms;');
+    // All-zero donut displays 0 in center, not 1
+    expect(html).toContain('>0</text>');
   });
 });

@@ -20,7 +20,7 @@
 - **18+ Curated Animation, Transition & Parallax Styles (+ Custom Prompt Synthesis):** Built-in styles spanning *Historical*, *Cartoon*, *Tech HUD*, *Academic*, *Science*, *Cinema*, *Lego*, *Minimalist*, *Cyberpunk*, *Botanical*, *Editorial*, *Origami*, *Retro Arcade*, *Luxury Gold*, *Blueprint*, *Comic Book*, *Watercolor*, and *Neo-Brutalist Swiss* — or pass any custom natural-language motion prompt.
 - **Dual High-Craft Renderers:**
   - **HTML5 Single-File Deck:** Zero external CDN dependencies, 16 CSS 3D transitions, 13 staggered element entrance animations, 4-layer pointer parallax, inline SVG charts, keyboard/touch controls, presenter notes (`N`), overview grid (`O`), and `prefers-reduced-motion`.
-  - **100% Editable Native PowerPoint (`.pptx`):** Native text boxes, shapes, tables, editable charts, speaker notes, PowerPoint Morph `!!layer` parallax objects, and strict ECMA-376 OOXML transitions (`p159:morph`, `p15:curtain`, `p15:pageCurlDouble`, `p14:prism`, `p14:flip`, plus `<mc:Fallback>`) and entrance animations.
+  - **100% Editable Native PowerPoint (`.pptx`):** Native text boxes, shapes, tables, editable charts, speaker notes, PowerPoint Morph `!!layer` parallax objects, and strict ECMA-376 OOXML transitions (`p159:morph`, `p15:curtains`, `p15:pageCurlDouble`, `p14:prism`, `p14:flip`, plus `<mc:Fallback>`) and entrance animations.
 - **Works Everywhere AI Chats Live:** Export tailored skill bundles & `.skill`/`.zip` archives for **ChatGPT** (Custom GPT + offline Python Code Interpreter helper), **Google Gemini** (Gems + Canvas), **Claude** (Claude Code + Claude.ai Artifacts + `.skill`), **Manus** (Linux VM + `.skill`), and **Universal Agents**.
 
 ---
@@ -139,10 +139,11 @@ const ds = synthesizeDesignSystem('Climate Tech Series A', {
 });
 
 // 3. Resolve a custom prompt into deterministic motion tokens
-const motion = resolveMotion('slow cinematic origami with deep parallax');
+const motionPrompt = 'slow cinematic origami with deep parallax';
+const motion = resolveMotion(motionPrompt);
 
 // 4. Build a DeckSpec into both HTML5 and native PPTX
-const deck = createStarterDeck({ topic: 'Climate Tech 2026', preset: motion.id });
+const deck = createStarterDeck({ topic: 'Climate Tech 2026', preset: motionPrompt });
 const html = renderHtmlDeck(deck);
 const pptxBuffer = await renderPptxDeck(deck);
 

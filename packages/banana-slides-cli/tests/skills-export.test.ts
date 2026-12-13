@@ -34,8 +34,14 @@ describe('AI Chat Platform Skill Exporter', () => {
 
     // ChatGPT includes offline Python Code Interpreter helper & catalog
     const chatgpt = byPlatform.get('chatgpt')!;
+    const helperPath = chatgpt.files.find((f) => f.endsWith('banana_pptx_helper.py'))!;
     expect(chatgpt.files.some((f) => f.endsWith('CHATGPT_INSTRUCTIONS.md'))).toBe(true);
-    expect(chatgpt.files.some((f) => f.endsWith('banana_pptx_helper.py'))).toBe(true);
+    expect(helperPath).toBeTruthy();
+    const helperPy = fs.readFileSync(helperPath, 'utf-8');
+    expect(helperPy).toContain('prst = "curtains"');
+    expect(helperPy).toContain('<p14:flip');
+    expect(helperPy).toContain('xml.find("</p:cSld>")');
+    expect(helperPy).toContain('layout == "table"');
     expect(chatgpt.zipPath && fs.existsSync(chatgpt.zipPath)).toBe(true);
 
     // Gemini includes Canvas single-file HTML guidance

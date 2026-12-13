@@ -107,54 +107,63 @@ export function findMotionPreset(idOrAlias: string): MotionPreset | undefined {
 }
 
 interface PromptSignalRule<T> {
+  /** Matched against accent-stripped, lowercased prompt text. */
   patterns: RegExp[];
+  /** Optional accented patterns matched against original lowercased prompt text (avoids Vietnamese homographs). */
+  rawPatterns?: RegExp[];
   label: string;
   value: T;
 }
 
 const TRANSITION_SIGNAL_RULES: PromptSignalRule<TransitionKind>[] = [
-  { patterns: [/\bmorph\b/, /bien hinh/, /seamless/], label: 'transition:morph', value: 'morph' },
-  { patterns: [/\bpage[\s-]?curl\b/, /lat trang/, /book/, /scroll/], label: 'transition:page-curl', value: 'page-curl' },
-  { patterns: [/\bcurtain\b/, /man nhung/, /rem san khau/, /theater/], label: 'transition:curtain', value: 'curtain' },
-  { patterns: [/\bcube\b/, /lap phuong/, /3d box/, /xoay 3d/], label: 'transition:cube-3d', value: 'cube-3d' },
-  { patterns: [/\bflip\b/, /lat the/, /3d flip/], label: 'transition:flip-3d', value: 'flip-3d' },
-  { patterns: [/\borigami\b/, /gap giay/, /fold/], label: 'transition:origami-fold', value: 'origami-fold' },
-  { patterns: [/\bglitch\b/, /nhieu/, /cyber/, /chromatic/], label: 'transition:glitch', value: 'glitch' },
-  { patterns: [/\bzoom\b/, /phong to/, /dolly/], label: 'transition:zoom', value: 'zoom' },
-  { patterns: [/\biris\b/, /khau do/, /spotlight/], label: 'transition:iris', value: 'iris' },
-  { patterns: [/\bslash\b/, /chem khung/, /diagonal/], label: 'transition:slash-panel', value: 'slash-panel' },
-  { patterns: [/\bpixel\b/, /8[\s-]?bit/, /arcade/], label: 'transition:pixel-wipe', value: 'pixel-wipe' },
-  { patterns: [/\bink\b/, /loang/, /watercolor/, /mau nuoc/], label: 'transition:ink-dissolve', value: 'ink-dissolve' },
-  { patterns: [/\bwipe\b/, /quet/], label: 'transition:wipe', value: 'wipe' },
-  { patterns: [/\bpush\b/, /day ngang/, /slide/], label: 'transition:push', value: 'push' },
-  { patterns: [/\bhard[\s-]?cut\b/, /cat nhanh/, /instant/], label: 'transition:hard-cut', value: 'hard-cut' },
-  { patterns: [/\bfade\b/, /mo dan/, /dissolve/], label: 'transition:fade', value: 'fade' },
+  { patterns: [/\bmorph\b/, /\bbien hinh\b/, /\bseamless\b/], label: 'transition:morph', value: 'morph' },
+  { patterns: [/\bpage[\s-]?curl\b/, /\blat trang\b/, /\bbook\b/, /\bancient scroll\b/, /\bparchment scroll\b/, /\bcuon giay\b/], label: 'transition:page-curl', value: 'page-curl' },
+  { patterns: [/\bcurtain\b/, /\bman nhung\b/, /\brem san khau\b/, /\bman rap\b/, /\btheater\b/], label: 'transition:curtain', value: 'curtain' },
+  { patterns: [/\bcube\b/, /\blap phuong\b/, /\b3d box\b/, /\bxoay 3d\b/], label: 'transition:cube-3d', value: 'cube-3d' },
+  { patterns: [/\bflip\b/, /\blat the\b/, /\b3d flip\b/], label: 'transition:flip-3d', value: 'flip-3d' },
+  { patterns: [/\borigami\b/, /\bgap giay\b/, /\bfold\b/], label: 'transition:origami-fold', value: 'origami-fold' },
+  { patterns: [/\bglitch\b/, /\bnhieu song\b/, /\bcyber\b/, /\bchromatic\b/], rawPatterns: [/nhiễu/], label: 'transition:glitch', value: 'glitch' },
+  { patterns: [/\bzoom\b/, /\bphong to\b/, /\bdolly\b/], label: 'transition:zoom', value: 'zoom' },
+  { patterns: [/\biris\b/, /\bkhau do\b/, /\bspotlight\b/], label: 'transition:iris', value: 'iris' },
+  { patterns: [/\bslash\b/, /\bchem khung\b/, /\bdiagonal\b/], label: 'transition:slash-panel', value: 'slash-panel' },
+  { patterns: [/\bpixel\b/, /\b8[\s-]?bit\b/, /\barcade\b/], label: 'transition:pixel-wipe', value: 'pixel-wipe' },
+  { patterns: [/\bink\b/, /\bloang\b/, /\bwatercolor\b/, /\bmau nuoc\b/], label: 'transition:ink-dissolve', value: 'ink-dissolve' },
+  { patterns: [/\bwipe\b/, /\bquet ngang\b/, /\bquet canh\b/], rawPatterns: [/\bquét\b/], label: 'transition:wipe', value: 'wipe' },
+  { patterns: [/\bpush\b/, /\bday ngang\b/, /\bslide[\s-]?(in|left|right|push)\b/], label: 'transition:push', value: 'push' },
+  { patterns: [/\bhard[\s-]?cut\b/, /\bcat nhanh\b/, /\binstant\b/], label: 'transition:hard-cut', value: 'hard-cut' },
+  { patterns: [/\bfade\b/, /\bmo dan\b/, /\bdissolve\b/], label: 'transition:fade', value: 'fade' },
 ];
 
 const ANIMATION_SIGNAL_RULES: PromptSignalRule<ElementAnimationKind>[] = [
-  { patterns: [/\bbounce\b/, /nay/, /elastic/, /spring/, /cartoon/], label: 'anim:bounce-pop', value: 'bounce-pop' },
-  { patterns: [/\bbrick\b/, /\blego\b/, /lap ghep/, /snap/], label: 'anim:brick-snap', value: 'brick-snap' },
-  { patterns: [/\borbit/, /quy dao/, /planet/, /space/, /vu tru/], label: 'anim:orbital-float', value: 'orbital-float' },
-  { patterns: [/\btypewriter\b/, /\bscan\b/, /danh may/, /terminal/, /hud/], label: 'anim:type-scan', value: 'type-scan' },
-  { patterns: [/\bslam\b/, /impact/, /manh me/, /punchy/], label: 'anim:impact-slam', value: 'impact-slam' },
-  { patterns: [/\bdraft\b/, /blueprint/, /ve net/, /cad/], label: 'anim:draft-draw', value: 'draft-draw' },
-  { patterns: [/\bpixel\b/, /8[\s-]?bit/], label: 'anim:pixel-step', value: 'pixel-step' },
-  { patterns: [/\bkinetic\b/, /editorial/, /magazine/], label: 'anim:kinetic-reveal', value: 'kinetic-reveal' },
-  { patterns: [/\bvelvet\b/, /luxury/, /cinematic/, /dramatic/, /sang trong/], label: 'anim:velvet-rise', value: 'velvet-rise' },
-  { patterns: [/\bglide\b/, /truot nhe/, /minimal/], label: 'anim:slide-glide', value: 'slide-glide' },
+  { patterns: [/\bbounce\b/, /\bnay bat\b/, /\bdan hoi\b/, /\belastic\b/, /\bspring\b/, /\bcartoon\b/, /\bhoat hinh\b/], rawPatterns: [/\bnảy\b/], label: 'anim:bounce-pop', value: 'bounce-pop' },
+  { patterns: [/\bbrick\b/, /\blego\b/, /\blap ghep\b/, /\bsnap\b/], label: 'anim:brick-snap', value: 'brick-snap' },
+  { patterns: [/\borbit/, /\bquy dao\b/, /\bplanet\b/, /\bspace\b/, /\bvu tru\b/], label: 'anim:orbital-float', value: 'orbital-float' },
+  { patterns: [/\btypewriter\b/, /\bscan\b/, /\bdanh may\b/, /\bterminal\b/, /\bhud\b/], label: 'anim:type-scan', value: 'type-scan' },
+  { patterns: [/\bslam\b/, /\bimpact\b/, /\bmanh me\b/, /\bpunchy\b/], label: 'anim:impact-slam', value: 'impact-slam' },
+  { patterns: [/\bdraft\b/, /\bblueprint\b/, /\bve net\b/, /\bcad\b/], label: 'anim:draft-draw', value: 'draft-draw' },
+  { patterns: [/\bpixel\b/, /\b8[\s-]?bit\b/], label: 'anim:pixel-step', value: 'pixel-step' },
+  { patterns: [/\bkinetic\b/, /\beditorial\b/, /\bmagazine\b/], label: 'anim:kinetic-reveal', value: 'kinetic-reveal' },
+  { patterns: [/\bvelvet\b/, /\bluxury\b/, /\bcinematic\b/, /\bdramatic\b/, /\bsang trong\b/], label: 'anim:velvet-rise', value: 'velvet-rise' },
+  { patterns: [/\bglide\b/, /\btruot nhe\b/, /\bminimal\b/], label: 'anim:slide-glide', value: 'slide-glide' },
 ];
 
 const PARALLAX_STYLE_RULES: PromptSignalRule<ParallaxStyleKind>[] = [
-  { patterns: [/no parallax/, /flat/, /khong parallax/, /static/, /phang/], label: 'parallax:none', value: 'none' },
-  { patterns: [/orbit/, /space/, /vu tru/, /cosmos/, /galaxy/], label: 'parallax:orbital', value: 'orbital' },
-  { patterns: [/lego/, /voxel/, /block/, /khoi/], label: 'parallax:stepped-blocks', value: 'stepped-blocks' },
-  { patterns: [/arcade/, /side[\s-]?scroll/, /game/, /cartoon/], label: 'parallax:side-scroller', value: 'side-scroller' },
-  { patterns: [/archival/, /history/, /lich su/, /documentary/, /ken burns/], label: 'parallax:archival-pan', value: 'archival-pan' },
-  { patterns: [/botanical/, /nature/, /leaf/, /wind/, /thien nhien/], label: 'parallax:botanical-sway', value: 'botanical-sway' },
-  { patterns: [/blueprint/, /cad/, /grid/, /ky thuat/], label: 'parallax:blueprint-grid', value: 'blueprint-grid' },
-  { patterns: [/3d/, /deep/, /hologram/, /chieu sau manh/, /heavy parallax/], label: 'parallax:deep-3d', value: 'deep-3d' },
-  { patterns: [/cinema/, /dolly/, /film/, /phim/], label: 'parallax:cinematic', value: 'cinematic' },
+  { patterns: [/\bno parallax\b/, /\bflat\b/, /\bkhong parallax\b/, /\bstatic\b/, /\bphang\b/], label: 'parallax:none', value: 'none' },
+  { patterns: [/\borbit/, /\bspace\b/, /\bvu tru\b/, /\bcosmos\b/, /\bgalaxy\b/], label: 'parallax:orbital', value: 'orbital' },
+  { patterns: [/\blego\b/, /\bvoxel\b/, /\bblock\b/, /\blap khoi\b/, /\bxep khoi\b/, /\bkhoi gach\b/], label: 'parallax:stepped-blocks', value: 'stepped-blocks' },
+  { patterns: [/\barcade\b/, /\bside[\s-]?scroll/, /\bgame\b/, /\bcartoon\b/], label: 'parallax:side-scroller', value: 'side-scroller' },
+  { patterns: [/\barchival\b/, /\bhistory\b/, /\blich su\b/, /\bdocumentary\b/, /\bken burns\b/], label: 'parallax:archival-pan', value: 'archival-pan' },
+  { patterns: [/\bbotanical\b/, /\bnature\b/, /\bleaf\b/, /\bwind\b/, /\bthien nhien\b/], label: 'parallax:botanical-sway', value: 'botanical-sway' },
+  { patterns: [/\bblueprint\b/, /\bcad\b/, /\bgrid\b/, /\bky thuat\b/], label: 'parallax:blueprint-grid', value: 'blueprint-grid' },
+  { patterns: [/\b3d\b/, /\bdeep\b/, /\bhologram\b/, /\bchieu sau manh\b/, /\bheavy parallax\b/], label: 'parallax:deep-3d', value: 'deep-3d' },
+  { patterns: [/\bcinema\b/, /\bdien anh\b/, /\bdolly\b/, /\bfilm\b/, /\bphim\b/], label: 'parallax:cinematic', value: 'cinematic' },
 ];
+
+function ruleMatches(rule: PromptSignalRule<unknown>, norm: string, rawLower: string): boolean {
+  if (rule.patterns.some((re) => re.test(norm))) return true;
+  if (rule.rawPatterns?.some((re) => re.test(rawLower))) return true;
+  return false;
+}
 
 function scoreBasePresetFromPrompt(normPrompt: string): { preset: MotionPreset; score: number } {
   let bestPreset = MOTION_PRESETS.find((p) => p.id === 'minimalist') ?? MOTION_PRESETS[0]!;
@@ -296,6 +305,7 @@ export function resolveMotion(
 
 function synthesizeFromPrompt(prompt: string, explicitBaseId?: string): ResolvedMotionConfig {
   const norm = normalizeText(prompt);
+  const rawLower = prompt.toLowerCase();
   const explicitBase = explicitBaseId ? findMotionPreset(explicitBaseId) : undefined;
   const scored = scoreBasePresetFromPrompt(norm);
   const basePreset = explicitBase ?? scored.preset;
@@ -313,7 +323,7 @@ function synthesizeFromPrompt(prompt: string, explicitBaseId?: string): Resolved
   };
 
   for (const rule of TRANSITION_SIGNAL_RULES) {
-    if (rule.patterns.some((re) => re.test(norm))) {
+    if (ruleMatches(rule, norm, rawLower)) {
       result.transition = rule.value;
       result.pptxTransition = mapTransitionToPptx(rule.value);
       result.matchedSignals.push(rule.label);
@@ -322,7 +332,7 @@ function synthesizeFromPrompt(prompt: string, explicitBaseId?: string): Resolved
   }
 
   for (const rule of ANIMATION_SIGNAL_RULES) {
-    if (rule.patterns.some((re) => re.test(norm))) {
+    if (ruleMatches(rule, norm, rawLower)) {
       result.elementAnimation = rule.value;
       result.pptxEntrance = mapElementAnimationToPptx(rule.value);
       result.matchedSignals.push(rule.label);
@@ -331,7 +341,7 @@ function synthesizeFromPrompt(prompt: string, explicitBaseId?: string): Resolved
   }
 
   for (const rule of PARALLAX_STYLE_RULES) {
-    if (rule.patterns.some((re) => re.test(norm))) {
+    if (ruleMatches(rule, norm, rawLower)) {
       result.parallax.style = rule.value;
       result.parallax.enabled = rule.value !== 'none';
       if (rule.value === 'none') {
@@ -343,8 +353,11 @@ function synthesizeFromPrompt(prompt: string, explicitBaseId?: string): Resolved
     }
   }
 
-  // Tempo modifiers
-  if (/\b(slow|cham|dramatic|epic|calm|dreamy|muot cham)\b/.test(norm)) {
+  // Tempo modifiers (match accented "chậm" cleanly so "chạm"/"chấm" don't false-trigger)
+  if (
+    /\b(slow|dramatic|epic|calm|dreamy|muot cham|cham rai)\b/.test(norm) ||
+    /\bchậm\b/.test(rawLower)
+  ) {
     result.transitionDurationMs = Math.min(1800, Math.round(result.transitionDurationMs * 1.35));
     result.elementDurationMs = Math.min(1400, Math.round(result.elementDurationMs * 1.3));
     result.staggerMs = Math.min(240, Math.round(result.staggerMs * 1.25));

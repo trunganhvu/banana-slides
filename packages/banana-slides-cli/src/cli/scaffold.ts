@@ -19,8 +19,10 @@ export function createStarterDeck(options: StarterDeckOptions = {}): DeckSpec {
     (language === 'vi'
       ? 'Trình diễn công nghệ & Thiết kế hiện đại'
       : 'Next-Gen Presentation Architecture');
-  const motion = resolveMotion(options.preset ?? 'tech');
-  const ds = synthesizeDesignSystem(topic, { slides: 6, motion: motion.id });
+  const motionInput = options.preset?.trim() || 'tech';
+  const motion = resolveMotion(motionInput);
+  const deckMotionValue = motion.source === 'preset' ? motion.id : motionInput;
+  const ds = synthesizeDesignSystem(topic, { slides: 6, motion: deckMotionValue });
 
   if (language === 'vi') {
     return {
@@ -29,7 +31,7 @@ export function createStarterDeck(options: StarterDeckOptions = {}): DeckSpec {
       author: 'banana-slides-cli',
       language: 'vi',
       aspectRatio: '16:9',
-      motion: motion.id,
+      motion: deckMotionValue,
       theme: {
         background: ds.palette.background,
         surface: ds.palette.surface,
@@ -120,7 +122,7 @@ export function createStarterDeck(options: StarterDeckOptions = {}): DeckSpec {
     author: 'banana-slides-cli',
     language: 'en',
     aspectRatio: '16:9',
-    motion: motion.id,
+    motion: deckMotionValue,
     theme: {
       background: ds.palette.background,
       surface: ds.palette.surface,

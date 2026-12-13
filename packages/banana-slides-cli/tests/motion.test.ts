@@ -5,6 +5,7 @@ import {
   listMotionPresets,
   resolveMotion,
 } from '../src/motion/index.js';
+import { createStarterDeck } from '../src/cli/scaffold.js';
 
 describe('Motion, Transition, Animation & Parallax Engine', () => {
   it('provides at least 18 curated presets covering all requested domains', () => {
@@ -80,5 +81,28 @@ describe('Motion, Transition, Animation & Parallax Engine', () => {
     expect(resolveMotion(undefined).id).toBe('minimalist');
     expect(resolveMotion(null).id).toBe('minimalist');
     expect(resolveMotion('   ').id).toBe('minimalist');
+  });
+
+  it('does not false-trigger on Vietnamese homographs (nhiều/này/khởi nghiệp) or English "slide"/"side-scrolling"', () => {
+    const viStartup = resolveMotion('slide này có nhiều hiệu ứng đẹp cho dự án khởi nghiệp');
+    expect(viStartup.transition).not.toBe('glitch');
+    expect(viStartup.transition).not.toBe('push');
+    expect(viStartup.elementAnimation).not.toBe('bounce-pop');
+    expect(viStartup.parallax.style).not.toBe('stepped-blocks');
+
+    const enMinimal = resolveMotion('minimalist slide deck with calm feel');
+    expect(enMinimal.transition).toBe('fade');
+
+    const enArcade = resolveMotion('side-scrolling retro arcade pixel game');
+    expect(enArcade.transition).toBe('pixel-wipe');
+    expect(enArcade.parallax.style).toBe('side-scroller');
+
+    // createStarterDeck preserves custom motion prompt string rather than degrading to 'custom-*'
+    const customPrompt = 'slow cinematic origami with heavy parallax';
+    const deck = createStarterDeck({ topic: 'Test', preset: customPrompt });
+    expect(deck.motion).toBe(customPrompt);
+    const reResolved = resolveMotion(deck.motion);
+    expect(reResolved.matchedSignals).toContain('tempo:slow');
+    expect(reResolved.parallax.intensity).toBeGreaterThanOrEqual(0.85);
   });
 });

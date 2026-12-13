@@ -4,7 +4,7 @@ import type { DeckSpec, SlideSpec } from '../../types/deck.js';
 import { DeckSpecSchema } from '../../types/deck.js';
 import type { ResolvedMotionConfig } from '../../types/motion.js';
 import { escapeHtml, renderChartSvg } from './chart-svg.js';
-import { buildMotionCss } from './motion-css.js';
+import { buildMotionCss, sanitizeCssValue } from './motion-css.js';
 
 export interface RenderHtmlOptions {
   /** Override deck-wide motion preset or natural-language motion prompt. */
@@ -160,12 +160,16 @@ function renderSlideBody(
 
     case 'table': {
       const table = slide.table;
+      const colCount = table?.headers.length ?? 0;
       const head = table
         ? `<thead><tr>${table.headers.map((h) => `<th>${escapeHtml(h)}</th>`).join('')}</tr></thead>`
         : '';
       const body = table
         ? `<tbody>${table.rows
-            .map((r) => `<tr>${r.map((cell) => `<td>${escapeHtml(cell)}</td>`).join('')}</tr>`)
+            .map(
+              (r) =>
+                `<tr>${Array.from({ length: colCount }, (_, cIdx) => `<td>${escapeHtml(r[cIdx] ?? '')}</td>`).join('')}</tr>`,
+            )
             .join('')}</tbody>`
         : '';
       return `${renderHeader(slide)}<div class="card table-wrap anim-item parallax-fg" style="${nextStagger()}"><table class="data-table">${head}${body}</table></div>`;
@@ -220,15 +224,21 @@ export function renderHtmlDeck(
   const theme = resolveDeckTheme(deck, deckMotion);
   const motionCss = buildMotionCss(deckMotion);
 
+  const safeHeadingFont = sanitizeCssValue(theme.headingFont, 'system-ui, sans-serif');
+  const safeBodyFont = sanitizeCssValue(theme.bodyFont, 'system-ui, sans-serif');
+
   const slidesMarkup = deck.slides
     .map((slide, index) => {
       const slideMotion = slide.motion ? resolveMotion(slide.motion) : deckMotion;
       const body = renderSlideBody(slide, theme);
       const activeClass = index === 0 ? 'is-active' : 'is-next';
       const notesAttr = slide.notes ? escapeHtml(slide.notes) : '';
+      const slideMotionStyle = slide.motion
+        ? ` style="--transition-ms:${slideMotion.transitionDurationMs}ms;--element-ms:${slideMotion.elementDurationMs}ms;--stagger-ms:${slideMotion.staggerMs}ms;--ease-motion:${escapeHtml(sanitizeCssValue(slideMotion.easing, 'cubic-bezier(0.22, 1, 0.36, 1)'))};"`
+        : '';
 
       return `<section
-        class="slide ${activeClass}"
+        class="slide ${activeClass}"${slideMotionStyle}
         data-index="${index}"
         data-layout="${escapeHtml(slide.layout)}"
         data-transition="${escapeHtml(slideMotion.transition)}"
@@ -269,8 +279,8 @@ export function renderHtmlDeck(
       --accent: ${escapeHtml(theme.accent)};
       --text: ${escapeHtml(theme.text)};
       --muted: ${escapeHtml(theme.muted)};
-      --font-heading: ${theme.headingFont};
-      --font-body: ${theme.bodyFont};
+      --font-heading: ${safeHeadingFont};
+      --font-body: ${safeBodyFont};
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -606,6 +616,7 @@ export function renderHtmlDeck(
       const parallaxIntensity = ${deckMotion.parallax.enabled ? deckMotion.parallax.intensity : 0};
       const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       let current = 0;
+      let targetX = 0, targetY = 0, curX = 0, curY = 0;
 
       function updateSlides(nextIdx) {
         current = Math.max(0, Math.min(slides.length - 1, nextIdx));
@@ -621,20 +632,27 @@ export function renderHtmlDeck(
         const notes = slides[current].getAttribute('data-notes') || 'No speaker notes for this slide.';
         notesDrawer.textContent = 'Notes: ' + notes;
         if (!prefersReducedMotion && parallaxIntensity > 0) {
+          targetX = 0; targetY = 0; curX = 0; curY = 0;
           stage.style.setProperty('--px', '0px');
           stage.style.setProperty('--py', '0px');
         }
       }
 
       function buildOverview() {
-        overviewGrid.innerHTML = '';
+        overviewGrid.textContent = '';
         slides.forEach((slide, i) => {
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'overview-item' + (i === current ? ' current' : '');
           const heading = slide.querySelector('h1, h2');
-          btn.innerHTML = '<div style="font-size:12px;opacity:0.7;margin-bottom:6px;">Slide ' + (i + 1) + '</div>' +
-            '<div style="font-weight:700;">' + (heading ? heading.textContent : 'Slide ' + (i + 1)) + '</div>';
+          const numDiv = document.createElement('div');
+          numDiv.style.cssText = 'font-size:12px;opacity:0.7;margin-bottom:6px;';
+          numDiv.textContent = 'Slide ' + (i + 1);
+          const titleDiv = document.createElement('div');
+          titleDiv.style.fontWeight = '700';
+          titleDiv.textContent = heading ? (heading.textContent || 'Slide ' + (i + 1)) : 'Slide ' + (i + 1);
+          btn.appendChild(numDiv);
+          btn.appendChild(titleDiv);
           btn.addEventListener('click', () => {
             updateSlides(i);
             overviewModal.classList.remove('open');
@@ -680,7 +698,6 @@ export function renderHtmlDeck(
 
       // Multi-layer pointer parallax
       if (!prefersReducedMotion && parallaxIntensity > 0) {
-        let targetX = 0, targetY = 0, curX = 0, curY = 0;
         const maxShift = 28 * parallaxIntensity;
         window.addEventListener('pointermove', (e) => {
           const nx = (e.clientX / window.innerWidth) - 0.5;

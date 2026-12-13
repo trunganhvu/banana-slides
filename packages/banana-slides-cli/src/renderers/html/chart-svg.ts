@@ -35,6 +35,12 @@ export function renderChartSvg(
   return renderBarChart(chart, colors, palette);
 }
 
+function safeSvgColor(color: string | undefined, fallback: string): string {
+  if (!color) return fallback;
+  const trimmed = color.trim();
+  return /^#[0-9a-fA-F]{3,8}$/.test(trimmed) ? trimmed : fallback;
+}
+
 function renderBarChart(
   chart: ChartSpec,
   colors: string[],
@@ -46,9 +52,11 @@ function renderBarChart(
   const plotW = width - pad.left - pad.right;
   const plotH = height - pad.top - pad.bottom;
 
-  const allVals = chart.series.flatMap((s) => s.values);
-  const maxVal = Math.max(1, ...allVals.map((v) => Math.max(0, v)));
   const groupCount = chart.labels.length;
+  const allVals = chart.series.flatMap((s) =>
+    chart.labels.map((_, idx) => Math.max(0, s.values[idx] ?? 0)),
+  );
+  const maxVal = Math.max(1, ...allVals);
   const seriesCount = chart.series.length;
   const groupW = plotW / Math.max(1, groupCount);
   const barW = Math.max(10, Math.min(44, (groupW * 0.72) / Math.max(1, seriesCount)));
@@ -71,12 +79,15 @@ function renderBarChart(
 
     chart.series.forEach((series, sIdx) => {
       const val = Math.max(0, series.values[gIdx] ?? 0);
-      const h = (val / maxVal) * plotH;
+      const rawH = (val / maxVal) * plotH;
+      const drawH = val > 0 ? Math.max(2, rawH) : 0;
       const x = startX + sIdx * (barW + 4);
-      const y = pad.top + plotH - h;
-      const fill = series.color || colors[sIdx % colors.length]!;
+      const y = pad.top + plotH - drawH;
+      const fill = safeSvgColor(series.color, colors[sIdx % colors.length]!);
       bars.push(
-        `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(2, h).toFixed(1)}" rx="6" fill="${escapeHtml(fill)}"/>` +
+        (drawH > 0
+          ? `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${drawH.toFixed(1)}" rx="6" fill="${escapeHtml(fill)}"/>`
+          : '') +
           `<text x="${(x + barW / 2).toFixed(1)}" y="${(y - 6).toFixed(1)}" text-anchor="middle" fill="${palette.text}" font-size="11" font-weight="600">${val}</text>`,
       );
     });
@@ -109,7 +120,9 @@ function renderLineChart(
   const plotW = width - pad.left - pad.right;
   const plotH = height - pad.top - pad.bottom;
 
-  const allVals = chart.series.flatMap((s) => s.values);
+  const allVals = chart.series.flatMap((s) =>
+    chart.labels.map((_, idx) => s.values[idx] ?? 0),
+  );
   const maxVal = Math.max(1, ...allVals);
   const minVal = Math.min(0, ...allVals);
   const span = Math.max(1, maxVal - minVal);
@@ -134,7 +147,7 @@ function renderLineChart(
 
   const paths = chart.series
     .map((series, sIdx) => {
-      const stroke = series.color || colors[sIdx % colors.length]!;
+      const stroke = safeSvgColor(series.color, colors[sIdx % colors.length]!);
       const pts = chart.labels.map((_, idx) => {
         const val = series.values[idx] ?? 0;
         const x = pad.left + (chart.labels.length > 1 ? idx * stepX : plotW / 2);
@@ -169,17 +182,27 @@ function renderPieOrDonut(
   colors: string[],
   palette: { text: string; muted: string; surface: string },
 ): string {
-  const values = chart.series[0]?.values ?? [];
-  const total = values.reduce((acc, v) => acc + Math.max(0, v), 0) || 1;
+  const rawSeriesValues = chart.series[0]?.values ?? [];
+  const alignedValues = chart.labels.map((_, idx) => Math.max(0, rawSeriesValues[idx] ?? 0));
+  const rawTotal = alignedValues.reduce((acc, v) => acc + v, 0);
+  const safeTotal = rawTotal > 0 ? rawTotal : 1;
+  const legendStep = chart.labels.length > 7 ? 26 : 34;
+  const legendStartY = chart.labels.length > 7 ? 38 : 58;
+  const svgHeight = Math.max(320, legendStartY + chart.labels.length * legendStep + 18);
   const cx = 180;
-  const cy = 160;
+  const cy = Math.round(svgHeight / 2);
   const r = 120;
   let angle = -Math.PI / 2;
 
+  const emptyRing =
+    rawTotal === 0
+      ? `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${escapeHtml(palette.muted)}" fill-opacity="0.22"/>`
+      : '';
+
   const slices = chart.labels
     .map((label, idx) => {
-      const val = Math.max(0, values[idx] ?? 0);
-      const frac = val / total;
+      const val = alignedValues[idx] ?? 0;
+      const frac = rawTotal > 0 ? val / safeTotal : 0;
       const nextAngle = angle + frac * Math.PI * 2;
       const x1 = cx + r * Math.cos(angle);
       const y1 = cy + r * Math.sin(angle);
@@ -191,11 +214,13 @@ function renderPieOrDonut(
       angle = nextAngle;
 
       const slicePath =
-        frac >= 0.999
-          ? `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${escapeHtml(fill)}"/>`
-          : `<path d="M ${cx} ${cy} L ${x1.toFixed(1)} ${y1.toFixed(1)} A ${r} ${r} 0 ${largeArc} 1 ${x2.toFixed(1)} ${y2.toFixed(1)} Z" fill="${escapeHtml(fill)}"/>`;
+        frac <= 0
+          ? ''
+          : frac >= 0.999
+            ? `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${escapeHtml(fill)}"/>`
+            : `<path d="M ${cx} ${cy} L ${x1.toFixed(1)} ${y1.toFixed(1)} A ${r} ${r} 0 ${largeArc} 1 ${x2.toFixed(1)} ${y2.toFixed(1)} Z" fill="${escapeHtml(fill)}"/>`;
 
-      const legendY = 58 + idx * 34;
+      const legendY = legendStartY + idx * legendStep;
       const legendRow =
         `<rect x="360" y="${legendY - 12}" width="14" height="14" rx="4" fill="${escapeHtml(fill)}"/>` +
         `<text x="384" y="${legendY}" fill="${palette.text}" font-size="14" font-weight="600">${escapeHtml(label)}</text>` +
@@ -208,12 +233,13 @@ function renderPieOrDonut(
   const hole =
     chart.type === 'donut'
       ? `<circle cx="${cx}" cy="${cy}" r="62" fill="${escapeHtml(palette.surface)}"/>` +
-        `<text x="${cx}" y="${cy + 6}" text-anchor="middle" fill="${palette.text}" font-size="22" font-weight="700">${total}</text>`
+        `<text x="${cx}" y="${cy + 6}" text-anchor="middle" fill="${palette.text}" font-size="22" font-weight="700">${rawTotal}</text>`
       : '';
 
   return `<div class="chart-frame">
     ${chart.title ? `<div class="chart-title">${escapeHtml(chart.title)}</div>` : ''}
-    <svg viewBox="0 0 680 320" class="chart-svg" role="img" aria-label="${escapeHtml(chart.title || 'Pie chart')}">
+    <svg viewBox="0 0 680 ${svgHeight}" class="chart-svg" role="img" aria-label="${escapeHtml(chart.title || 'Pie chart')}">
+      ${emptyRing}
       ${slices}
       ${hole}
     </svg>
@@ -224,7 +250,7 @@ function renderLegend(chart: ChartSpec, colors: string[], textColor: string): st
   if (chart.series.length <= 1) return '';
   const items = chart.series
     .map((s, idx) => {
-      const fill = s.color || colors[idx % colors.length]!;
+      const fill = safeSvgColor(s.color, colors[idx % colors.length]!);
       return `<span class="chart-legend-item"><i style="background:${escapeHtml(fill)}"></i><span style="color:${escapeHtml(textColor)}">${escapeHtml(s.name)}</span></span>`;
     })
     .join('');

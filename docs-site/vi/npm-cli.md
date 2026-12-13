@@ -1,6 +1,22 @@
 ---
 title: "banana-slides-cli (Gói npm, CLI & AI Chat Skills)"
 description: "Cài đặt banana-slides-cli từ npm để tạo slide HTML5 và PowerPoint (.pptx) gốc chỉnh sửa 100% giàu hiệu ứng hoạt ảnh, đổi cảnh, parallax với trọn bộ tri thức UI/UX Pro Max cho CLI, TypeScript SDK, ChatGPT, Gemini, Claude và Manus."
+head:
+  - - link
+    - rel: alternate
+      hreflang: vi
+      href: https://docs.bananaslides.app/vi/npm-cli
+  - - link
+    - rel: alternate
+      hreflang: en
+      href: https://docs.bananaslides.app/npm-cli
+  - - link
+    - rel: alternate
+      hreflang: x-default
+      href: https://docs.bananaslides.app/npm-cli
+  - - script
+    - type: application/ld+json
+    - '{"@context":"https://schema.org","@type":"SoftwareApplication","name":"banana-slides-cli","inLanguage":"vi","applicationCategory":"DeveloperApplication","operatingSystem":"Windows, macOS, Linux","softwareVersion":"1.0.0","license":"https://opensource.org/licenses/MIT","url":"https://docs.bananaslides.app/vi/npm-cli","codeRepository":"https://github.com/trunganhvu/banana-slides","description":"Bộ công cụ CLI, thư viện TypeScript SDK và AI Chat Skill tạo slide HTML5 và PowerPoint (.pptx) gốc giàu hiệu ứng hoạt ảnh, chuyển cảnh và parallax với trọn bộ tri thức UI/UX Pro Max.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}'
 ---
 
 # `banana-slides-cli` — Bộ công cụ CLI, Thư viện npm & AI Chat Skill
@@ -15,7 +31,7 @@ description: "Cài đặt banana-slides-cli từ npm để tạo slide HTML5 và
 - **Trọn bộ tri thức UI/UX Pro Max:** Đóng gói đầy đủ **52 bộ dữ liệu CSV** (13 bộ cốt lõi UI/UX, 8 bộ chiến lược/bố cục/biểu đồ/copywriting cho slide, 8 bộ nhận diện thương hiệu CIP/logo/icon, và 23 stack công nghệ) cùng **5 cẩm nang slide Markdown**, hỗ trợ tìm kiếm BM25 ngoại tuyến bằng cả **Tiếng Việt** và **Tiếng Anh**.
 - **18+ phong cách hoạt ảnh, chuyển cảnh & Parallax (+ Prompt tùy biến):** Đầy đủ các chủ đề *Lịch sử*, *Hoạt hình*, *Công nghệ*, *Học thuật*, *Khoa học*, *Phim ảnh*, *Lego*, *Tối giản*, *Cyberpunk*, *Thiên nhiên*, *Tạp chí*, *Origami*, *Retro 8-Bit*, *Sang trọng*, *Bản vẽ CAD*, *Truyện tranh*, *Màu nước*, *Neo-Brutalist Swiss* — hoặc tự mô tả phong cách riêng ngay trong prompt.
 - **Slide HTML5 độc lập một tệp duy nhất:** Không phụ thuộc CDN bên ngoài, 16 hiệu ứng chuyển cảnh 3D CSS, 13 hoạt ảnh xuất hiện theo nhịp stagger, parallax 4 tầng theo chuột, biểu đồ SVG sắc nét, điều khiển bàn phím/cảm ứng, ghi chú thuyết trình (`N`), lưới tổng quan (`O`) và tôn trọng `prefers-reduced-motion`.
-- **PowerPoint (`.pptx`) gốc chỉnh sửa 100%:** Hộp văn bản, khối hình, bảng, biểu đồ PowerPoint gốc, ghi chú thuyết trình, lớp parallax Morph (`!!layer`), chuyển cảnh OOXML chuẩn ECMA-376 (`p159:morph`, `p15:curtain`, `p15:pageCurlDouble`, `p14:prism`, `p14:flip` kèm `<mc:Fallback>` an toàn) và hoạt ảnh xuất hiện từng khối.
+- **PowerPoint (`.pptx`) gốc chỉnh sửa 100%:** Hộp văn bản, khối hình, bảng, biểu đồ PowerPoint gốc, ghi chú thuyết trình, lớp parallax Morph (`!!layer`), chuyển cảnh OOXML chuẩn ECMA-376 (`p159:morph`, `p15:curtains`, `p15:pageCurlDouble`, `p14:prism`, `p14:flip` kèm `<mc:Fallback>` an toàn) và hoạt ảnh xuất hiện từng khối.
 - **Xuất Skill cho mọi AI Chat phổ biến:** Một lệnh duy nhất tạo trọn bộ hướng dẫn, catalog và gói `.skill`/`.zip` tối ưu riêng cho **ChatGPT**, **Google Gemini**, **Claude**, **Manus** và **Universal Agents**.
 
 ---

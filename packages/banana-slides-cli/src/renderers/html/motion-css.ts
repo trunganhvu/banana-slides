@@ -1,11 +1,20 @@
 import type { ResolvedMotionConfig } from '../../types/motion.js';
 
 /**
+ * Strips characters that could break out of a CSS declaration or `<style>` block.
+ */
+export function sanitizeCssValue(value: string, fallback: string): string {
+  const cleaned = value.replace(/[<>;{}\r\n]/g, '').trim();
+  return cleaned.length > 0 ? cleaned : fallback;
+}
+
+/**
  * Generates CSS transitions, 3D stage perspective animations, element entrance
  * keyframes, backdrop textures, and multi-layer parallax styles for HTML5 decks.
  */
 export function buildMotionCss(motion: ResolvedMotionConfig): string {
   const { visualAtmosphere: atm } = motion;
+  const safeEasing = sanitizeCssValue(motion.easing, 'cubic-bezier(0.22, 1, 0.36, 1)');
 
   const shadowRule = (() => {
     switch (atm.shadowStyle) {
@@ -60,35 +69,37 @@ export function buildMotionCss(motion: ResolvedMotionConfig): string {
   --transition-ms: ${motion.transitionDurationMs}ms;
   --element-ms: ${motion.elementDurationMs}ms;
   --stagger-ms: ${motion.staggerMs}ms;
-  --ease-motion: ${motion.easing};
+  --ease-motion: ${safeEasing};
   --card-radius: ${atm.borderRadiusPx}px;
   --card-shadow: ${shadowRule};
   --parallax-intensity: ${motion.parallax.enabled ? motion.parallax.intensity : 0};
 }
 
+/* Use individual CSS 'translate' property for pointer parallax so it composes
+   independently from keyframe 'transform' animations (no fill-mode collision). */
 .backdrop-layer {
   position: absolute;
   inset: -6%;
   pointer-events: none;
   z-index: 0;
   ${backdropCss}
-  transform: translate3d(calc(var(--px, 0px) * ${motion.parallax.layers.background}), calc(var(--py, 0px) * ${motion.parallax.layers.background}), 0);
-  transition: transform 240ms ease-out;
+  translate: calc(var(--px, 0px) * ${motion.parallax.layers.background}) calc(var(--py, 0px) * ${motion.parallax.layers.background});
+  transition: translate 240ms ease-out;
 }
 
 .parallax-mid {
-  transform: translate3d(calc(var(--px, 0px) * ${motion.parallax.layers.midground}), calc(var(--py, 0px) * ${motion.parallax.layers.midground}), 0);
-  transition: transform 220ms ease-out;
+  translate: calc(var(--px, 0px) * ${motion.parallax.layers.midground}) calc(var(--py, 0px) * ${motion.parallax.layers.midground});
+  transition: translate 220ms ease-out;
 }
 
 .parallax-fg {
-  transform: translate3d(calc(var(--px, 0px) * ${motion.parallax.layers.foreground}), calc(var(--py, 0px) * ${motion.parallax.layers.foreground}), 0);
-  transition: transform 200ms ease-out;
+  translate: calc(var(--px, 0px) * ${motion.parallax.layers.foreground}) calc(var(--py, 0px) * ${motion.parallax.layers.foreground});
+  transition: translate 200ms ease-out;
 }
 
 .parallax-accent {
-  transform: translate3d(calc(var(--px, 0px) * ${motion.parallax.layers.accent}), calc(var(--py, 0px) * ${motion.parallax.layers.accent}), 0);
-  transition: transform 180ms ease-out;
+  translate: calc(var(--px, 0px) * ${motion.parallax.layers.accent}) calc(var(--py, 0px) * ${motion.parallax.layers.accent});
+  transition: translate 180ms ease-out;
 }
 
 /* ============ SCENE TRANSITIONS (16 STYLES) ============ */
@@ -265,6 +276,7 @@ export function buildMotionCss(motion: ResolvedMotionConfig): string {
     animation: none !important;
     transition: opacity 150ms linear !important;
     transform: none !important;
+    translate: none !important;
     clip-path: none !important;
     filter: none !important;
   }
