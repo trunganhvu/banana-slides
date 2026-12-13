@@ -1,4 +1,6 @@
+import fs from 'node:fs';
 import { createRequire } from 'node:module';
+import path from 'node:path';
 import type PptxGenJSType from 'pptxgenjs';
 import { resolveMotion } from '../../motion/resolver.js';
 import type { DeckSpec, SlideSpec } from '../../types/deck.js';
@@ -23,6 +25,35 @@ const PptxGenJS: PptxCtor =
 export interface RenderPptxOptions {
   /** Override deck-wide motion preset ID or natural-language motion prompt. */
   motionOverride?: string;
+  /** Optional base directory used to resolve relative local image paths. */
+  baseDir?: string;
+}
+
+function resolvePptxImageSource(
+  src: string,
+  baseDir?: string,
+): { path?: string; data?: string } | undefined {
+  const trimmed = src.trim();
+  if (!trimmed) return undefined;
+  if (/^data:image\/(png|jpe?g|webp|gif);/i.test(trimmed)) {
+    return { data: trimmed };
+  }
+  if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/i.test(trimmed) && !/^[a-zA-Z]:[\\/]/.test(trimmed)) {
+    return undefined;
+  }
+  const resolved = path.isAbsolute(trimmed)
+    ? trimmed
+    : baseDir
+      ? path.resolve(baseDir, trimmed)
+      : path.resolve(trimmed);
+  try {
+    if (fs.existsSync(resolved) && fs.statSync(resolved).isFile()) {
+      return { path: resolved };
+    }
+  } catch {
+    return undefined;
+  }
+  return undefined;
 }
 
 function hexNoHash(color: string, fallback = '38BDF8'): string {
@@ -198,16 +229,29 @@ export async function renderPptxDeck(
       slideH,
     );
 
-    renderSlideLayout(pptx, slide, spec, theme, headingFont, bodyFont, slideW, slideH, deck.language);
+    renderSlideLayout(
+      pptx,
+      slide,
+      spec,
+      theme,
+      headingFont,
+      bodyFont,
+      slideW,
+      slideH,
+      deck.language,
+      options.baseDir,
+    );
 
     // Footer (non-animated metadata bar)
+    const footerY =
+      spec.layout === 'story' && spec.image?.letterbox !== false ? slideH - 0.64 : slideH - 0.45;
     const footerText = spec.source
       ? `${deck.title}  •  ${deck.language === 'vi' ? 'Nguồn' : 'Source'}: ${spec.source}`
       : deck.title;
     slide.addText(footerText, {
       objectName: 'bg-footer-title',
       x: 0.65,
-      y: slideH - 0.45,
+      y: footerY,
       w: slideW - 2.4,
       h: 0.3,
       fontFace: bodyFont,
@@ -217,7 +261,7 @@ export async function renderPptxDeck(
     slide.addText(`${idx + 1} / ${deck.slides.length}`, {
       objectName: 'bg-footer-page',
       x: slideW - 1.65,
-      y: slideH - 0.45,
+      y: footerY,
       w: 1.0,
       h: 0.3,
       align: 'right',
@@ -245,10 +289,123 @@ function renderSlideLayout(
   slideW: number,
   slideH: number,
   language: DeckSpec['language'],
+  baseDir?: string,
 ): void {
   const contentW = slideW - 1.3;
 
   switch (spec.layout) {
+    case 'story': {
+      const resolvedImg = spec.image ? resolvePptxImageSource(spec.image.src, baseDir) : undefined;
+      if (resolvedImg) {
+        slide.addImage({
+          ...resolvedImg,
+          x: 0,
+          y: 0,
+          w: slideW,
+          h: slideH,
+          sizing: { type: 'cover', w: slideW, h: slideH },
+        });
+      }
+
+      // Dark lower-third cinema scrim so text reads crisply over the scene
+      slide.addShape(pptx.ShapeType.rect, {
+        objectName: 'bg-story-scrim',
+        x: 0,
+        y: slideH * 0.48,
+        w: slideW,
+        h: slideH * 0.52,
+        fill: { color: hexNoHash(theme.background), transparency: 24 },
+        line: { color: hexNoHash(theme.background), transparency: 100 },
+      });
+
+      if (spec.image?.letterbox !== false) {
+        slide.addShape(pptx.ShapeType.rect, {
+          objectName: 'bg-letterbox-top',
+          x: 0,
+          y: 0,
+          w: slideW,
+          h: 0.32,
+          fill: { color: '060504' },
+          line: { color: '060504', transparency: 100 },
+        });
+        slide.addShape(pptx.ShapeType.rect, {
+          objectName: 'bg-letterbox-bottom',
+          x: 0,
+          y: slideH - 0.32,
+          w: slideW,
+          h: 0.32,
+          fill: { color: '060504' },
+          line: { color: '060504', transparency: 100 },
+        });
+      }
+
+      let cursorY = 4.35;
+      if (spec.image?.caption) {
+        slide.addText(spec.image.caption.toUpperCase(), {
+          objectName: 'story-caption',
+          x: 0.65,
+          y: cursorY,
+          w: Math.min(contentW, 7.6),
+          h: 0.34,
+          margin: 6,
+          fontFace: bodyFont,
+          fontSize: 10.5,
+          bold: true,
+          color: hexNoHash(theme.primary),
+          fill: { color: '0E0B08', transparency: 22 },
+          line: { color: hexNoHash(theme.primary), width: 1 },
+          shape: pptx.ShapeType.roundRect,
+          rectRadius: 0.16,
+          charSpacing: 1.5,
+        });
+        cursorY += 0.42;
+      }
+
+      if (spec.kicker) {
+        slide.addText(spec.kicker.toUpperCase(), {
+          objectName: 'story-kicker',
+          x: 0.65,
+          y: cursorY,
+          w: contentW,
+          h: 0.28,
+          fontFace: bodyFont,
+          fontSize: 10.5,
+          bold: true,
+          color: hexNoHash(theme.accent),
+          charSpacing: 2,
+        });
+        cursorY += 0.28;
+      }
+
+      slide.addText(spec.title, {
+        objectName: 'story-title',
+        x: 0.65,
+        y: cursorY,
+        w: contentW,
+        h: 0.92,
+        fontFace: headingFont,
+        fontSize: spec.title.length > 52 ? 28 : 34,
+        bold: true,
+        color: 'FAF5EA',
+      });
+      cursorY += 0.96;
+
+      if (spec.subtitle) {
+        slide.addText(spec.subtitle, {
+          objectName: 'story-subtitle',
+          x: 0.65,
+          y: cursorY,
+          w: contentW - 0.8,
+          h: Math.max(0.55, slideH - 0.8 - cursorY),
+          fontFace: bodyFont,
+          fontSize: 15.5,
+          color: 'F4ECDD',
+          valign: 'top',
+        });
+      }
+      return;
+    }
+
     case 'hero': {
       if (spec.kicker) {
         slide.addText(spec.kicker.toUpperCase(), {

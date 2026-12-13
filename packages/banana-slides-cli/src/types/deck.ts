@@ -10,6 +10,7 @@ import type { CustomMotionSpec } from './motion.js';
 export const SlideLayoutSchema = z.enum([
   'hero',
   'section',
+  'story',
   'bullets',
   'two-column',
   'metrics',
@@ -66,6 +67,20 @@ export const TableSpecSchema = z.object({
   headers: z.array(z.string().min(1)).min(1),
   rows: z.array(z.array(z.string())).min(1),
 });
+
+export const SlideImageSchema = z.object({
+  src: z.string().min(1),
+  alt: z.string().optional(),
+  placement: z.enum(['full-bleed', 'backdrop', 'split-left', 'split-right']).default('full-bleed'),
+  kenBurns: z
+    .enum(['none', 'zoom-in', 'zoom-out', 'pan-left', 'pan-right', 'sail-out', 'sail-return'])
+    .default('zoom-in'),
+  overlayOpacity: z.number().min(0).max(0.95).optional(),
+  caption: z.string().optional(),
+  letterbox: z.boolean().optional(),
+});
+
+export type SlideImage = z.infer<typeof SlideImageSchema>;
 
 export const CustomMotionSchema = z.object({
   preset: z.string().optional(),
@@ -172,6 +187,7 @@ export const SlideSpecSchema = z.object({
     })
     .optional(),
   visualPrompt: z.string().optional(),
+  image: SlideImageSchema.optional(),
   source: z.string().optional(),
   notes: z.string().optional(),
   /** Optional per-slide motion override (preset ID, prompt, or granular overrides). */

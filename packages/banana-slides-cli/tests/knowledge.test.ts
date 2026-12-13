@@ -3,6 +3,7 @@ import {
   ALL_DATASETS,
   AVAILABLE_STACKS,
   SLIDE_GUIDE_NAMES,
+  compileDeckVisualBriefs,
   contrastRatio,
   loadDataset,
   loadSlideGuide,
@@ -100,5 +101,76 @@ describe('UI/UX Pro Max Knowledge Engine', () => {
       m.title.toLowerCase().includes('claymorphism'),
     );
     expect(hasMedicalMisindex).toBe(false);
+  });
+
+  it('synthesizes palette-locked visualDirection and compiles style- & content-matched image briefs', () => {
+    const ds = synthesizeDesignSystem('Theseus Ship Innovation Governance', {
+      slides: 12,
+      motion: 'cinema',
+    });
+    expect(ds.visualDirection.styleId).toBe('cinema');
+    expect(ds.visualDirection.artMedium.toLowerCase()).toContain('35mm');
+    expect(ds.visualDirection.colorGrading).toContain(ds.palette.background);
+    expect(ds.visualDirection.colorGrading).toContain(ds.palette.primary);
+    expect(ds.visualDirection.negativePrompt).toContain('no text');
+
+    const cinemaBriefs = compileDeckVisualBriefs({
+      title: 'Theseus Cinema Deck',
+      language: 'vi',
+      aspectRatio: '16:9',
+      motion: 'cinema',
+      theme: {
+        background: '#16120E',
+        surface: '#241E18',
+        primary: '#D4A359',
+        accent: '#E07A5F',
+        text: '#F6F0E4',
+        muted: '#B8AA96',
+      },
+      slides: [
+        {
+          id: 's1',
+          layout: 'story',
+          title: 'Hồi I: Con thuyền ra khơi',
+          subtitle: 'Khởi hành khỏi cảng Athens',
+          visualPrompt: 'Ancient Greek wooden trireme departing Athens harbor at golden sunrise',
+        },
+        {
+          id: 's2',
+          layout: 'bullets',
+          title: 'Normal Bullets Slide',
+          bullets: ['Ignored by default'],
+        },
+        {
+          id: 's3',
+          layout: 'story',
+          title: 'Hồi III: Con thuyền trở về',
+          subtitle: 'Quay về vịnh Athens lúc hoàng hôn',
+        },
+      ],
+    });
+
+    expect(cinemaBriefs.briefs.length).toBe(2);
+    expect(cinemaBriefs.briefs[0]!.recommendedKenBurns).toBe('sail-out');
+    expect(cinemaBriefs.briefs[1]!.recommendedKenBurns).toBe('sail-return');
+    expect(cinemaBriefs.briefs[0]!.suggestedAssetPath).toMatch(/^assets\/scene-01-/);
+    expect(cinemaBriefs.briefs[0]!.prompt).toContain('Ancient Greek wooden trireme');
+    expect(cinemaBriefs.briefs[0]!.prompt).toContain('#16120E');
+    expect(cinemaBriefs.briefs[0]!.prompt).toContain('#D4A359');
+    expect(cinemaBriefs.briefs[0]!.prompt.toLowerCase()).toContain('no text');
+
+    // Contrasting style (lego) changes artMedium distinctly
+    const legoBriefs = compileDeckVisualBriefs(
+      {
+        title: 'Lego Deck',
+        language: 'en',
+        aspectRatio: '16:9',
+        motion: 'lego',
+        slides: [{ layout: 'story', title: 'Modular City Build' }],
+      },
+      { allSlides: true },
+    );
+    expect(legoBriefs.briefs[0]!.prompt.toLowerCase()).toContain('toy bricks');
+    expect(legoBriefs.briefs[0]!.prompt).not.toContain('35mm');
   });
 });

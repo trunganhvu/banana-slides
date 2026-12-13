@@ -20,3 +20,8 @@ export {
   relativeLuminance,
   synthesizeDesignSystem,
 } from './design-system.js';
+export {
+  DEFAULT_VISUAL_NEGATIVE_PROMPT,
+  compileDeckVisualBriefs,
+  synthesizeVisualDirection,
+} from './visual-brief.js';

@@ -161,11 +161,12 @@ fs.writeFileSync('deck.pptx', pptxBuffer);
 | Command | Description |
 |---|---|
 | `search <query> [--domain] [--stack] [--limit] [--json]` | BM25 search across all 52 UI/UX Pro Max datasets |
-| `design-system <query> [--slides] [--motion] [--json]` | Synthesize palette, typography, layouts, charts & motion |
+| `design-system <query> [--slides] [--motion] [--json]` | Synthesize palette, typography, layouts, charts, motion & `visualDirection` |
+| `visual-briefs <file> [--all] [--motion] [--json]` | Compile style- & palette-locked image prompts for `story`/`image`/`visualPrompt` slides |
 | `motions list \| inspect <id> \| resolve <prompt>` | Browse 21 presets or synthesize bespoke motion from text |
 | `init [file] [--preset] [--topic] [--lang en\|vi]` | Scaffold a validated starter `DeckSpec` JSON |
-| `validate <file> [--json]` | Validate JSON schema & presentation UX guardrails |
-| `build <file> [--format html\|pptx\|both] [--out] [--motion]` | Compile self-contained HTML5 and/or OOXML-animated PPTX |
+| `validate <file> [--json]` | Validate JSON schema, local `image.src` paths & UX guardrails |
+| `build <file> [--format html\|pptx\|both] [--out] [-n\|--name] [--motion]` | Compile self-contained HTML5 (with inline base64 images & Ken Burns) and/or native PPTX |
 | `export-skill [--platform chatgpt\|gemini\|claude\|manus\|all] [--zip]` | Export AI chat platform instructions, helpers & `.skill` zips |
 | `datasets [--json]` / `guide <name>` | Inspect all 52 datasets and 5 bundled slide markdown guides |
 

@@ -1,3 +1,6 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { createStarterDeck } from '../src/cli/scaffold.js';
 import { renderHtmlDeck } from '../src/renderers/html/index.js';
@@ -223,5 +226,55 @@ describe('HTML5 Presentation Renderer', () => {
     // Multi-page @media print rules
     expect(html).toContain('@media print');
     expect(html).toContain('page-break-after: always;');
+  });
+
+  it('supports cinematic story layout, inlines local PNG images as base64, applies sail Ken Burns, letterbox bars, and blocks unsafe image schemes', () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'bs-story-html-'));
+    try {
+      const tinyPngBase64 =
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+      fs.writeFileSync(path.join(tmpDir, 'scene.png'), Buffer.from(tinyPngBase64, 'base64'));
+
+      const html = renderHtmlDeck(
+        {
+          title: 'Storytelling Cinema Deck',
+          language: 'vi',
+          aspectRatio: '16:9',
+          motion: 'cinema',
+          slides: [
+            {
+              layout: 'story',
+              title: 'Hồi I: Con thuyền ra khơi',
+              subtitle: 'Khởi hành khỏi cảng Athens',
+              image: {
+                src: 'scene.png',
+                kenBurns: 'sail-out',
+                caption: 'HỒI I · RA KHƠI',
+                letterbox: true,
+              },
+            },
+            {
+              layout: 'story',
+              title: 'Hồi III: Trở về an toàn',
+              image: {
+                src: 'javascript:alert(1)',
+                kenBurns: 'sail-return',
+                letterbox: false,
+              },
+            },
+          ],
+        },
+        { baseDir: tmpDir },
+      );
+
+      expect(html).toContain('data-layout="story"');
+      expect(html).toContain(`data:image/png;base64,${tinyPngBase64}`);
+      expect(html).toContain('kb-sail-out');
+      expect(html).toContain('cinema-letterbox top');
+      expect(html).toContain('HỒI I · RA KHƠI');
+      expect(html).not.toContain('javascript:alert(1)');
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
   });
 });

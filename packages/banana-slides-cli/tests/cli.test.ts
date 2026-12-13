@@ -129,4 +129,40 @@ describe('Built CLI End-to-End Execution', () => {
     expect(report.warnings.some((w: string) => w.includes('WCAG contrast warning'))).toBe(true);
     expect(report.warnings.some((w: string) => w.includes('at most 4 metric cards'))).toBe(true);
   });
+
+  it('compiles style-matched visual-briefs and warns on missing local story images during validate', () => {
+    const tmp = makeTempDir();
+    const deckPath = path.join(tmp, 'story-check.json');
+    fs.writeFileSync(
+      deckPath,
+      JSON.stringify({
+        title: 'Visual Briefs CLI Check',
+        language: 'vi',
+        aspectRatio: '16:9',
+        motion: 'cinema',
+        slides: [
+          {
+            layout: 'story',
+            title: 'Hồi I: Con thuyền ra khơi',
+            image: {
+              src: 'assets/missing-scene.jpg',
+              kenBurns: 'sail-out',
+            },
+          },
+        ],
+      }),
+      'utf-8',
+    );
+
+    const briefsReport = JSON.parse(runCli(['visual-briefs', deckPath, '--json']));
+    expect(briefsReport.motionPresetId).toBe('cinema');
+    expect(briefsReport.visualDirection.styleId).toBe('cinema');
+    expect(briefsReport.briefs.length).toBe(1);
+    expect(briefsReport.briefs[0].suggestedAssetPath).toBe('assets/missing-scene.jpg');
+    expect(briefsReport.briefs[0].prompt).toContain('Hồi I: Con thuyền ra khơi');
+
+    const valReport = JSON.parse(runCli(['validate', deckPath, '--json']));
+    expect(valReport.valid).toBe(true);
+    expect(valReport.warnings.some((w: string) => w.includes('image file not found'))).toBe(true);
+  });
 });

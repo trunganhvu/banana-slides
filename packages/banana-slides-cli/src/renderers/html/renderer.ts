@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { ensureFontStack, synthesizeDesignSystem } from '../../knowledge/design-system.js';
 import { resolveMotion } from '../../motion/resolver.js';
 import type { DeckSpec, SlideSpec } from '../../types/deck.js';
@@ -9,6 +11,50 @@ import { buildMotionCss, sanitizeCssValue } from './motion-css.js';
 export interface RenderHtmlOptions {
   /** Override deck-wide motion preset or natural-language motion prompt. */
   motionOverride?: string;
+  /** Optional base directory used to resolve and inline relative local image paths as data URIs. */
+  baseDir?: string;
+}
+
+const IMAGE_MIME_BY_EXT: Record<string, string> = {
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.gif': 'image/gif',
+  '.svg': 'image/svg+xml',
+};
+
+export function resolveHtmlImageSrc(src: string, baseDir?: string): string {
+  const trimmed = src.trim();
+  if (!trimmed) return '';
+  if (/^data:image\/(png|jpe?g|webp|gif|svg\+xml);/i.test(trimmed)) {
+    return trimmed;
+  }
+  if (/^https?:\/\//i.test(trimmed)) {
+    return trimmed;
+  }
+  // Reject unsafe schemes such as javascript:, vbscript:, data:text/*, file:
+  if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/i.test(trimmed) && !/^[a-zA-Z]:[\\/]/.test(trimmed)) {
+    return '';
+  }
+
+  const resolved = path.isAbsolute(trimmed)
+    ? trimmed
+    : baseDir
+      ? path.resolve(baseDir, trimmed)
+      : path.resolve(trimmed);
+
+  try {
+    if (!fs.existsSync(resolved) || !fs.statSync(resolved).isFile()) {
+      return '';
+    }
+    const ext = path.extname(resolved).toLowerCase();
+    const mime = IMAGE_MIME_BY_EXT[ext] ?? 'image/png';
+    const b64 = fs.readFileSync(resolved).toString('base64');
+    return `data:${mime};base64,${b64}`;
+  } catch {
+    return '';
+  }
 }
 
 export interface RenderedTheme {
@@ -49,15 +95,105 @@ export function resolveDeckTheme(
   };
 }
 
+function renderStoryMediaLayer(
+  slide: SlideSpec,
+  options: RenderHtmlOptions,
+): string {
+  const img = slide.image;
+  const placement = img?.placement ?? 'full-bleed';
+  const isFullBackdrop = slide.layout === 'story' || (Boolean(img) && (placement === 'full-bleed' || placement === 'backdrop'));
+  if (!isFullBackdrop || !img) {
+    return '';
+  }
+
+  const resolvedSrc = resolveHtmlImageSrc(img.src, options.baseDir);
+  const kbClass = `kb-${escapeHtml(img.kenBurns)}`;
+  const alt = escapeHtml(img.alt ?? slide.title);
+  const scrimOpacity = img.overlayOpacity ?? (slide.layout === 'story' ? 0.84 : 0.68);
+  const showLetterbox = slide.layout === 'story' ? img.letterbox !== false : img.letterbox === true;
+  const letterboxHtml = showLetterbox
+    ? '<div class="cinema-letterbox top" aria-hidden="true"></div><div class="cinema-letterbox bottom" aria-hidden="true"></div>'
+    : '';
+  const imgHtml = resolvedSrc
+    ? `<img class="story-img ${kbClass}" src="${escapeHtml(resolvedSrc)}" alt="${alt}" />`
+    : '';
+
+  return `<div class="story-media-layer parallax-bg">
+    ${imgHtml}
+    <div class="cinema-light-drift" aria-hidden="true"></div>
+    <div class="story-scrim" style="--scrim-opacity:${scrimOpacity};" aria-hidden="true"></div>
+  </div>
+  ${letterboxHtml}`;
+}
+
+function renderSplitMediaFrame(slide: SlideSpec, options: RenderHtmlOptions): string {
+  const img = slide.image;
+  if (!img) return '';
+  const resolvedSrc = resolveHtmlImageSrc(img.src, options.baseDir);
+  if (!resolvedSrc) return '';
+  const kbClass = `kb-${escapeHtml(img.kenBurns)}`;
+  const alt = escapeHtml(img.alt ?? slide.title);
+  return `<figure class="split-media-frame card anim-item parallax-mid" style="--stagger-index:1;">
+    <div class="split-media-viewport">
+      <img class="story-img ${kbClass}" src="${escapeHtml(resolvedSrc)}" alt="${alt}" />
+    </div>
+    ${img.caption ? `<figcaption class="split-media-caption">${escapeHtml(img.caption)}</figcaption>` : ''}
+  </figure>`;
+}
+
 function renderSlideBody(
   slide: SlideSpec,
   theme: RenderedTheme,
+  options: RenderHtmlOptions,
 ): string {
+  const placement = slide.image?.placement;
+  const hasSplitMedia =
+    slide.layout !== 'story' &&
+    Boolean(slide.image) &&
+    (placement === 'split-left' || placement === 'split-right');
+  const splitMediaHtml = hasSplitMedia ? renderSplitMediaFrame(slide, options) : '';
+
   let idx = 1;
   const nextStagger = () => `--stagger-index:${idx++};`;
 
+  const combineHeaderAndBody = (headerHtml: string, innerHtml: string): string => {
+    if (!splitMediaHtml) {
+      return `${headerHtml}${innerHtml}`;
+    }
+    return `${headerHtml}<div class="split-media-layout ${placement === 'split-right' ? 'is-right' : 'is-left'}">
+      ${placement === 'split-left' ? splitMediaHtml : ''}
+      <div class="split-media-content">${innerHtml}</div>
+      ${placement === 'split-right' ? splitMediaHtml : ''}
+    </div>`;
+  };
+
   switch (slide.layout) {
+    case 'story': {
+      const caption = slide.image?.caption;
+      const titleStagger = nextStagger();
+      const subtitleStagger = slide.subtitle ? nextStagger() : '';
+      const quoteStagger = slide.quote ? nextStagger() : '';
+      const bullets = slide.bullets?.length
+        ? `<div class="hero-pills parallax-fg">${slide.bullets
+            .map((b) => `<span class="pill anim-item" style="${nextStagger()}">${escapeHtml(b)}</span>`)
+            .join('')}</div>`
+        : '';
+      const quoteHtml = slide.quote
+        ? `<blockquote class="story-quote anim-item parallax-mid" style="${quoteStagger}">&ldquo;${escapeHtml(slide.quote.text)}&rdquo;${slide.quote.author ? ` <span>&mdash; ${escapeHtml(slide.quote.author)}</span>` : ''}</blockquote>`
+        : '';
+      return `<div class="layout-story">
+        ${caption ? `<div class="story-caption anim-item parallax-accent" style="--stagger-index:0;">${escapeHtml(caption)}</div>` : ''}
+        ${slide.kicker ? `<div class="kicker anim-item parallax-accent" style="--stagger-index:0;">${escapeHtml(slide.kicker)}</div>` : ''}
+        <h2 class="story-title anim-item parallax-fg" style="${titleStagger}">${escapeHtml(slide.title)}</h2>
+        ${slide.subtitle ? `<p class="story-subtitle anim-item parallax-mid" style="${subtitleStagger}">${escapeHtml(slide.subtitle)}</p>` : ''}
+        ${quoteHtml}
+        ${bullets}
+      </div>`;
+    }
+
     case 'hero': {
+      const titleStagger = nextStagger();
+      const subtitleStagger = slide.subtitle ? nextStagger() : '';
       const bullets = slide.bullets?.length
         ? `<div class="hero-pills parallax-fg">${slide.bullets
             .map((b) => `<span class="pill anim-item" style="${nextStagger()}">${escapeHtml(b)}</span>`)
@@ -65,8 +201,8 @@ function renderSlideBody(
         : '';
       return `<div class="layout-hero">
         ${slide.kicker ? `<div class="kicker anim-item parallax-accent" style="--stagger-index:0;">${escapeHtml(slide.kicker)}</div>` : ''}
-        <h1 class="hero-title anim-item parallax-fg" style="${nextStagger()}">${escapeHtml(slide.title)}</h1>
-        ${slide.subtitle ? `<p class="hero-subtitle anim-item parallax-mid" style="${nextStagger()}">${escapeHtml(slide.subtitle)}</p>` : ''}
+        <h1 class="hero-title anim-item parallax-fg" style="${titleStagger}">${escapeHtml(slide.title)}</h1>
+        ${slide.subtitle ? `<p class="hero-subtitle anim-item parallax-mid" style="${subtitleStagger}">${escapeHtml(slide.subtitle)}</p>` : ''}
         ${bullets}
       </div>`;
     }
@@ -211,7 +347,7 @@ function renderSlideBody(
       const items = (slide.bullets ?? []).map(
         (b) => `<li class="bullet-card anim-item parallax-fg" style="${nextStagger()}"><span class="bullet-dot"></span><span>${escapeHtml(b)}</span></li>`,
       );
-      return `${renderHeader(slide)}<ul class="bullet-cards">${items.join('')}</ul>`;
+      return combineHeaderAndBody(renderHeader(slide), `<ul class="bullet-cards">${items.join('')}</ul>`);
     }
   }
 }
@@ -244,7 +380,8 @@ export function renderHtmlDeck(
   const slidesMarkup = deck.slides
     .map((slide, index) => {
       const slideMotion = slide.motion ? resolveMotion(slide.motion) : deckMotion;
-      const body = renderSlideBody(slide, theme);
+      const body = renderSlideBody(slide, theme, options);
+      const mediaLayer = renderStoryMediaLayer(slide, options);
       const activeClass = index === 0 ? 'is-active' : 'is-next';
       const notesAttr = slide.notes ? escapeHtml(slide.notes) : '';
       const slideMotionStyle = slide.motion
@@ -252,7 +389,10 @@ export function renderHtmlDeck(
         : '';
 
       const slideParallaxIntensity = slideMotion.parallax.enabled ? slideMotion.parallax.intensity : 0;
-      const showOrbs = slideMotion.visualAtmosphere.showOrbs !== false && slideParallaxIntensity > 0;
+      const showOrbs =
+        slide.layout !== 'story' &&
+        slideMotion.visualAtmosphere.showOrbs !== false &&
+        slideParallaxIntensity > 0;
       const orbMarkup = showOrbs
         ? '<div class="parallax-orb orb-a parallax-mid" aria-hidden="true"></div>\n        <div class="parallax-orb orb-b parallax-accent" aria-hidden="true"></div>'
         : '';
@@ -272,6 +412,7 @@ export function renderHtmlDeck(
         aria-label="${escapeHtml(`Slide ${index + 1}: ${slide.title}`)}"
       >
         <div class="backdrop-layer"></div>
+        ${mediaLayer}
         ${orbMarkup}
         <div class="slide-inner">
           ${body}
@@ -544,6 +685,217 @@ export function renderHtmlDeck(
     .cta-url { font-family: monospace; font-size: 15px; color: var(--accent); }
     .cta-note { font-size: 14px; color: var(--muted); }
 
+    /* ============ CINEMATIC STORY & MEDIA ============ */
+    .story-media-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .story-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transform-origin: center center;
+      will-change: transform;
+    }
+    .cinema-light-drift {
+      position: absolute;
+      inset: -20%;
+      pointer-events: none;
+      background: radial-gradient(circle at 28% 28%, rgba(255, 226, 168, 0.16), transparent 52%);
+      opacity: 0;
+      mix-blend-mode: screen;
+    }
+    .slide.is-active .cinema-light-drift {
+      animation: cinema-light-drift 12s ease-in-out infinite alternate;
+    }
+    .story-scrim {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(
+        180deg,
+        rgba(8, 6, 4, 0.30) 0%,
+        rgba(8, 6, 4, 0.06) 24%,
+        rgba(8, 6, 4, 0.24) 44%,
+        rgba(8, 6, 4, calc(var(--scrim-opacity, 0.84) * 0.88)) 68%,
+        rgba(8, 6, 4, 0.95) 100%
+      );
+    }
+    .cinema-letterbox {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 3.4%;
+      background: #060504;
+      z-index: 2;
+      pointer-events: none;
+    }
+    .cinema-letterbox.top { top: 0; }
+    .cinema-letterbox.bottom { bottom: 0; }
+
+    .slide[data-layout="story"] {
+      padding: clamp(34px, 4.5vw, 48px) clamp(32px, 4.8vw, 64px) clamp(36px, 4.6vw, 44px);
+    }
+    .slide[data-layout="story"] .slide-inner {
+      z-index: 4;
+      justify-content: flex-end;
+      padding-bottom: 12px;
+    }
+    .slide[data-layout="story"] .slide-footer {
+      z-index: 4;
+      color: rgba(246, 240, 228, 0.86);
+      border-top-color: rgba(246, 240, 228, 0.24);
+    }
+    .layout-story {
+      max-width: 960px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+      text-shadow: 0 2px 18px rgba(0, 0, 0, 0.78);
+    }
+    .layout-story .kicker {
+      color: #f4b68c;
+      margin-bottom: 2px;
+    }
+    .layout-story .hero-pills {
+      justify-content: flex-start;
+    }
+    .layout-story .pill {
+      background: rgba(14, 11, 8, 0.76);
+      border-color: color-mix(in srgb, var(--primary) 55%, transparent);
+      color: #f6f0e4;
+      backdrop-filter: blur(6px);
+    }
+    .story-caption {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(14, 11, 8, 0.72);
+      border: 1px solid color-mix(in srgb, var(--primary) 65%, transparent);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      backdrop-filter: blur(6px);
+    }
+    .story-title {
+      font-family: var(--font-heading);
+      font-weight: 800;
+      font-size: clamp(28px, 3.8vw, 50px);
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+      color: #faf5ea;
+    }
+    .story-subtitle {
+      font-size: clamp(15px, 1.55vw, 20px);
+      line-height: 1.48;
+      color: rgba(244, 236, 221, 0.92);
+      max-width: 820px;
+    }
+    .story-quote {
+      font-family: var(--font-heading);
+      font-style: italic;
+      font-size: clamp(16px, 1.6vw, 21px);
+      color: var(--primary);
+      border-left: 3px solid var(--primary);
+      padding-left: 14px;
+    }
+    .story-quote span {
+      font-family: var(--font-body);
+      font-style: normal;
+      font-size: 14px;
+      color: rgba(244, 236, 221, 0.8);
+    }
+
+    .split-media-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.15fr);
+      gap: 20px;
+      align-items: stretch;
+      min-height: 0;
+    }
+    .split-media-layout.is-right {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.05fr);
+    }
+    .split-media-frame {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow: hidden;
+    }
+    .split-media-viewport {
+      width: 100%;
+      flex: 1;
+      min-height: 240px;
+      max-height: 410px;
+      border-radius: calc(var(--card-radius) - 2px);
+      overflow: hidden;
+    }
+    .split-media-caption {
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+    .split-media-content {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-width: 0;
+    }
+
+    @keyframes kb-sail-out {
+      0% { transform: scale(1.03) translate(1.8%, 0.6%); }
+      100% { transform: scale(1.16) translate(-4.5%, -1.4%); }
+    }
+    @keyframes kb-sail-return {
+      0% { transform: scale(1.16) translate(-4%, -1.2%); }
+      100% { transform: scale(1.03) translate(2.2%, 0.6%); }
+    }
+    @keyframes kb-zoom-in {
+      0% { transform: scale(1.02); }
+      100% { transform: scale(1.14); }
+    }
+    @keyframes kb-zoom-out {
+      0% { transform: scale(1.14); }
+      100% { transform: scale(1.02); }
+    }
+    @keyframes kb-pan-left {
+      0% { transform: scale(1.1) translateX(3.5%); }
+      100% { transform: scale(1.1) translateX(-3.5%); }
+    }
+    @keyframes kb-pan-right {
+      0% { transform: scale(1.1) translateX(-3.5%); }
+      100% { transform: scale(1.1) translateX(3.5%); }
+    }
+    @keyframes cinema-light-drift {
+      0% { opacity: 0.16; transform: translate(-4%, -2%) scale(1); }
+      100% { opacity: 0.42; transform: translate(6%, 3%) scale(1.08); }
+    }
+
+    .slide.is-active .story-img.kb-sail-out { animation: kb-sail-out 14s ease-out forwards; }
+    .slide.is-active .story-img.kb-sail-return { animation: kb-sail-return 14s ease-out forwards; }
+    .slide.is-active .story-img.kb-zoom-in { animation: kb-zoom-in 13s ease-out forwards; }
+    .slide.is-active .story-img.kb-zoom-out { animation: kb-zoom-out 13s ease-out forwards; }
+    .slide.is-active .story-img.kb-pan-left { animation: kb-pan-left 13s ease-out forwards; }
+    .slide.is-active .story-img.kb-pan-right { animation: kb-pan-right 13s ease-out forwards; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .slide.is-active .story-img,
+      .slide.is-active .cinema-light-drift {
+        animation: none !important;
+        transform: scale(1.02) !important;
+      }
+    }
+
     /* ============ CONTROLS & HUD ============ */
     .hud-progress {
       position: fixed;
@@ -678,6 +1030,11 @@ export function renderHtmlDeck(
         animation: none !important;
         transform: none !important;
         translate: none !important;
+      }
+      .story-img,
+      .cinema-light-drift {
+        animation: none !important;
+        transform: scale(1.02) !important;
       }
     }
   </style>

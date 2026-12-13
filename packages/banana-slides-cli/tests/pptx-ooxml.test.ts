@@ -1,3 +1,6 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import JSZip from 'jszip';
 import { describe, expect, it } from 'vitest';
 import { createStarterDeck } from '../src/cli/scaffold.js';
@@ -256,5 +259,47 @@ describe('PPTX Native Renderer & Strict ECMA-376 OOXML Motion Injector', () => {
     expect(chartPath).toBeDefined();
     const chartXml = await zip.file(chartPath!)!.async('string');
     expect(chartXml).toContain('F8FAFC');
+  });
+
+  it('embeds local story image into ppt/media/ and renders cinema lower-third text cleanly', async () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'bs-story-pptx-'));
+    try {
+      const tinyPngBase64 =
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+      fs.writeFileSync(path.join(tmpDir, 'voyage.png'), Buffer.from(tinyPngBase64, 'base64'));
+
+      const buf = await renderPptxDeck(
+        {
+          title: 'Cinema Story PPTX',
+          language: 'vi',
+          aspectRatio: '16:9',
+          motion: 'cinema',
+          slides: [
+            {
+              layout: 'story',
+              title: 'Ra khơi lúc bình minh',
+              subtitle: 'Khởi đầu hành trình đổi mới',
+              image: {
+                src: 'voyage.png',
+                kenBurns: 'sail-out',
+                caption: 'HỒI I · RA KHƠI',
+                letterbox: true,
+              },
+            },
+          ],
+        },
+        { baseDir: tmpDir },
+      );
+
+      const zip = await JSZip.loadAsync(buf);
+      const mediaFile = Object.keys(zip.files).find((k) => /^ppt\/media\/image[\d-]+\.png$/i.test(k));
+      expect(mediaFile).toBeDefined();
+      const s1 = await zip.file('ppt/slides/slide1.xml')!.async('string');
+      expect(s1).toContain('story-title');
+      expect(s1).toContain('HỒI I · RA KHƠI');
+      expect(s1.indexOf('<mc:AlternateContent')).toBeGreaterThan(s1.indexOf('</p:cSld>'));
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
   });
 });

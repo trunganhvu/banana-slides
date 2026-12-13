@@ -147,6 +147,16 @@ banana-slides-cli motions resolve "tối giản nhanh dứt khoát không parall
 
 Ngoài ra, bạn có thể gán thuộc tính `"motion"` riêng cho **từng trang slide** trong tệp `deck.json` (hỗ trợ cả `"parallaxEnabled": false`, `"pptxTrigger": "click"` để bấm từng ý khi Q&A/bảo vệ case MBA), thêm `"source"` để hiển thị nguồn trích dẫn ở chân trang, và xuất PDF nhiều trang trực tiếp từ bản HTML5 qua lệnh in trình duyệt.
 
+### Slide kể chuyện điện ảnh (`layout: "story"` + `visual-briefs`)
+
+Để dựng các cảnh kể chuyện giống phim ảnh mà vẫn giữ CLI thuần deterministic không cần API key, hãy dùng `layout: "story"` cùng `slide.image` (`placement`, `kenBurns`: `sail-out | sail-return | zoom-in | zoom-out | pan-left | pan-right`, `letterbox: true`), sau đó trích xuất prompt khóa chặt bảng màu & phong cách cho công cụ tạo ảnh của AI Agent:
+
+```bash
+banana-slides-cli visual-briefs deck.json --json
+```
+
+Ảnh cục bộ khai báo trong `slide.image.src` được kiểm tra bởi `validate` và tự động nhúng dạng base64 tự chứa vào HTML5 (hoặc media nhúng vào `.pptx`) khi chạy `build`.
+
 ---
 
 ## Cài đặt cho các AI Chat (ChatGPT, Gemini, Claude, Manus)

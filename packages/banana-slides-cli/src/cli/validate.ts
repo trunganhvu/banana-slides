@@ -1,7 +1,14 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { contrastRatio } from '../knowledge/design-system.js';
 import { resolveMotion } from '../motion/resolver.js';
 import { resolveDeckTheme } from '../renderers/html/renderer.js';
 import { DeckSpecSchema, type DeckSpec } from '../types/deck.js';
+
+export interface ValidateDeckOptions {
+  /** Optional directory containing the deck JSON to verify relative local slide.image paths. */
+  baseDir?: string;
+}
 
 export interface DeckValidationReport {
   valid: boolean;
@@ -20,7 +27,10 @@ export interface DeckValidationReport {
  * Validates a raw JSON object against DeckSpecSchema and runs presentation
  * UX/readability checks (headline length, bullet density, layout variety).
  */
-export function validateDeckSpec(raw: unknown): DeckValidationReport {
+export function validateDeckSpec(
+  raw: unknown,
+  options: ValidateDeckOptions = {},
+): DeckValidationReport {
   const parsed = DeckSpecSchema.safeParse(raw);
   if (!parsed.success) {
     return {
@@ -110,6 +120,27 @@ export function validateDeckSpec(raw: unknown): DeckValidationReport {
     }
     if (slide.layout === 'two-column' && !slide.leftColumn && !slide.rightColumn) {
       warnings.push(`${label}: layout is "two-column" but neither leftColumn nor rightColumn was provided.`);
+    }
+    if (slide.layout === 'story' && !slide.image) {
+      warnings.push(
+        `${label}: layout is "story" without an image; generate style-matched artwork via "banana-slides-cli visual-briefs <deck.json> --json" and set slide.image.src.`,
+      );
+    }
+    if (slide.image?.src) {
+      const src = slide.image.src.trim();
+      const isRemoteOrData = /^(https?:|data:)/i.test(src);
+      const isUnsafeScheme =
+        /^[a-zA-Z][a-zA-Z0-9+.-]*:/i.test(src) && !/^[a-zA-Z]:[\\/]/.test(src);
+      if (isUnsafeScheme && !isRemoteOrData) {
+        warnings.push(`${label}: unsafe image URI scheme in slide.image.src ("${src}") will be ignored.`);
+      } else if (!isRemoteOrData && options.baseDir) {
+        const resolvedImg = path.isAbsolute(src) ? src : path.resolve(options.baseDir, src);
+        if (!fs.existsSync(resolvedImg)) {
+          warnings.push(
+            `${label}: image file not found at "${src}" (expected ${resolvedImg}); generate it using "banana-slides-cli visual-briefs <deck.json> --json".`,
+          );
+        }
+      }
     }
   });
 

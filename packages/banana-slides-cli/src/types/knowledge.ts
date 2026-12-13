@@ -136,6 +136,45 @@ export interface DesignSystemRecommendation {
     transition: string;
     parallaxStyle: string;
   };
+  visualDirection: VisualDirectionSpec;
   uxGuardrails: string[];
   antiPatterns: string[];
+}
+
+export interface VisualDirectionSpec {
+  styleId: string;
+  artMedium: string;
+  lightingAndMood: string;
+  colorGrading: string;
+  compositionRules: string;
+  negativePrompt: string;
+  recommendedStorySlots: string;
+}
+
+export interface VisualBriefItem {
+  slideNumber: number;
+  slideId: string;
+  layout: string;
+  title: string;
+  suggestedAssetPath: string;
+  aspectRatio: '16:9' | '4:3';
+  placement: 'full-bleed' | 'backdrop' | 'split-left' | 'split-right';
+  recommendedKenBurns:
+    | 'none'
+    | 'zoom-in'
+    | 'zoom-out'
+    | 'pan-left'
+    | 'pan-right'
+    | 'sail-out'
+    | 'sail-return';
+  prompt: string;
+  negativePrompt: string;
+}
+
+export interface DeckVisualBriefReport {
+  deckTitle: string;
+  aspectRatio: '16:9' | '4:3';
+  motionPresetId: string;
+  visualDirection: VisualDirectionSpec;
+  briefs: VisualBriefItem[];
 }

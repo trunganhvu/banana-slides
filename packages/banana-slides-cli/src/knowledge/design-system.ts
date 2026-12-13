@@ -1,6 +1,7 @@
 import { resolveMotion } from '../motion/resolver.js';
 import type { DesignSystemRecommendation } from '../types/knowledge.js';
 import { searchKnowledge } from './catalog.js';
+import { synthesizeVisualDirection } from './visual-brief.js';
 
 function cleanHex(value: string | undefined, fallback: string): string {
   if (!value) return fallback;
@@ -233,6 +234,8 @@ export function synthesizeDesignSystem(
     );
   }
 
+  const visualDirection = synthesizeVisualDirection(palette, resolvedMotion, query);
+
   return {
     query,
     slideCount,
@@ -249,6 +252,7 @@ export function synthesizeDesignSystem(
       transition: resolvedMotion.transition,
       parallaxStyle: resolvedMotion.parallax.style,
     },
+    visualDirection,
     uxGuardrails,
     antiPatterns,
   };

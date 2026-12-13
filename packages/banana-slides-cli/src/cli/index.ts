@@ -5,6 +5,7 @@ import { Command } from 'commander';
 import {
   AVAILABLE_STACKS,
   SLIDE_GUIDE_NAMES,
+  compileDeckVisualBriefs,
   listDatasets,
   loadSlideGuide,
   searchKnowledge,
@@ -31,7 +32,7 @@ program
   .description(
     'Serverless CLI & SDK for animated, parallax-rich HTML5 & 100% editable native PowerPoint (.pptx) decks powered by full UI/UX Pro Max design intelligence.',
   )
-  .version('1.0.0');
+  .version('1.1.0');
 
 // 1. SEARCH KNOWLEDGE (all 52 UI/UX Pro Max datasets)
 program
@@ -109,6 +110,11 @@ program
     console.log(
       `\nMotion Recommendation: ${rec.motionRecommendation.presetId} (${rec.motionRecommendation.transition} + parallax:${rec.motionRecommendation.parallaxStyle})`,
     );
+    console.log('\nVisual Direction (for AI Image Generation):');
+    console.log(`  Art Medium:   ${rec.visualDirection.artMedium}`);
+    console.log(`  Lighting:     ${rec.visualDirection.lightingAndMood}`);
+    console.log(`  Color Grade:  ${rec.visualDirection.colorGrading}`);
+    console.log(`  Story Slots:  ${rec.visualDirection.recommendedStorySlots}`);
     console.log('\nRecommended Layouts:');
     rec.recommendedLayouts.forEach((l) => console.log(`  - ${l.name}: ${l.useCase}`));
     console.log('\nUX Guardrails:');
@@ -220,7 +226,7 @@ program
       return;
     }
 
-    const report = validateDeckSpec(raw);
+    const report = validateDeckSpec(raw, { baseDir: path.dirname(fullPath) });
     if (opts.json) {
       process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
     } else if (report.valid) {
@@ -275,7 +281,7 @@ program
         return;
       }
 
-      const report = validateDeckSpec(raw);
+      const report = validateDeckSpec(raw, { baseDir: path.dirname(fullPath) });
       if (!report.valid) {
         console.error('Deck validation failed:');
         report.errors.forEach((e) => console.error(`  - ${e}`));
@@ -294,6 +300,7 @@ program
       if (opts.format === 'html' || opts.format === 'both') {
         const html = renderHtmlDeck(raw as Parameters<typeof renderHtmlDeck>[0], {
           motionOverride: opts.motion,
+          baseDir: path.dirname(fullPath),
         });
         const htmlPath = path.join(outDir, `${baseName}.html`);
         fs.writeFileSync(htmlPath, html, 'utf-8');
@@ -303,6 +310,7 @@ program
       if (opts.format === 'pptx' || opts.format === 'both') {
         const pptxBuf = await renderPptxDeck(raw as Parameters<typeof renderPptxDeck>[0], {
           motionOverride: opts.motion,
+          baseDir: path.dirname(fullPath),
         });
         const pptxPath = path.join(outDir, `${baseName}.pptx`);
         fs.writeFileSync(pptxPath, pptxBuf);
@@ -398,6 +406,64 @@ program
       return;
     }
     process.stdout.write(`${loadSlideGuide(name as SlideGuideName)}\n`);
+  });
+
+// 9. VISUAL BRIEFS COMPILER (STYLE- & CONTENT-MATCHED IMAGE PROMPTS)
+program
+  .command('visual-briefs')
+  .description('Generate style-locked, palette-anchored image prompts for story/image/visualPrompt slides')
+  .argument('<file>', 'Path to DeckSpec JSON file')
+  .option('--all', 'Compile visual prompts for every slide in the deck', false)
+  .option('-m, --motion <presetOrPrompt>', 'Override motion preset ID or custom motion prompt')
+  .option('--json', 'Output deterministic JSON for AI image tools', false)
+  .action((file: string, opts: { all: boolean; motion?: string; json: boolean }) => {
+    const fullPath = path.resolve(file);
+    if (!fs.existsSync(fullPath)) {
+      console.error(`Deck file not found: ${fullPath}`);
+      process.exitCode = 1;
+      return;
+    }
+
+    let raw: unknown;
+    try {
+      raw = JSON.parse(fs.readFileSync(fullPath, 'utf-8'));
+    } catch (err) {
+      console.error(`Invalid JSON in ${fullPath}: ${(err as Error).message}`);
+      process.exitCode = 1;
+      return;
+    }
+
+    const validation = validateDeckSpec(raw);
+    if (!validation.valid) {
+      console.error('INVALID DeckSpec:');
+      validation.errors.forEach((e) => console.error(`  - ${e}`));
+      process.exitCode = 1;
+      return;
+    }
+
+    const report = compileDeckVisualBriefs(raw as Parameters<typeof compileDeckVisualBriefs>[0], {
+      allSlides: opts.all,
+      motionOverride: opts.motion,
+    });
+
+    if (opts.json) {
+      process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
+      return;
+    }
+
+    console.log(`\n=== Visual Storytelling Briefs: "${report.deckTitle}" (motion=${report.motionPresetId}) ===`);
+    console.log(`Art Medium:   ${report.visualDirection.artMedium}`);
+    console.log(`Color Grade:  ${report.visualDirection.colorGrading}`);
+    if (report.briefs.length === 0) {
+      console.log('\nNo story/image/visualPrompt slides found. Re-run with --all to inspect prompts for all slides.');
+      return;
+    }
+    report.briefs.forEach((b) => {
+      console.log(`\n[Slide ${b.slideNumber} | ${b.layout}] ${b.title}`);
+      console.log(`  Save Path: ${b.suggestedAssetPath}`);
+      console.log(`  Ken Burns: ${b.recommendedKenBurns} (${b.placement}, ${b.aspectRatio})`);
+      console.log(`  Prompt:    ${b.prompt}`);
+    });
   });
 
 program.parseAsync(process.argv).catch((err: unknown) => {

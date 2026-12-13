@@ -149,6 +149,16 @@ banana-slides-cli motions resolve "hoạt hình vui nhộn tốc độ nhanh kh�
 
 You can also override motion **per individual slide** by setting `"motion": "cinema"` or a `CustomMotionSpec` object (including `"parallaxEnabled": false` or `"pptxTrigger": "click"` for Q&A reveals) on any slide inside `deck.json`, and attach `"source": "..."` for footer citations. HTML5 outputs include landscape `@media print` rules for clean multi-page Print-to-PDF handouts.
 
+### Cinematic Storytelling Scenes (`layout: "story"` + `visual-briefs`)
+
+To add movie-like visual storytelling scenes without embedding external image APIs in the CLI, use `layout: "story"` and `slide.image` (`placement`, `kenBurns`: `sail-out | sail-return | zoom-in | zoom-out | pan-left | pan-right`, `letterbox: true`), then compile style- & palette-locked prompts for your AI agent's image generator:
+
+```bash
+banana-slides-cli visual-briefs deck.json --json
+```
+
+Local image paths referenced in `slide.image.src` are validated by `validate` and automatically embedded as self-contained base64 inside HTML5 (or native slide media inside `.pptx`) during `build`.
+
 ---
 
 ## Using with AI Chat Platforms (ChatGPT, Gemini, Claude, Manus)

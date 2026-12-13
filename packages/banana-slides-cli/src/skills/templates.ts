@@ -1,27 +1,37 @@
 import { listDatasets } from '../knowledge/catalog.js';
-import { listMotionPresets } from '../motion/resolver.js';
+import { synthesizeVisualDirection } from '../knowledge/visual-brief.js';
+import { listMotionPresets, resolveMotion } from '../motion/resolver.js';
 import type { ExportedFile, SkillPlatform } from '../types/platform.js';
 
 function buildCompactCatalogJson(): string {
-  const presets = listMotionPresets().map((p) => ({
-    id: p.id,
-    name: p.name,
-    nameVi: p.nameVi,
-    category: p.category,
-    aliases: p.aliases,
-    transition: p.transition,
-    pptxTransition: p.pptxTransition,
-    elementAnimation: p.elementAnimation,
-    pptxEntrance: p.pptxEntrance,
-    transitionDurationMs: p.transitionDurationMs,
-    staggerMs: p.staggerMs,
-    parallax: {
-      style: p.parallax.style,
-      intensity: p.parallax.intensity,
-      pptxMorphParallax: p.parallax.pptxMorphParallax,
-    },
-    palette: p.suggestedPalette,
-  }));
+  const presets = listMotionPresets().map((p) => {
+    const resolved = resolveMotion(p.id);
+    const visualDir = synthesizeVisualDirection(p.suggestedPalette, resolved, p.name);
+    return {
+      id: p.id,
+      name: p.name,
+      nameVi: p.nameVi,
+      category: p.category,
+      aliases: p.aliases,
+      transition: p.transition,
+      pptxTransition: p.pptxTransition,
+      elementAnimation: p.elementAnimation,
+      pptxEntrance: p.pptxEntrance,
+      transitionDurationMs: p.transitionDurationMs,
+      staggerMs: p.staggerMs,
+      parallax: {
+        style: p.parallax.style,
+        intensity: p.parallax.intensity,
+        pptxMorphParallax: p.parallax.pptxMorphParallax,
+      },
+      palette: p.suggestedPalette,
+      visualDirection: {
+        artMedium: visualDir.artMedium,
+        lightingAndMood: visualDir.lightingAndMood,
+        recommendedStorySlots: visualDir.recommendedStorySlots,
+      },
+    };
+  });
 
   return JSON.stringify(
     {
@@ -31,6 +41,7 @@ function buildCompactCatalogJson(): string {
       supportedLayouts: [
         'hero',
         'section',
+        'story',
         'bullets',
         'two-column',
         'metrics',
@@ -309,6 +320,23 @@ def build_deck_from_spec(spec: dict, output_path: str = "deck.pptx") -> str:
                         cell.text = str(row[ci]) if ci < len(row) else ""
                         cell.fill.solid()
                         cell.fill.fore_color.rgb = surface
+        elif layout == "story":
+            img_info = s.get("image") or {}
+            img_src = str(img_info.get("src") or "").strip()
+            if img_src and Path(img_src).is_file():
+                slide.shapes.add_picture(img_src, Inches(0), Inches(0), width=Inches(13.333), height=Inches(7.5))
+            scrim = slide.shapes.add_shape(1, Inches(0), Inches(3.8), Inches(13.333), Inches(3.7))
+            scrim.fill.solid()
+            scrim.fill.fore_color.rgb = bg
+            scrim.line.fill.background()
+            caption = img_info.get("caption")
+            lines = []
+            if caption:
+                lines.append((str(caption).upper(), 11, True, primary))
+            lines.append((s.get("title", ""), 28, True, text_col))
+            if s.get("subtitle"):
+                lines.append((s["subtitle"], 14, False, muted_col))
+            _add_card(slide, 0.7, 4.1, 11.9, 2.8, surface, primary, lines)
         elif layout == "cta" and s.get("cta"):
             cta = s["cta"]
             lines = [(cta.get("label", "Get Started"), 20, True, bg)]
@@ -357,6 +385,28 @@ if __name__ == "__main__":
 export function generatePlatformFiles(platform: SkillPlatform): ExportedFile[] {
   const catalogJson = buildCompactCatalogJson();
   const motionTable = buildMotionSummaryTable();
+  const presetCount = listMotionPresets().length;
+
+  const visualStorytellingCliGuide = `## Visual Storytelling & Style-Matched Image Generation
+When the topic suits narrative storytelling (\`cinema\`, \`historical\`, \`cartoon\`, \`lego\`, \`botanical\`, \`luxury-gold\`, \`keynote-seminar\`, or the user asks for movie-like visuals):
+1. Include **2–4 \`layout: "story"\` slides** (Opening departure/hook, Midpoint turning point, Climax/Homecoming) or \`image: { placement: "split-right" }\` slides with descriptive \`visualPrompt\` fields.
+2. Compile deterministic, style-locked prompts from your \`deck.json\`:
+   \`\`\`bash
+   npx banana-slides-cli visual-briefs deck.json --json
+   \`\`\`
+   Each brief automatically locks the deck's \`artMedium\`, lighting mood, exact theme hex colors (\`background\`, \`primary\`, \`accent\`), lower-left text-safe composition, recommended Ken Burns motion (\`sail-out\`, \`zoom-in\`, \`sail-return\`), and strict no-text negative prompt.
+3. Generate each image with your platform's image tool (Nano Banana / DALL-E / Imagen / MCP), save to \`suggestedAssetPath\` (e.g. \`assets/scene-01.jpg\`), wire \`slide.image.src\`, then run \`validate\` and \`build\` (HTML5 automatically embeds local images as self-contained base64).`;
+
+  const visualStorytellingCatalogGuide = `## Visual Storytelling & Style-Matched Image Generation
+When the presentation benefits from cinematic or narrative scenes (Opening, Turning Point, Closing):
+1. Read \`visualDirection\` inside \`design-and-motion-catalog.json\` for the chosen preset (\`artMedium\`, \`lightingAndMood\`, \`recommendedStorySlots\`).
+2. Compose every scene prompt by combining:
+   - \`16:9 widescreen\` + the preset's \`artMedium\` & \`lightingAndMood\`
+   - Exact slide content (\`title\`, \`subtitle\`, \`visualPrompt\`)
+   - Deck color grading anchored to the theme \`background\`, \`primary\`, and \`accent\` hexes (keeping every slide cohesive)
+   - Composition keeping the lower-left third darker/calm for lower-third caption legibility
+   - Strict directive: **NO text, NO words, NO letters, NO logos, NO watermarks**
+3. Save generated images (e.g. \`assets/scene-01.jpg\`) and attach \`layout: "story"\` + \`image: { src, kenBurns: "sail-out" | "zoom-in" | "sail-return", caption, letterbox: true }\`.`;
 
   switch (platform) {
     case 'chatgpt':
@@ -369,14 +419,16 @@ You are a presentation architect powered by **banana-slides-cli** and **UI/UX Pr
 Because ChatGPT Code Interpreter runs Python offline (without \`npx\` internet access), follow this exact workflow:
 
 ## Workflow
-1. Read the uploaded \`design-and-motion-catalog.json\` to pick the best motion preset, color palette, and slide layout mix for the user's topic (or synthesize custom motion parameters if the user requests a bespoke mood).
-2. Plan a 6–12 slide narrative arc (max 4 bullets per slide, 6–8 words per headline, varied layouts: \`hero\`, \`metrics\`, \`cards\`, \`two-column\`, \`timeline\`, \`chart\`, \`comparison\`, \`cta\`).
+1. Read the uploaded \`design-and-motion-catalog.json\` to pick the best motion preset, color palette, \`visualDirection\`, and slide layout mix for the user's topic (or synthesize custom motion parameters if the user requests a bespoke mood).
+2. Plan a 6–12 slide narrative arc (max 4 bullets per slide, 6–8 words per headline, varied layouts: \`hero\`, \`story\`, \`metrics\`, \`cards\`, \`two-column\`, \`timeline\`, \`chart\`, \`comparison\`, \`quote\`, \`table\`, \`cta\`).
 3. Ask whether the user wants:
    - **Editable PowerPoint (\`.pptx\`)** -> Run \`banana_pptx_helper.py\` inside Code Interpreter to build a real animated, Morph-parallax \`.pptx\` download link.
-   - **Interactive HTML5 Slides (\`.html\`)** -> Generate a single-file self-contained HTML5 presentation with CSS 3D transitions, staggered element animations, and pointer parallax.
+   - **Interactive HTML5 Slides (\`.html\`)** -> Generate a single-file self-contained HTML5 presentation with CSS 3D transitions, staggered element animations, Ken Burns story frames, and pointer parallax.
    - **DeckSpec JSON** -> Output clean JSON compatible with \`npx banana-slides-cli build deck.json --format both\`.
 
-## Available Curated Motion & Parallax Presets (18 Styles)
+${visualStorytellingCatalogGuide}
+
+## Available Curated Motion & Parallax Presets (${presetCount} Styles)
 ${motionTable}
 
 ## Custom User Prompts
@@ -402,17 +454,19 @@ If the user requests a style not listed above (e.g. "noir detective slow paralla
 You are an expert presentation designer using **banana-slides-cli** and **UI/UX Pro Max** design rules, optimized for **Google Gemini Canvas** live HTML5 rendering.
 
 ## Workflow for Gemini Canvas
-1. Consult \`design-and-motion-catalog.json\` to select the ideal color system, typography hierarchy, slide strategy, and motion/parallax preset (or synthesize custom motion CSS from the user's prompt).
+1. Consult \`design-and-motion-catalog.json\` to select the ideal color system, typography hierarchy, slide strategy, \`visualDirection\`, and motion/parallax preset (or synthesize custom motion CSS from the user's prompt).
 2. Always output a **single self-contained HTML5 file** (\`<!DOCTYPE html>...\`) with:
    - Zero external JS dependencies (inline CSS + inline JS + inline SVG charts) so Gemini Canvas renders immediately with zero broken imports.
-   - True multi-layer pointer parallax (\`--px\`, \`--py\` across background, midground, foreground, accent layers).
+   - True multi-layer pointer parallax (\`--px\`, \`--py\` across background, midground, foreground, accent layers) plus Ken Burns camera pans (\`kb-sail-out\`, \`kb-zoom-in\`, \`kb-sail-return\`) for \`story\` frames.
    - Keyboard navigation (\`ArrowRight\`, \`ArrowLeft\`, \`Space\`, \`N\` notes, \`O\` overview grid) + touch swipe + \`prefers-reduced-motion\` support.
 3. Also provide a compact \`DeckSpec\` JSON block when the user asks to export to native PowerPoint via:
    \`\`\`bash
    npx banana-slides-cli build deck.json --format pptx --out ./output
    \`\`\`
 
-## Curated Motion, Transition & Parallax Presets
+${visualStorytellingCatalogGuide}
+
+## Curated Motion, Transition & Parallax Presets (${presetCount} Styles)
 ${motionTable}
 `,
         },
@@ -433,26 +487,29 @@ description: Generate animated, parallax-rich HTML5 & 100% editable native Power
 
 # Banana Slides CLI Skill (Claude Code & Claude.ai)
 
-Use this skill whenever the user asks to design, architect, or build a presentation deck in HTML5 or PowerPoint (\`.pptx\`) with curated or custom animations, scene transitions, and parallax effects.
+Use this skill whenever the user asks to design, architect, or build a presentation deck in HTML5 or PowerPoint (\`.pptx\`) with curated or custom animations, scene transitions, cinematic storytelling scenes, and parallax effects.
 
 ## Mode A: Claude Code / Terminal Environment (Preferred)
-1. Query UI/UX Pro Max design intelligence:
+1. Query UI/UX Pro Max design intelligence & visual direction:
    \`\`\`bash
    npx banana-slides-cli design-system "<topic or industry>" --slides 10 --motion "<preset or custom prompt>" --json
    npx banana-slides-cli search "<query>" --domain slide-layout --limit 5 --json
    npx banana-slides-cli motions resolve "<custom motion prompt>" --json
    \`\`\`
-2. Write a validated \`deck.json\` following the \`DeckSpec\` schema (vary layouts across \`hero\`, \`metrics\`, \`cards\`, \`two-column\`, \`timeline\`, \`comparison\`, \`quote\`, \`chart\`, \`table\`, \`cta\`).
-3. Validate & build both HTML5 and native editable PPTX (with OOXML transitions, Morph \`!!layer\` parallax, and entrance animations):
+2. Write a validated \`deck.json\` following the \`DeckSpec\` schema (vary layouts across \`hero\`, \`story\`, \`metrics\`, \`cards\`, \`two-column\`, \`timeline\`, \`comparison\`, \`quote\`, \`chart\`, \`table\`, \`cta\`).
+3. When using \`story\` or \`image\` slides, run \`npx banana-slides-cli visual-briefs deck.json --json\` to generate style- & palette-locked prompts before generating local images.
+4. Validate & build both HTML5 and native editable PPTX (with OOXML transitions, Morph \`!!layer\` parallax, embedded images, and entrance animations):
    \`\`\`bash
    npx banana-slides-cli validate deck.json
    npx banana-slides-cli build deck.json --format both --out ./slides-output
    \`\`\`
 
-## Mode B: Claude.ai Interactive Artifacts (No Shell)
-Render a single self-contained HTML5 Artifact using the palette, typography, transitions, and 4-layer parallax recipes from \`design-and-motion-catalog.json\`, and offer the exact \`deck.json\` + \`npx banana-slides-cli build\` command for native \`.pptx\` export.
+${visualStorytellingCliGuide}
 
-## 18 Curated Motion & Parallax Styles (plus Custom Prompt Synthesis)
+## Mode B: Claude.ai Interactive Artifacts (No Shell)
+Render a single self-contained HTML5 Artifact using the palette, typography, \`visualDirection\`, transitions, and 4-layer parallax recipes from \`design-and-motion-catalog.json\`, and offer the exact \`deck.json\` + \`npx banana-slides-cli build\` command for native \`.pptx\` export.
+
+## ${presetCount} Curated Motion & Parallax Styles (plus Custom Prompt Synthesis)
 ${motionTable}
 `,
         },
@@ -487,20 +544,25 @@ Manus runs in a full Linux VM with Node.js access. Always run \`banana-slides-cl
 
 ## End-to-End Manus Execution Steps
 \`\`\`bash
-# 1. Synthesize UI/UX Pro Max design tokens & slide strategy
+# 1. Synthesize UI/UX Pro Max design tokens, visualDirection & slide strategy
 npx banana-slides-cli design-system "<user topic>" --slides 10 --motion "<preset or custom prompt>" --json > design-system.json
 
-# 2. Scaffold or author deck.json using the recommended palette, typography, and varied layouts
+# 2. Scaffold or author deck.json using the recommended palette, typography, and varied layouts (including story slides)
 npx banana-slides-cli init deck.json --preset tech --topic "<user topic>"
 
-# 3. Validate deck schema and accessibility guardrails
+# 3. Compile style- & content-matched image briefs, generate images via Manus image tool, and save to suggestedAssetPath
+npx banana-slides-cli visual-briefs deck.json --json > visual-briefs.json
+
+# 4. Validate deck schema, local image paths, and accessibility guardrails
 npx banana-slides-cli validate deck.json
 
-# 4. Build both interactive HTML5 + native animated/Morph-parallax PPTX
+# 5. Build both interactive HTML5 (self-contained base64 images + Ken Burns) + native animated/Morph-parallax PPTX
 npx banana-slides-cli build deck.json --format both --out ./deliverables
 \`\`\`
 
-## 18 Curated Motion & Parallax Styles
+${visualStorytellingCliGuide}
+
+## ${presetCount} Curated Motion & Parallax Styles
 ${motionTable}
 `,
         },
@@ -517,7 +579,7 @@ ${motionTable}
           relativePath: 'SKILL.md',
           content: `---
 name: banana-slides-cli
-description: Universal AI Agent skill for banana-slides-cli — full UI/UX Pro Max knowledge base + 18+ animated/parallax HTML5 & native PPTX deck generation.
+description: Universal AI Agent skill for banana-slides-cli — full UI/UX Pro Max knowledge base + ${presetCount}+ animated/parallax HTML5 & native PPTX deck generation with style-matched visual storytelling briefs.
 ---
 
 # Banana Slides CLI — Universal Agent Skill
@@ -527,13 +589,16 @@ Compatible with Claude Code, Cursor, Windsurf, OpenCode, Codex, Manus, Gemini CL
 ## Core Commands
 - \`npx banana-slides-cli search "<query>" [--domain style|color|typography|slide-layout|slide-strategy|slide-chart|motion|ux|all] [--stack react|html-tailwind|...]\`
 - \`npx banana-slides-cli design-system "<topic>" --slides 10 --motion "<preset-or-prompt>" --json\`
+- \`npx banana-slides-cli visual-briefs deck.json [--all] [--motion <preset>] --json\`
 - \`npx banana-slides-cli motions list\` / \`motions resolve "<custom prompt>"\`
 - \`npx banana-slides-cli init deck.json --preset <preset> --topic "<topic>"\`
 - \`npx banana-slides-cli validate deck.json\`
 - \`npx banana-slides-cli build deck.json --format html|pptx|both --out ./dist-slides\`
 - \`npx banana-slides-cli export-skill --platform chatgpt|gemini|claude|manus|all --out ./skills --zip\`
 
-## 18 Curated Motion & Parallax Styles
+${visualStorytellingCliGuide}
+
+## ${presetCount} Curated Motion & Parallax Styles
 ${motionTable}
 `,
         },

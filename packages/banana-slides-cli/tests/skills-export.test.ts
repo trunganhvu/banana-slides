@@ -48,15 +48,32 @@ describe('AI Chat Platform Skill Exporter', () => {
     const gemini = byPlatform.get('gemini')!;
     expect(gemini.files.some((f) => f.endsWith('GEMINI_GEM_INSTRUCTIONS.md'))).toBe(true);
 
-    // Claude & Manus produce .skill archives containing SKILL.md
+    // Claude & Manus produce .skill archives containing SKILL.md & visual-briefs workflow
     for (const p of ['claude', 'manus'] as const) {
       const res = byPlatform.get(p)!;
       expect(res.zipPath?.endsWith('.skill')).toBe(true);
+      const skillMd = fs.readFileSync(res.files.find((f) => f.endsWith('SKILL.md'))!, 'utf-8');
+      expect(skillMd).toContain('visual-briefs');
+      expect(skillMd).toContain('21 Curated');
+      expect(skillMd).not.toContain('18 Curated');
+
+      const catalog = JSON.parse(
+        fs.readFileSync(res.files.find((f) => f.endsWith('design-and-motion-catalog.json'))!, 'utf-8'),
+      );
+      expect(catalog.motionPresetsCount).toBeGreaterThanOrEqual(21);
+      expect(catalog.supportedLayouts).toContain('story');
+      expect(catalog.motionPresets[0].visualDirection.artMedium.length).toBeGreaterThan(10);
+
       const zip = await JSZip.loadAsync(fs.readFileSync(res.zipPath!));
       const names = Object.keys(zip.files);
       expect(names.some((n) => n.endsWith('SKILL.md'))).toBe(true);
       expect(names.some((n) => n.endsWith('design-and-motion-catalog.json'))).toBe(true);
     }
+
+    const cgMd = fs.readFileSync(chatgpt.files.find((f) => f.endsWith('CHATGPT_INSTRUCTIONS.md'))!, 'utf-8');
+    expect(cgMd).toContain('21 Styles');
+    expect(cgMd).not.toContain('18 Styles');
+    expect(cgMd).toContain('visualDirection');
   });
 
   it('exports a single platform cleanly without zip when createZip is false', async () => {
