@@ -19,6 +19,8 @@ export type TransitionKind =
   | 'origami-fold'
   | 'slash-panel'
   | 'ink-dissolve'
+  | 'whip-pan'
+  | 'depth-dolly'
   | 'hard-cut';
 
 export type ElementAnimationKind =

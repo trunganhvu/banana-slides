@@ -1,13 +1,18 @@
-import fs from 'node:fs';
-import path from 'node:path';
-import { contrastRatio } from '../knowledge/design-system.js';
-import { resolveMotion } from '../motion/resolver.js';
-import { resolveDeckTheme } from '../renderers/html/renderer.js';
-import { DeckSpecSchema, type DeckSpec } from '../types/deck.js';
+import {
+  contrastRatio,
+  pickOnColor,
+  resolveDeckTheme,
+  resolveSlideImage,
+  stripInlineMarkers,
+} from '../core/index.js';
+import { resolveMotion, resolveSlideMotion } from '../motion/resolver.js';
+import { DeckSpecSchema, type DeckMotionInput, type DeckSpec, type TableCellSpec } from '../types/deck.js';
 
 export interface ValidateDeckOptions {
   /** Optional directory containing the deck JSON to verify relative local slide.image paths. */
   baseDir?: string;
+  /** Optional CLI motion override (--motion) so WCAG & transition checks validate the real target motion. */
+  motionOverride?: DeckMotionInput;
 }
 
 export interface DeckValidationReport {
@@ -23,9 +28,14 @@ export interface DeckValidationReport {
   };
 }
 
+function tableCellLen(cell: TableCellSpec | undefined): number {
+  if (cell === undefined) return 0;
+  return stripInlineMarkers(typeof cell === 'string' ? cell : cell.text).length;
+}
+
 /**
  * Validates a raw JSON object against DeckSpecSchema and runs presentation
- * UX/readability checks (headline length, bullet density, layout variety).
+ * UX, asset parity, and full WCAG 2.1 contrast guardrails.
  */
 export function validateDeckSpec(
   raw: unknown,
@@ -45,6 +55,8 @@ export function validateDeckSpec(
   const deck: DeckSpec = parsed.data;
   const warnings: string[] = [];
   const layouts = new Set<string>();
+  const motion = resolveMotion(options.motionOverride ?? deck.motion);
+  const theme = resolveDeckTheme(deck, motion);
 
   deck.slides.forEach((slide, idx) => {
     const label = `Slide ${idx + 1}`;
@@ -55,6 +67,14 @@ export function validateDeckSpec(
     }
     if ((slide.bullets?.length ?? 0) > 6) {
       warnings.push(`${label}: has ${slide.bullets!.length} bullets; keep <= 6 bullets per slide to avoid visual clutter.`);
+    }
+    if (slide.bullets) {
+      slide.bullets.forEach((b, bIdx) => {
+        const cleanLen = stripInlineMarkers(b).length;
+        if (cleanLen > 160) {
+          warnings.push(`${label}: bullet ${bIdx + 1} has ${cleanLen} characters (> 160); shorten so audience can scan in 3 seconds.`);
+        }
+      });
     }
     if (slide.layout === 'hero' && (slide.bullets?.length ?? 0) > 4) {
       warnings.push(`${label}: hero layout has ${slide.bullets!.length} bullets; PPTX displays at most 4 hero pills.`);
@@ -67,7 +87,7 @@ export function validateDeckSpec(
         for (const series of slide.chart.series) {
           if (series.values.length !== expectedLen) {
             warnings.push(
-              `${label}: chart series "${series.name}" has ${series.values.length} values for ${expectedLen} labels; renderers will pad/truncate to match.`,
+              `${label}: chart series "${series.name}" has ${series.values.length} values for ${expectedLen} labels; renderers will preserve gaps or truncate to match.`,
             );
           }
         }
@@ -79,6 +99,12 @@ export function validateDeckSpec(
       } else if (slide.metrics.length > 4) {
         warnings.push(`${label}: has ${slide.metrics.length} metrics; PPTX displays at most 4 metric cards.`);
       }
+    }
+    if (slide.layout === 'hero-metric' && !slide.heroMetric && (!slide.metrics || slide.metrics.length === 0)) {
+      warnings.push(`${label}: layout is "hero-metric" without heroMetric or metrics[0].`);
+    }
+    if (slide.layout === 'callout' && !slide.callout) {
+      warnings.push(`${label}: layout is "callout" without callout specification.`);
     }
     if (slide.layout === 'cards') {
       if (!slide.cards || slide.cards.length === 0) {
@@ -106,6 +132,9 @@ export function validateDeckSpec(
         warnings.push(`${label}: layout is "table" but no table specification was provided.`);
       } else {
         const expectedCols = slide.table.headers.length;
+        if (expectedCols > 6) {
+          warnings.push(`${label}: table has ${expectedCols} columns (> 6); split or summarize for readable slide density.`);
+        }
         if (slide.table.rows.length > 10) {
           warnings.push(`${label}: table has ${slide.table.rows.length} rows; PPTX renders at most 10 body rows.`);
         }
@@ -114,6 +143,9 @@ export function validateDeckSpec(
             warnings.push(
               `${label}: table row ${rIdx + 1} has ${row.length} cells vs ${expectedCols} headers; renderers will normalize cell count.`,
             );
+          }
+          if (row.some((c) => tableCellLen(c) > 95)) {
+            warnings.push(`${label}: table row ${rIdx + 1} has a cell exceeding 95 characters; consider trimming for compact tabular alignment.`);
           }
         });
       }
@@ -145,21 +177,17 @@ export function validateDeckSpec(
         `${label}: layout is "story" without an image; generate style-matched artwork via "banana-slides-cli visual-briefs <deck.json> --json" and set slide.image.src.`,
       );
     }
+
     if (slide.image?.src) {
-      const src = slide.image.src.trim();
-      const isRemoteOrData = /^(https?:|data:)/i.test(src);
-      const isUnsafeScheme =
-        /^[a-zA-Z][a-zA-Z0-9+.-]*:/i.test(src) && !/^[a-zA-Z]:[\\/]/.test(src);
-      if (isUnsafeScheme && !isRemoteOrData) {
-        warnings.push(`${label}: unsafe image URI scheme in slide.image.src ("${src}") will be ignored.`);
-      } else if (!isRemoteOrData && options.baseDir) {
-        const resolvedImg = path.isAbsolute(src) ? src : path.resolve(options.baseDir, src);
-        if (!fs.existsSync(resolvedImg)) {
-          warnings.push(
-            `${label}: image file not found at "${src}" (expected ${resolvedImg}); generate it using "banana-slides-cli visual-briefs <deck.json> --json".`,
-          );
-        }
+      const resolved = resolveSlideImage(slide.image, options.baseDir, label);
+      if (resolved.warning) {
+        warnings.push(resolved.warning);
       }
+    }
+
+    if (slide.motion) {
+      // Touch resolver so malformed partial slide motions are verified cleanly
+      resolveSlideMotion(motion, slide.motion);
     }
   });
 
@@ -168,9 +196,6 @@ export function validateDeckSpec(
       `All ${deck.slides.length} slides use the same layout ("${Array.from(layouts)[0]}"); vary layouts for stronger audience engagement.`,
     );
   }
-
-  const motion = resolveMotion(deck.motion);
-  const theme = resolveDeckTheme(deck, motion);
 
   const textBgContrast = contrastRatio(theme.text, theme.background);
   if (textBgContrast < 4.5) {
@@ -184,10 +209,35 @@ export function validateDeckSpec(
       `WCAG contrast warning: theme text (${theme.text}) vs surface (${theme.surface}) is ${textSurfaceContrast}:1 (< 4.5:1 AA minimum).`,
     );
   }
+  const mutedBgContrast = contrastRatio(theme.muted, theme.background);
+  if (mutedBgContrast < 4.5) {
+    warnings.push(
+      `WCAG contrast warning: theme muted (${theme.muted}) vs background (${theme.background}) is ${mutedBgContrast}:1 (< 4.5:1 AA minimum).`,
+    );
+  }
   const primaryBgContrast = contrastRatio(theme.primary, theme.background);
   if (primaryBgContrast < 3.0) {
     warnings.push(
       `WCAG contrast warning: theme primary (${theme.primary}) vs background (${theme.background}) is ${primaryBgContrast}:1 (< 3.0:1 UI contrast minimum).`,
+    );
+  }
+  const accentBgContrast = contrastRatio(theme.accent, theme.background);
+  if (accentBgContrast < 4.5) {
+    warnings.push(
+      `WCAG contrast warning: theme accent (${theme.accent}) vs background (${theme.background}) is ${accentBgContrast}:1 (< 4.5:1 small kicker/tag AA minimum).`,
+    );
+  }
+  const accentSurfaceContrast = contrastRatio(theme.accent, theme.surface);
+  if (accentSurfaceContrast < 4.5) {
+    warnings.push(
+      `WCAG contrast warning: theme accent (${theme.accent}) vs surface (${theme.surface}) is ${accentSurfaceContrast}:1 (< 4.5:1 small tag AA minimum).`,
+    );
+  }
+  const onPrimary = pickOnColor(theme.primary);
+  const onPrimaryContrast = contrastRatio(onPrimary, theme.primary);
+  if (onPrimaryContrast < 4.5) {
+    warnings.push(
+      `WCAG contrast warning: computed button/pill foreground (${onPrimary}) vs primary (${theme.primary}) is ${onPrimaryContrast}:1 (< 4.5:1 AA minimum).`,
     );
   }
 

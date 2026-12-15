@@ -29,11 +29,13 @@ function mapTransitionToPptx(transition: TransitionKind): PptxTransitionFamily {
     case 'fade':
       return 'fade';
     case 'push':
+    case 'whip-pan':
       return 'push';
     case 'wipe':
     case 'slash-panel':
       return 'wipe';
     case 'zoom':
+    case 'depth-dolly':
       return 'zoom';
     case 'morph':
       return 'morph';
@@ -123,6 +125,8 @@ const TRANSITION_SIGNAL_RULES: PromptSignalRule<TransitionKind>[] = [
   { patterns: [/\bflip\b/, /\blat the\b/, /\b3d flip\b/], label: 'transition:flip-3d', value: 'flip-3d' },
   { patterns: [/\borigami\b/, /\bgap giay\b/, /\bfold\b/], label: 'transition:origami-fold', value: 'origami-fold' },
   { patterns: [/\bglitch\b/, /\bnhieu song\b/, /\bcyber\b/, /\bchromatic\b/], rawPatterns: [/nhiễu/], label: 'transition:glitch', value: 'glitch' },
+  { patterns: [/\bwhip[\s-]?pan\b/, /\bliec nhanh\b/, /\bswoosh\b/], label: 'transition:whip-pan', value: 'whip-pan' },
+  { patterns: [/\bdepth[\s-]?dolly\b/, /\b3d dolly\b/], label: 'transition:depth-dolly', value: 'depth-dolly' },
   { patterns: [/\bzoom\b/, /\bphong to\b/, /\bdolly\b/], label: 'transition:zoom', value: 'zoom' },
   { patterns: [/\biris\b/, /\bkhau do\b/, /\bspotlight\b/], label: 'transition:iris', value: 'iris' },
   { patterns: [/\bslash\b/, /\bchem khung\b/, /\bdiagonal\b/], label: 'transition:slash-panel', value: 'slash-panel' },
@@ -197,51 +201,10 @@ function scoreBasePresetFromPrompt(normPrompt: string): { preset: MotionPreset; 
   return { preset: bestPreset, score: bestScore };
 }
 
-/**
- * Resolves a motion preset ID, bilingual alias, free-form user prompt, or
- * granular CustomMotionSpec into a deterministic ResolvedMotionConfig.
- */
-export function resolveMotion(
-  input?: string | CustomMotionSpec | null,
+function applyCustomOverrides(
+  base: ResolvedMotionConfig,
+  input: CustomMotionSpec,
 ): ResolvedMotionConfig {
-  const defaultPreset = MOTION_PRESET_MAP.get('minimalist') ?? MOTION_PRESETS[0]!;
-
-  if (!input) {
-    return {
-      ...clonePreset(defaultPreset),
-      source: 'preset',
-      matchedSignals: ['default:minimalist'],
-    };
-  }
-
-  if (typeof input === 'string') {
-    const trimmed = input.trim();
-    if (!trimmed) {
-      return {
-        ...clonePreset(defaultPreset),
-        source: 'preset',
-        matchedSignals: ['default:minimalist'],
-      };
-    }
-
-    const direct = findMotionPreset(trimmed);
-    if (direct) {
-      return {
-        ...clonePreset(direct),
-        source: 'preset',
-        inputQuery: trimmed,
-        matchedSignals: [`preset:${direct.id}`],
-      };
-    }
-
-    return synthesizeFromPrompt(trimmed);
-  }
-
-  // Structured CustomMotionSpec
-  const base = input.prompt
-    ? synthesizeFromPrompt(input.prompt, input.preset)
-    : resolveMotion(input.preset ?? 'minimalist');
-
   const merged: ResolvedMotionConfig = {
     ...clonePreset(base),
     source:
@@ -316,6 +279,76 @@ export function resolveMotion(
   }
 
   return merged;
+}
+
+/**
+ * Resolves per-slide motion relative to the active deck motion.
+ * When `slideMotion` is a partial object override without `preset` or `prompt`,
+ * inherits the deck's resolved base preset/prompt rather than resetting to `minimalist` (fixes L14).
+ */
+export function resolveSlideMotion(
+  deckMotion: ResolvedMotionConfig,
+  slideMotion?: string | CustomMotionSpec | null,
+): ResolvedMotionConfig {
+  if (!slideMotion) {
+    return deckMotion;
+  }
+  if (typeof slideMotion === 'string') {
+    const trimmed = slideMotion.trim();
+    return trimmed ? resolveMotion(trimmed) : deckMotion;
+  }
+  if (slideMotion.preset || slideMotion.prompt) {
+    return resolveMotion(slideMotion);
+  }
+  return applyCustomOverrides(deckMotion, slideMotion);
+}
+
+/**
+ * Resolves a motion preset ID, bilingual alias, free-form user prompt, or
+ * granular CustomMotionSpec into a deterministic ResolvedMotionConfig.
+ */
+export function resolveMotion(
+  input?: string | CustomMotionSpec | null,
+): ResolvedMotionConfig {
+  const defaultPreset = MOTION_PRESET_MAP.get('minimalist') ?? MOTION_PRESETS[0]!;
+
+  if (!input) {
+    return {
+      ...clonePreset(defaultPreset),
+      source: 'preset',
+      matchedSignals: ['default:minimalist'],
+    };
+  }
+
+  if (typeof input === 'string') {
+    const trimmed = input.trim();
+    if (!trimmed) {
+      return {
+        ...clonePreset(defaultPreset),
+        source: 'preset',
+        matchedSignals: ['default:minimalist'],
+      };
+    }
+
+    const direct = findMotionPreset(trimmed);
+    if (direct) {
+      return {
+        ...clonePreset(direct),
+        source: 'preset',
+        inputQuery: trimmed,
+        matchedSignals: [`preset:${direct.id}`],
+      };
+    }
+
+    return synthesizeFromPrompt(trimmed);
+  }
+
+  // Structured CustomMotionSpec
+  const base = input.prompt
+    ? synthesizeFromPrompt(input.prompt, input.preset)
+    : resolveMotion(input.preset ?? 'minimalist');
+
+  return applyCustomOverrides(base, input);
 }
 
 function synthesizeFromPrompt(prompt: string, explicitBaseId?: string): ResolvedMotionConfig {

@@ -16,7 +16,7 @@ head:
       href: https://docs.bananaslides.app/npm-cli
   - - script
     - type: application/ld+json
-    - '{"@context":"https://schema.org","@type":"SoftwareApplication","name":"banana-slides-cli","applicationCategory":"DeveloperApplication","operatingSystem":"Windows, macOS, Linux","softwareVersion":"1.2.0","license":"https://opensource.org/licenses/MIT","url":"https://docs.bananaslides.app/npm-cli","codeRepository":"https://github.com/trunganhvu/banana-slides","description":"Serverless CLI, TypeScript SDK, and AI-chat skill toolkit for animated, parallax-rich HTML5 and 100% editable native PowerPoint (.pptx) decks powered by UI/UX Pro Max design intelligence.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}'
+    - '{"@context":"https://schema.org","@type":"SoftwareApplication","name":"banana-slides-cli","applicationCategory":"DeveloperApplication","operatingSystem":"Windows, macOS, Linux","softwareVersion":"1.3.0","license":"https://opensource.org/licenses/MIT","url":"https://docs.bananaslides.app/npm-cli","codeRepository":"https://github.com/trunganhvu/banana-slides","description":"Serverless CLI, TypeScript SDK, and AI-chat skill toolkit for animated, parallax-rich HTML5 and 100% editable native PowerPoint (.pptx) decks powered by UI/UX Pro Max design intelligence.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}'
 ---
 
 # `banana-slides-cli` — Serverless CLI, SDK & AI Chat Skill Toolkit
@@ -29,10 +29,10 @@ head:
 
 - **Zero LLM Calls Inside:** Deterministic library + CLI + offline Skill Pack. Your AI assistant (ChatGPT, Gemini, Claude, Manus, Cursor, Windsurf) or application script invokes `banana-slides-cli` to query design rules and compile production decks.
 - **Full Offline Design & Visual Illustration Knowledge Base:** Ships all **57 unique CSV datasets** (52 UI/UX Pro Max datasets + 5 vendored **Visualize v4 Studio** datasets: Color Lock, 6 Spreads, Materials, Craft Rules, Primitives) plus **6 slide markdown playbooks** (including `visual-illustration`), searchable offline with BM25 in English and Vietnamese.
-- **23+ Motion, Scene Transition & Parallax Presets + Custom Prompts:** Includes *Studio Clay CAD (`studio-clay`)* and *Braun/Rams Tactile Instrument (`tactile-diagram`)* alongside *Corporate Boardroom*, *MBA Strategy*, *Keynote Seminar*, *Historical*, *Cartoon*, *Tech*, *Academic*, *Science*, *Cinema*, *Lego*, *Minimalist*, *Cyberpunk*, *Botanical*, *Editorial*, *Origami*, *Retro Arcade*, *Luxury Gold*, *Blueprint*, *Comic Book*, *Watercolor*, and *Neo-Brutalist Swiss* — or describe any custom style in natural language.
-- **Built-in Interactive Technical Diagrams (`layout: "diagram"`):** Declarative `tactile` (Engine C Braun/Rams 2D SVG with pure-Node A* obstacle-avoiding orthogonal routing & Bezier arcs), `isometric` (compact 2.5D architectural SVG rig with pure-TS baked OKLab `#RRGGBB` hex shading — zero `color-mix(in oklab)`), and `3d` (100% offline zero-CDN WebGL matte-clay CAD with orbit/zoom, Cutaway/Explode toggles, Dim & Illuminate steps, and `@media print` SVG fallback — **inlined only when a deck uses a 3D slide**, 0 bytes overhead otherwise). PPTX exports **1 single static editable overview slide** per diagram.
-- **Self-Contained HTML5 Slides:** Zero external CDN dependencies, 16 CSS 3D stage transitions, 13 staggered element entrance animations, 4-layer pointer parallax (with per-slide enable/intensity overrides), inline SVG charts (supporting negative and decimal scales), keyboard & swipe navigation, speaker notes (`N`), overview grid (`O`), multi-page `@media print` PDF export, and `prefers-reduced-motion`.
-- **100% Editable Native PowerPoint (`.pptx`):** Native editable shapes, text boxes, tables, PowerPoint charts (dark/light contrast-aware legends & data labels), speaker notes, `source` citations, PowerPoint Morph `!!layer` parallax objects, `pptxTrigger: "auto" | "click"` sequencing, and strict ECMA-376 OOXML transitions (`p159:morph`, `p15:curtains`, `p15:pageCurlDouble`, `p14:prism`, `p14:flip` with safe `<mc:Fallback>`) and staggered entrance animations.
+- **23+ Motion, Scene Transition & Parallax Presets + Custom Prompts:** Full WCAG AA contrast verified across all 23 presets and interactive pills (`pickOnColor`), using zero-install OS-default Vietnamese-safe fonts (`Segoe UI`, `Georgia`, `Cambria`, `Consolas`, `Trebuchet MS`) and tighter executive pacing (`cinema`, `watercolor`), plus `whip-pan` and `depth-dolly` transitions.
+- **Built-in Interactive Technical Diagrams (`layout: "diagram"`):** Declarative `tactile` (Engine C Braun/Rams 2D SVG with pure-Node A* obstacle-avoiding orthogonal routing & Bezier arcs), `isometric` (compact 2.5D architectural SVG rig with pure-TS baked OKLab `#RRGGBB` hex shading — zero `color-mix(in oklab)`), and `3d` (100% offline zero-CDN WebGL matte-clay CAD with orbit/zoom, Cutaway/Explode toggles, Dim & Illuminate steps with optional `camera2d` Spatial Camera, and full-width `@media print` SVG fallback — **inlined only when a deck uses a 3D slide**, 0 bytes overhead otherwise). PPTX exports **1 single static editable overview slide** per diagram with port-to-port connectors.
+- **Self-Contained HTML5 Slides (Real-Time Engine):** State-safe `SlideDeckController` (prevents overlapping transitions on rapid arrow navigation), zero external CDN dependencies, **18 GPU-composite transitions**, 13 staggered animations, **on-demand Spring Physics pointer parallax** (0% idle CPU), lazy-inlined **FLIP shared-element morphing (`morphId`)**, inline SVG charts (`null` gap handling, deduplicated donut colors), **Micro Rich-Text (`**bold**`, `` `code` ``)**, semantic status table cells, localized Whisper-Quiet auto-hiding HUD, multi-page `@media print` PDF export, and `prefers-reduced-motion`.
+- **100% Editable Native PowerPoint (`.pptx`):** Fitted anti-overflow text & clamped tables (`fit: 'shrink'`), zero-install OS font mapping, full `split-left` / `split-right` & `story` scrim/quote/pills parity, native charts (`null` gaps + deduped palettes), semantic table colors, `bulletStyle: "clean" | "cards" | "numbered"`, speaker notes, `source` citations, PowerPoint Morph `!!layer` / `!!morphId` objects, `pptxTrigger: "auto" | "click"` sequencing, and strict ECMA-376 OOXML transitions (`p159:morph`, `p15:curtains`, `p15:pageCurlDouble`, `p14:prism`, `p14:flip` with safe `<mc:Fallback>`).
 - **AI Chat Platform Skill Export:** One command exports tailored bundles and `.skill`/`.zip` archives for **ChatGPT**, **Google Gemini**, **Claude**, **Manus**, and **Universal Agents**.
 
 ---
@@ -61,8 +61,8 @@ npm install banana-slides-cli
 # 1. Query UI/UX Pro Max to synthesize a presentation design system
 banana-slides-cli design-system "Fintech AI Series A Pitch Deck" --slides 10 --motion tech --json
 
-# 2. Scaffold a ready-to-edit starter DeckSpec JSON
-banana-slides-cli init deck.json --preset tech --topic "AI Payments 2026" --lang en
+# 2. Scaffold a ready-to-edit starter DeckSpec JSON (--template report|pitch|lesson|story|seminar)
+banana-slides-cli init deck.json --template pitch --preset keynote-seminar --topic "AI Payments 2026" --lang en
 
 # 3. Validate JSON schema and presentation readability rules
 banana-slides-cli validate deck.json
@@ -247,9 +247,9 @@ await exportPlatformSkill({
 
 ## Supported `DeckSpec` Slide Layouts
 
-`banana-slides-cli` supports **14 structured layouts** across both HTML5 and native editable PPTX:
+`banana-slides-cli` supports **16 structured layouts** across both HTML5 and native editable PPTX:
 
-`hero` · `section` · `story` · `diagram` (`tactile`, `isometric`, `3d`) · `bullets` · `two-column` · `metrics` · `cards` · `timeline` · `comparison` · `quote` · `chart` (`bar`, `line`, `pie`, `donut`) · `table` · `cta`
+`hero` · `section` · `story` · `diagram` (`tactile`, `isometric`, `3d`) · `hero-metric` · `callout` · `bullets` (`clean` | `cards` | `numbered`) · `two-column` · `metrics` · `cards` · `timeline` · `comparison` · `quote` · `chart` (`bar`, `line`, `pie`, `donut`) · `table` (plain or semantic `ok`/`warn`/`risk` cells) · `cta`
 
 ---
 

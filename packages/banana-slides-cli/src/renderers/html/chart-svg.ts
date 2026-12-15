@@ -1,3 +1,4 @@
+import { dedupeChartPalette } from '../../core/color.js';
 import type { ChartSpec } from '../../types/deck.js';
 
 export function escapeHtml(input: string): string {
@@ -11,20 +12,21 @@ export function escapeHtml(input: string): string {
 
 /**
  * Generates crisp, responsive, zero-dependency inline SVG charts for HTML5 slides
- * (works offline and inside Gemini Canvas / Claude Artifacts sandboxes).
+ * with deduplicated accessible palettes, null-safe line gaps, and readable >=14px labels.
  */
 export function renderChartSvg(
   chart: ChartSpec,
   palette: { primary: string; accent: string; text: string; muted: string; surface: string },
 ): string {
-  const colors = [
-    palette.primary,
-    palette.accent,
-    '#10B981',
-    '#F59E0B',
-    '#EC4899',
-    '#8B5CF6',
-  ];
+  const targetCount = Math.max(
+    6,
+    chart.type === 'pie' || chart.type === 'donut' ? chart.labels.length : chart.series.length,
+  );
+  const colors = dedupeChartPalette(
+    [palette.primary, palette.accent],
+    ['#10B981', '#F59E0B', '#EC4899', '#8B5CF6', '#06B6D4', '#E11D48'],
+    targetCount,
+  );
 
   if (chart.type === 'pie' || chart.type === 'donut') {
     return renderPieOrDonut(chart, colors, palette);
@@ -80,8 +82,7 @@ function computeNiceScale(rawMin: number, rawMax: number, intervals = 4): NiceSc
 
 function formatTickValue(val: number): string {
   if (Math.abs(val) < 1e-9) return '0';
-  const rounded = Number(val.toFixed(4));
-  return String(rounded);
+  return String(Number(val.toFixed(4)));
 }
 
 function formatDataValue(val: number): string {
@@ -96,31 +97,32 @@ function renderBarChart(
 ): string {
   const width = 760;
   const height = 340;
-  const pad = { top: 28, right: 24, bottom: 52, left: 62 };
+  const pad = { top: 32, right: 24, bottom: 56, left: 68 };
   const plotW = width - pad.left - pad.right;
   const plotH = height - pad.top - pad.bottom;
 
   const groupCount = chart.labels.length;
-  const allVals = chart.series.flatMap((s) =>
-    chart.labels.map((_, idx) => {
+  const numericVals: number[] = [];
+  for (const s of chart.series) {
+    for (let idx = 0; idx < groupCount; idx++) {
       const v = s.values[idx];
-      return typeof v === 'number' && Number.isFinite(v) ? v : 0;
-    }),
-  );
-  const scale = computeNiceScale(Math.min(0, ...allVals), Math.max(0, ...allVals));
+      if (typeof v === 'number' && Number.isFinite(v)) numericVals.push(v);
+    }
+  }
+  const scale = computeNiceScale(Math.min(0, ...numericVals), Math.max(0, ...numericVals));
   const span = Math.max(1e-6, scale.max - scale.min);
   const yZero = pad.top + plotH - ((0 - scale.min) / span) * plotH;
 
   const seriesCount = chart.series.length;
   const groupW = plotW / Math.max(1, groupCount);
-  const barW = Math.max(10, Math.min(44, (groupW * 0.72) / Math.max(1, seriesCount)));
+  const barW = Math.max(12, Math.min(46, (groupW * 0.72) / Math.max(1, seriesCount)));
 
   const gridLines = scale.ticks.map((val) => {
     const y = pad.top + plotH - ((val - scale.min) / span) * plotH;
     const isZero = Math.abs(val) < 1e-9;
     return (
       `<line x1="${pad.left}" y1="${y.toFixed(1)}" x2="${width - pad.right}" y2="${y.toFixed(1)}" stroke="${palette.muted}" stroke-opacity="${isZero ? '0.55' : '0.22'}"${isZero ? ' stroke-width="1.2"' : ' stroke-dasharray="4 4"'}/>` +
-      `<text x="${pad.left - 10}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="${palette.muted}" font-size="12">${formatTickValue(val)}</text>`
+      `<text x="${pad.left - 10}" y="${(y + 5).toFixed(1)}" text-anchor="end" fill="${palette.muted}" font-size="14">${formatTickValue(val)}</text>`
     );
   });
 
@@ -132,7 +134,10 @@ function renderBarChart(
 
     chart.series.forEach((series, sIdx) => {
       const rawVal = series.values[gIdx];
-      const val = typeof rawVal === 'number' && Number.isFinite(rawVal) ? rawVal : 0;
+      if (typeof rawVal !== 'number' || !Number.isFinite(rawVal)) {
+        return; // Null/missing point: omit bar instead of plotting a misleading 0
+      }
+      const val = rawVal;
       const yVal = pad.top + plotH - ((val - scale.min) / span) * plotH;
       const x = startX + sIdx * (barW + 4);
       const fill = safeSvgColor(series.color, colors[sIdx % colors.length]!);
@@ -144,19 +149,20 @@ function renderBarChart(
           (drawH > 0
             ? `<rect x="${x.toFixed(1)}" y="${yTop.toFixed(1)}" width="${barW.toFixed(1)}" height="${drawH.toFixed(1)}" rx="6" fill="${escapeHtml(fill)}"/>`
             : '') +
-            `<text x="${(x + barW / 2).toFixed(1)}" y="${(yTop - 6).toFixed(1)}" text-anchor="middle" fill="${palette.text}" font-size="11" font-weight="600">${formatDataValue(val)}</text>`,
+            `<text x="${(x + barW / 2).toFixed(1)}" y="${(yTop - 7).toFixed(1)}" text-anchor="middle" fill="${palette.text}" font-size="13.5" font-weight="700">${formatDataValue(val)}</text>`,
         );
       } else {
         const drawH = Math.max(2, yVal - yZero);
         bars.push(
           `<rect x="${x.toFixed(1)}" y="${yZero.toFixed(1)}" width="${barW.toFixed(1)}" height="${drawH.toFixed(1)}" rx="6" fill="${escapeHtml(fill)}"/>` +
-            `<text x="${(x + barW / 2).toFixed(1)}" y="${(yZero + drawH + 13).toFixed(1)}" text-anchor="middle" fill="${palette.text}" font-size="11" font-weight="600">${formatDataValue(val)}</text>`,
+            `<text x="${(x + barW / 2).toFixed(1)}" y="${(yZero + drawH + 15).toFixed(1)}" text-anchor="middle" fill="${palette.text}" font-size="13.5" font-weight="700">${formatDataValue(val)}</text>`,
         );
       }
     });
 
+    const xLbl = label.length > 16 && groupCount > 6 ? `${label.slice(0, 14)}\u2026` : label;
     bars.push(
-      `<text x="${groupCenter.toFixed(1)}" y="${height - 16}" text-anchor="middle" fill="${palette.text}" font-size="12">${escapeHtml(label)}</text>`,
+      `<text x="${groupCenter.toFixed(1)}" y="${height - 16}" text-anchor="middle" fill="${palette.text}" font-size="14">${escapeHtml(xLbl)}</text>`,
     );
   });
 
@@ -179,17 +185,20 @@ function renderLineChart(
 ): string {
   const width = 760;
   const height = 340;
-  const pad = { top: 28, right: 32, bottom: 52, left: 62 };
+  const pad = { top: 34, right: 34, bottom: 56, left: 68 };
   const plotW = width - pad.left - pad.right;
   const plotH = height - pad.top - pad.bottom;
 
-  const allVals = chart.series.flatMap((s) =>
-    chart.labels.map((_, idx) => {
+  const numericVals: number[] = [];
+  for (const s of chart.series) {
+    for (let idx = 0; idx < chart.labels.length; idx++) {
       const v = s.values[idx];
-      return typeof v === 'number' && Number.isFinite(v) ? v : 0;
-    }),
-  );
-  const scale = computeNiceScale(Math.min(0, ...allVals), Math.max(0, ...allVals));
+      if (typeof v === 'number' && Number.isFinite(v)) numericVals.push(v);
+    }
+  }
+  const rawMin = numericVals.length > 0 ? Math.min(0, ...numericVals) : 0;
+  const rawMax = numericVals.length > 0 ? Math.max(0, ...numericVals) : 1;
+  const scale = computeNiceScale(rawMin, rawMax);
   const span = Math.max(1e-6, scale.max - scale.min);
   const stepX = chart.labels.length > 1 ? plotW / (chart.labels.length - 1) : 0;
 
@@ -198,36 +207,73 @@ function renderLineChart(
     const isZero = Math.abs(val) < 1e-9;
     return (
       `<line x1="${pad.left}" y1="${y.toFixed(1)}" x2="${width - pad.right}" y2="${y.toFixed(1)}" stroke="${palette.muted}" stroke-opacity="${isZero ? '0.55' : '0.22'}"${isZero ? ' stroke-width="1.2"' : ' stroke-dasharray="4 4"'}/>` +
-      `<text x="${pad.left - 10}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="${palette.muted}" font-size="12">${formatTickValue(val)}</text>`
+      `<text x="${pad.left - 10}" y="${(y + 5).toFixed(1)}" text-anchor="end" fill="${palette.muted}" font-size="14">${formatTickValue(val)}</text>`
     );
   });
 
   const xLabels = chart.labels
     .map((label, idx) => {
       const x = pad.left + (chart.labels.length > 1 ? idx * stepX : plotW / 2);
-      return `<text x="${x.toFixed(1)}" y="${height - 16}" text-anchor="middle" fill="${palette.text}" font-size="12">${escapeHtml(label)}</text>`;
+      const xLbl = label.length > 14 && chart.labels.length > 6 ? `${label.slice(0, 12)}\u2026` : label;
+      return `<text x="${x.toFixed(1)}" y="${height - 16}" text-anchor="middle" fill="${palette.text}" font-size="14">${escapeHtml(xLbl)}</text>`;
     })
     .join('');
+
+  // Track placed labels at each x index so close multi-series values don't collide
+  const placedLabelsByX = new Map<number, number[]>();
 
   const paths = chart.series
     .map((series, sIdx) => {
       const stroke = safeSvgColor(series.color, colors[sIdx % colors.length]!);
-      const pts = chart.labels.map((_, idx) => {
+      const segments: Array<Array<{ x: number; y: number; val: number; idx: number }>> = [];
+      let currentSegment: Array<{ x: number; y: number; val: number; idx: number }> = [];
+
+      chart.labels.forEach((_, idx) => {
         const rawVal = series.values[idx];
-        const val = typeof rawVal === 'number' && Number.isFinite(rawVal) ? rawVal : 0;
+        if (typeof rawVal !== 'number' || !Number.isFinite(rawVal)) {
+          if (currentSegment.length > 0) {
+            segments.push(currentSegment);
+            currentSegment = [];
+          }
+          return;
+        }
         const x = pad.left + (chart.labels.length > 1 ? idx * stepX : plotW / 2);
-        const y = pad.top + plotH - ((val - scale.min) / span) * plotH;
-        return { x, y, val };
+        const y = pad.top + plotH - ((rawVal - scale.min) / span) * plotH;
+        currentSegment.push({ x, y, val: rawVal, idx });
       });
-      const d = pts.map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
-      const dots = pts
-        .map(
-          (p) =>
-            `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="5" fill="${escapeHtml(stroke)}"/>` +
-            `<text x="${p.x.toFixed(1)}" y="${(p.y - 10).toFixed(1)}" text-anchor="middle" fill="${palette.text}" font-size="11" font-weight="600">${formatDataValue(p.val)}</text>`,
+      if (currentSegment.length > 0) {
+        segments.push(currentSegment);
+      }
+
+      const pathSvg = segments
+        .filter((seg) => seg.length >= 2)
+        .map((seg) =>
+          `<path d="${seg.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ')}" fill="none" stroke="${escapeHtml(stroke)}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>`,
         )
         .join('');
-      return `<path d="${d}" fill="none" stroke="${escapeHtml(stroke)}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>${dots}`;
+
+      const dots = segments
+        .flat()
+        .map((p) => {
+          const prevYs = placedLabelsByX.get(p.idx) ?? [];
+          let labelY = p.y - 11;
+          for (const py of prevYs) {
+            if (Math.abs(labelY - py) < 16) {
+              labelY = py + 17;
+            }
+          }
+          labelY = Math.max(16, Math.min(height - 32, labelY));
+          prevYs.push(labelY);
+          placedLabelsByX.set(p.idx, prevYs);
+
+          return (
+            `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="5" fill="${escapeHtml(stroke)}"/>` +
+            `<text x="${p.x.toFixed(1)}" y="${labelY.toFixed(1)}" text-anchor="middle" fill="${palette.text}" font-size="13.5" font-weight="700">${formatDataValue(p.val)}</text>`
+          );
+        })
+        .join('');
+
+      return `${pathSvg}${dots}`;
     })
     .join('');
 
@@ -248,15 +294,18 @@ function renderPieOrDonut(
   palette: { text: string; muted: string; surface: string },
 ): string {
   const rawSeriesValues = chart.series[0]?.values ?? [];
-  const alignedValues = chart.labels.map((_, idx) => Math.max(0, rawSeriesValues[idx] ?? 0));
+  const alignedValues = chart.labels.map((_, idx) => {
+    const raw = rawSeriesValues[idx];
+    return typeof raw === 'number' && Number.isFinite(raw) ? Math.max(0, raw) : 0;
+  });
   const rawTotal = alignedValues.reduce((acc, v) => acc + v, 0);
   const safeTotal = rawTotal > 0 ? rawTotal : 1;
-  const legendStep = chart.labels.length > 7 ? 26 : 34;
+  const legendStep = chart.labels.length > 7 ? 28 : 36;
   const legendStartY = chart.labels.length > 7 ? 38 : 58;
   const svgHeight = Math.max(320, legendStartY + chart.labels.length * legendStep + 18);
   const cx = 165;
   const cy = Math.round(svgHeight / 2);
-  const r = 112;
+  const r = 114;
   let angle = -Math.PI / 2;
 
   const emptyRing =
@@ -288,18 +337,29 @@ function renderPieOrDonut(
       const displayLabel = label.length > 28 ? `${label.slice(0, 27).trimEnd()}\u2026` : label;
       const legendY = legendStartY + idx * legendStep;
       const legendRow =
-        `<rect x="330" y="${legendY - 12}" width="14" height="14" rx="4" fill="${escapeHtml(fill)}"/>` +
-        `<text x="354" y="${legendY}" fill="${palette.text}" font-size="14" font-weight="600">${escapeHtml(displayLabel)}</text>` +
-        `<text x="740" y="${legendY}" text-anchor="end" fill="${palette.muted}" font-size="14">${formatDataValue(val)} (${pct}%)</text>`;
+        `<rect x="326" y="${legendY - 13}" width="15" height="15" rx="4" fill="${escapeHtml(fill)}"/>` +
+        `<text x="350" y="${legendY}" fill="${palette.text}" font-size="14.5" font-weight="600">${escapeHtml(displayLabel)}</text>` +
+        `<text x="742" y="${legendY}" text-anchor="end" fill="${palette.muted}" font-size="14.5">${formatDataValue(val)} (${pct}%)</text>`;
 
       return slicePath + legendRow;
     })
     .join('');
 
+  const centerText = chart.centerLabel?.trim()
+    ? chart.centerLabel.trim()
+    : rawTotal === 0
+      ? '0'
+      : Math.abs(rawTotal - 100) < 0.01 && /%|percent|share|tỷ trọng|phần trăm/i.test(`${chart.title ?? ''} ${chart.series[0]?.name ?? ''}`)
+        ? '100%'
+        : formatDataValue(rawTotal);
+
   const hole =
     chart.type === 'donut'
-      ? `<circle cx="${cx}" cy="${cy}" r="58" fill="${escapeHtml(palette.surface)}"/>` +
-        `<text x="${cx}" y="${cy + 6}" text-anchor="middle" fill="${palette.text}" font-size="22" font-weight="700">${formatDataValue(rawTotal)}</text>`
+      ? `<circle cx="${cx}" cy="${cy}" r="60" fill="${escapeHtml(palette.surface)}"/>` +
+        `<text x="${cx}" y="${rawTotal === 0 ? cy + 7 : cy + 4}" text-anchor="middle" fill="${palette.text}" font-size="${centerText.length > 6 ? 18 : 24}" font-weight="800">${escapeHtml(centerText)}</text>` +
+        (rawTotal > 0 && !chart.centerLabel
+          ? `<text x="${cx}" y="${cy + 22}" text-anchor="middle" fill="${palette.muted}" font-size="10.5" font-weight="700" letter-spacing="0.08em">TOTAL</text>`
+          : '')
       : '';
 
   return `<div class="chart-frame">

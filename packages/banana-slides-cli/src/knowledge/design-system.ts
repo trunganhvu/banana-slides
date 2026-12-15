@@ -1,70 +1,22 @@
+import {
+  cleanHex,
+  contrastRatio,
+  ensureFontStack,
+  relativeLuminance,
+  resolveSystemFontStack,
+} from '../core/index.js';
 import { resolveMotion } from '../motion/resolver.js';
 import type { DesignSystemRecommendation } from '../types/knowledge.js';
 import { searchKnowledge } from './catalog.js';
 import { synthesizeVisualDirection } from './visual-brief.js';
 import { routeVisualTopic } from './visual-router.js';
 
-function cleanHex(value: string | undefined, fallback: string): string {
-  if (!value) return fallback;
-  const match = value.match(/#[0-9a-fA-F]{6}/);
-  return match ? match[0].toUpperCase() : fallback;
-}
-
-function linearizeChannel(channel255: number): number {
-  const srgb = channel255 / 255;
-  return srgb <= 0.03928 ? srgb / 12.92 : ((srgb + 0.055) / 1.055) ** 2.4;
-}
-
-export function relativeLuminance(hex: string): number {
-  const match = hex.trim().match(/^#?([0-9a-fA-F]{6})$/);
-  if (!match) return 0;
-  const intVal = Number.parseInt(match[1]!, 16);
-  const r = linearizeChannel((intVal >> 16) & 0xff);
-  const g = linearizeChannel((intVal >> 8) & 0xff);
-  const b = linearizeChannel(intVal & 0xff);
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-}
-
-/**
- * Computes WCAG 2.1 contrast ratio in range 1..21 between two #RRGGBB colors.
- */
-export function contrastRatio(hexA: string, hexB: string): number {
-  const l1 = relativeLuminance(hexA);
-  const l2 = relativeLuminance(hexB);
-  const lighter = Math.max(l1, l2);
-  const darker = Math.min(l1, l2);
-  return Number(((lighter + 0.05) / (darker + 0.05)).toFixed(2));
-}
-
-/**
- * Appends safe Vietnamese-capable CSS generic fallbacks to bare Google Font names
- * so offline HTML5 decks never degrade to Times New Roman.
- */
-export function ensureFontStack(font: string, category?: string): string {
-  const trimmed = font.trim();
-  if (!trimmed) return '"Segoe UI", "Inter", system-ui, sans-serif';
-  if (/\b(sans-serif|serif|monospace|system-ui)\b/i.test(trimmed)) {
-    return trimmed;
-  }
-
-  const normalizedFont =
-    !trimmed.includes(',') && /\s/.test(trimmed) && !/^["']/.test(trimmed)
-      ? `"${trimmed}"`
-      : trimmed;
-
-  const hint = `${category ?? ''} ${trimmed}`;
-  if (/\bmono\b|consolas|courier|jetbrains|fira code/i.test(hint)) {
-    return `${normalizedFont}, "Consolas", monospace`;
-  }
-  if (/\bserif\b|merriweather|playfair|lora|cambria|garamond|fraunces|cinzel|baskerville|crimson/i.test(hint)) {
-    return `${normalizedFont}, "Cambria", "Times New Roman", serif`;
-  }
-  return `${normalizedFont}, "Segoe UI", "Inter", system-ui, sans-serif`;
-}
+export { contrastRatio, ensureFontStack, relativeLuminance };
 
 const NON_LATIN_TYPO_RE = /\b(chinese|japanese|korean|arabic|hindi|thai|devanagari|noto sans (sc|tc|jp|kr|arabic|thai|devanagari))\b/i;
 const EXPLICIT_SCRIPT_QUERY_RE = /\b(chinese|japanese|korean|arabic|hindi|thai|cjk|noto sans (sc|tc|jp|kr))\b/i;
-const CONSUMER_MISMATCH_RE = /\b(bitcoin|defi|crypto|nft|avatar generator|zero interface|dating|wedding|kids|toddler|arcade|board game|meme|sticker|flashcard)\b/i;
+const CONSUMER_MISMATCH_RE = /\b(bitcoin|defi|crypto|nft|avatar generator|photo & avatar|zero interface|dating|wedding|kids|toddler|arcade|board game|meme|sticker|flashcard)\b/i;
+const BUSINESS_PITCH_QUERY_RE = /\b(pitch|startup|saas|b2b|enterprise|fundraising|investor|seed|series [abc]|fintech|boardroom|quarterly|qbr|strategy|bao cao|khoi nghiep|goi von|doanh nghiep)\b/i;
 
 function isContrastSafePalette(candidate: {
   text: string;
@@ -95,7 +47,8 @@ export function synthesizeDesignSystem(
   const isExecutiveContext =
     resolvedMotion.category === 'corporate' ||
     resolvedMotion.category === 'academic' ||
-    resolvedMotion.id === 'keynote-seminar';
+    resolvedMotion.id === 'keynote-seminar' ||
+    BUSINESS_PITCH_QUERY_RE.test(query);
   const wantsExplicitNonLatin = EXPLICIT_SCRIPT_QUERY_RE.test(query);
 
   const colorMatches = searchKnowledge(query, { domain: 'color', limit: 6 }).matches;
@@ -148,16 +101,15 @@ export function synthesizeDesignSystem(
     notes: colorHit?.['Notes'] || undefined,
   };
 
+  const categoryHint = typoHit?.['Category'];
   const typography = {
-    pairingName: typoHit?.['Font Pairing Name'] || `${resolvedMotion.name} Typography`,
-    headingFont: ensureFontStack(
-      typoHit?.['Heading Font'] || resolvedMotion.visualAtmosphere.headingFontFallback,
-      typoHit?.['Category'],
-    ),
-    bodyFont: ensureFontStack(
-      typoHit?.['Body Font'] || resolvedMotion.visualAtmosphere.bodyFontFallback,
-      typoHit?.['Category'],
-    ),
+    pairingName: typoHit?.['Font Pairing Name'] || `${resolvedMotion.name} System Typography`,
+    headingFont: typoHit
+      ? resolveSystemFontStack(categoryHint || resolvedMotion.visualAtmosphere.headingFontFallback, 'heading')
+      : ensureFontStack(resolvedMotion.visualAtmosphere.headingFontFallback),
+    bodyFont: typoHit
+      ? resolveSystemFontStack(categoryHint || resolvedMotion.visualAtmosphere.bodyFontFallback, 'body')
+      : ensureFontStack(resolvedMotion.visualAtmosphere.bodyFontFallback),
     googleFontsUrl: typoHit?.['Google Fonts URL'] || undefined,
     mood: typoHit?.['Mood/Style Keywords'] || undefined,
   };

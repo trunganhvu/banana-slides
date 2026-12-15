@@ -1,4 +1,5 @@
-import { resolveMotion } from '../motion/resolver.js';
+import { relativeLuminance } from '../core/color.js';
+import { resolveMotion, resolveSlideMotion } from '../motion/resolver.js';
 import type { DeckSpec, SlideSpec } from '../types/deck.js';
 import { DeckSpecSchema } from '../types/deck.js';
 import type {
@@ -215,21 +216,6 @@ const CATEGORY_FALLBACK_DIRECTION: Record<ResolvedMotionConfig['category'], ArtD
   editorial: PRESET_VISUAL_ART_DIRECTION['editorial']!,
 };
 
-function hexToLuminance(hex: string): number {
-  const match = hex.trim().match(/^#?([0-9a-fA-F]{6})$/);
-  if (!match) return 0;
-  const intVal = Number.parseInt(match[1]!, 16);
-  const chan = (c: number) => {
-    const s = c / 255;
-    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
-  };
-  return (
-    0.2126 * chan((intVal >> 16) & 0xff) +
-    0.7152 * chan((intVal >> 8) & 0xff) +
-    0.0722 * chan(intVal & 0xff)
-  );
-}
-
 function slugifyAscii(input: string): string {
   const ascii = input
     .normalize('NFD')
@@ -276,7 +262,7 @@ export function synthesizeVisualDirection(
     CATEGORY_FALLBACK_DIRECTION[motion.category] ??
     PRESET_VISUAL_ART_DIRECTION['minimalist']!;
 
-  const isDark = hexToLuminance(palette.background) < 0.25;
+  const isDark = relativeLuminance(palette.background) < 0.25;
   const toneLabel = isDark ? 'dark atmospheric moody contrast' : 'clean sunlit editorial contrast';
 
   return {
@@ -322,19 +308,22 @@ export function compileDeckVisualBriefs(
 
     if (!shouldInclude) return;
 
-    const slideMotion = slide.motion
-      ? resolveMotion(
-          typeof slide.motion === 'string'
-            ? slide.motion
-            : { preset: deckMotion.id, ...slide.motion },
-        )
-      : deckMotion;
+    const slideMotion = resolveSlideMotion(deckMotion, slide.motion);
     const slideDirection =
       slideMotion.id === deckMotion.id
         ? visualDirection
         : synthesizeVisualDirection(effectivePalette, slideMotion, slide.title);
 
-    const placement = slide.image?.placement ?? (slide.layout === 'story' ? 'full-bleed' : 'split-right');
+    const supportsSplit =
+      slide.layout === 'bullets' ||
+      slide.layout === 'cards' ||
+      slide.layout === 'metrics' ||
+      slide.layout === 'quote' ||
+      slide.layout === 'callout' ||
+      slide.layout === 'story';
+    const placement =
+      slide.image?.placement ??
+      (slide.layout === 'story' ? 'full-bleed' : supportsSplit ? 'split-right' : 'backdrop');
     const isFullBleed = placement === 'full-bleed' || placement === 'backdrop';
     const compositionHint = isFullBleed
       ? slideDirection.compositionRules

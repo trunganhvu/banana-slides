@@ -8,6 +8,7 @@
  */
 
 export * from './types/index.js';
+export * from './core/index.js';
 export * from './knowledge/index.js';
 export * from './motion/index.js';
 export * from './renderers/diagrams/index.js';

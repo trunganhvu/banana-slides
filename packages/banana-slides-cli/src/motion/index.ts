@@ -4,4 +4,5 @@ export {
   listMotionPresets,
   normalizeText,
   resolveMotion,
+  resolveSlideMotion,
 } from './resolver.js';

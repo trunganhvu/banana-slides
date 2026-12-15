@@ -16,7 +16,7 @@ head:
       href: https://docs.bananaslides.app/npm-cli
   - - script
     - type: application/ld+json
-    - '{"@context":"https://schema.org","@type":"SoftwareApplication","name":"banana-slides-cli","inLanguage":"vi","applicationCategory":"DeveloperApplication","operatingSystem":"Windows, macOS, Linux","softwareVersion":"1.2.0","license":"https://opensource.org/licenses/MIT","url":"https://docs.bananaslides.app/vi/npm-cli","codeRepository":"https://github.com/trunganhvu/banana-slides","description":"Bộ công cụ CLI, thư viện TypeScript SDK và AI Chat Skill tạo slide HTML5 và PowerPoint (.pptx) gốc giàu hiệu ứng hoạt ảnh, chuyển cảnh và parallax với trọn bộ tri thức UI/UX Pro Max.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}'
+    - '{"@context":"https://schema.org","@type":"SoftwareApplication","name":"banana-slides-cli","inLanguage":"vi","applicationCategory":"DeveloperApplication","operatingSystem":"Windows, macOS, Linux","softwareVersion":"1.3.0","license":"https://opensource.org/licenses/MIT","url":"https://docs.bananaslides.app/vi/npm-cli","codeRepository":"https://github.com/trunganhvu/banana-slides","description":"Bộ công cụ CLI, thư viện TypeScript SDK và AI Chat Skill tạo slide HTML5 và PowerPoint (.pptx) gốc giàu hiệu ứng hoạt ảnh, chuyển cảnh và parallax với trọn bộ tri thức UI/UX Pro Max.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}'
 ---
 
 # `banana-slides-cli` — Bộ công cụ CLI, Thư viện npm & AI Chat Skill
@@ -29,15 +29,15 @@ head:
 
 - **Thuần thư viện + CLI + Skill (0 gọi LLM bên trong):** Các nền tảng AI (ChatGPT, Gemini, Claude, Manus, Cursor, Windsurf) hoặc mã nguồn của bạn gọi trực tiếp `banana-slides-cli` để tra cứu tri thức thiết kế và xuất file HTML5 / PPTX chuẩn xác, nhất quán.
 - **Trọn bộ tri thức thiết kế & minh họa ngoại tuyến:** Đóng gói đầy đủ **57 bộ dữ liệu CSV** (52 bộ UI/UX Pro Max + 5 bộ **Visualize v4 Studio**: Studio Color Lock, 6 Spreads không chồng lấn, Vật liệu PBR/Rig, Quy tắc chế tác, Nguyên mẫu khối) cùng **6 cẩm nang slide Markdown** (bao gồm `visual-illustration`), tìm kiếm BM25 ngoại tuyến bằng cả **Tiếng Việt** và **Tiếng Anh**.
-- **23+ phong cách hoạt ảnh, chuyển cảnh & Parallax (+ Prompt tùy biến):** Bổ sung 2 preset chuẩn Visualize là *Mô hình 3D Studio Đất sét (`studio-clay`)* và *Sơ đồ Cơ khí Braun/Rams (`tactile-diagram`)* cùng 21 preset hiện có (*Hội đồng Quản trị*, *MBA & Tư vấn*, *Hội thảo Keynote*, *Lịch sử*, *Hoạt hình*, *Công nghệ*, *Học thuật*, *Khoa học*, *Phim ảnh*, *Lego*, *Tối giản*, *Cyberpunk*, *Thiên nhiên*, *Tạp chí*, *Origami*, *Retro 8-Bit*, *Sang trọng*, *Bản vẽ CAD*, *Truyện tranh*, *Màu nước*, *Neo-Brutalist Swiss*).
+- **23+ phong cách hoạt ảnh, chuyển cảnh & Parallax (+ Prompt tùy biến):** Đạt chuẩn tương phản WCAG AA trên toàn bộ 23 preset & nút tương tác (`pickOnColor`), mặc định 100% **font hệ thống không cần cài đặt** hỗ trợ sắc nét dấu Tiếng Việt (`Segoe UI`, `Georgia`, `Cambria`, `Consolas`, `Trebuchet MS`), tinh chỉnh tốc độ `cinema`/`watercolor` và bổ sung `whip-pan`, `depth-dolly`.
 - **Sơ đồ minh họa kỹ thuật tương tác tích hợp sẵn (`layout: "diagram"`):**
-  - **Định tuyến 2-Engine song ngữ Anh/Việt (`route-visual`):** Tự động phân loại chủ đề vật lý sang **Engine A (3D CAD)** và chủ đề khái niệm/phần mềm sang **Engine C (2D Tactile)**, xử lý chuẩn các từ đồng âm (*ổ khóa bi* vs *khóa đồng bộ*, *máy biến áp* vs *kiến trúc Transformer*, *bộ vi sai* vs *phương trình vi phân*).
-  - **Engine C 2D Tactile (`mode: "tactile"`):** 5 khối chuẩn Braun/Rams (`strip`, `track`, `stageNode`, `flowPipe`, `arcLink`) kèm bộ định tuyến đường gấp khúc A* tránh vật cản và đường cong Bezier.
+  - **Định tuyến 2-Engine song ngữ Anh/Việt (`route-visual`):** Tự động phân loại chủ đề vật lý sang **Engine A (3D CAD)** và chủ đề khái niệm/phần mềm sang **Engine C (2D Tactile)**, xử lý chuẩn các từ đồng âm (*ổ khóa bi* vs *khóa đồng bộ*, *máy biến áp* vs *kiến trúc Transformer*, *bộ vi sai* vs *phương trình vi phân*) cùng các cụm cơ khí/điện lực tiếng Việt.
+  - **Engine C 2D Tactile (`mode: "tactile"`):** 5 khối chuẩn Braun/Rams (`strip`, `track`, `stageNode`, `flowPipe`, `arcLink`) kèm bộ định tuyến đường gấp khúc A* tránh vật cản và đường cong Bezier, lớp nhãn nổi trên cùng.
   - **Kiến trúc Isometric 2.5D (`mode: "isometric"`):** Xuất SVG chuẩn OKLab `#RRGGBB` nung sẵn bằng TypeScript thuần (không phụ thuộc `color-mix(in oklab)`) gồm `tiers`, `hubs`, `blades`, `wafers`, `valves`, `vaults`, `conduits` và khung theo dõi Gantt/Budget.
-  - **Mô hình 3D WebGL CAD ngoại tuyến (`mode: "3d"`):** Chiếu sáng studio KeyShot đất sét mờ, xoay/thu phóng 3D mượt mà, nút **Cắt bổ (Cutaway)** & **Tách lớp (Explode)**, chuyển bước **Dim & Illuminate** và ảnh dự phòng SVG khi in (`@media print`) hoặc không có WebGL — **chỉ nhúng mã WebGL vào HTML khi bài thuyết trình có slide 3D (0 byte dư thừa cho slide thường)**.
-  - **Xuất PPTX gọn gàng:** Mỗi slide `diagram` luôn xuất **1 slide tổng quan tĩnh chỉnh sửa gốc 100%** trong `.pptx` (kể cả `mode: "3d"` tự chuyển sang sơ đồ khối chỉnh sửa được).
-- **Slide HTML5 độc lập một tệp duy nhất:** Không phụ thuộc CDN bên ngoài, 16 hiệu ứng chuyển cảnh 3D CSS, 13 hoạt ảnh xuất hiện theo nhịp stagger, parallax 4 tầng theo chuột (tắt/bật riêng từng slide), biểu đồ SVG hỗ trợ cả giá trị âm & thập phân, điều khiển bàn phím/cảm ứng, ghi chú thuyết trình (`N`), lưới tổng quan (`O`), hỗ trợ `@media print` xuất PDF nhiều trang và `prefers-reduced-motion`.
-- **PowerPoint (`.pptx`) gốc chỉnh sửa 100%:** Hộp văn bản, khối hình, bảng, biểu đồ PowerPoint gốc (tự cân tương phản chữ legend/nhãn trên nền sáng & tối), ghi chú thuyết trình, trích dẫn `source`, lớp parallax Morph (`!!layer`), chế độ `pptxTrigger: "auto" | "click"` bấm từng ý khi Q&A, chuyển cảnh OOXML chuẩn ECMA-376 (`p159:morph`, `p15:curtains`, `p15:pageCurlDouble`, `p14:prism`, `p14:flip` kèm `<mc:Fallback>` an toàn) và hoạt ảnh xuất hiện theo nhịp stagger.
+  - **Mô hình 3D WebGL CAD ngoại tuyến (`mode: "3d"`):** Chiếu sáng studio KeyShot đất sét mờ, xoay/thu phóng 3D mượt mà, nút **Cắt bổ (Cutaway)** & **Tách lớp (Explode)**, chuyển bước **Dim & Illuminate** (hỗ trợ **Spatial Camera `camera2d`** trên sơ đồ 2D/2.5D) và ảnh dự phòng SVG toàn khung khi in (`@media print`) — **chỉ nhúng mã WebGL vào HTML khi bài thuyết trình có slide 3D (0 byte dư thừa cho slide thường)**.
+  - **Xuất PPTX gọn gàng:** Mỗi slide `diagram` luôn xuất **1 slide tổng quan tĩnh chỉnh sửa gốc 100%** trong `.pptx` với đường nối port-to-port bám mép hộp.
+- **Slide HTML5 động thời gian thực một tệp duy nhất:** Kiến trúc điều hướng chống xung đột `SlideDeckController` (hủy hoạt ảnh cũ khi bấm nhanh), không phụ thuộc CDN, **18 hiệu ứng chuyển cảnh GPU-composite**, 13 hoạt ảnh stagger, **Spring Physics parallax theo nhu cầu** (0% CPU khi đứng yên), **FLIP morphing (`morphId`)** nhúng lười khi dùng, biểu đồ SVG hỗ trợ điểm `null` & tự khử trùng màu donut, **Micro Rich-Text (`**bold**`, `` `code` ``)**, bảng tô màu trạng thái ngữ nghĩa, thanh điều khiển Whisper-Quiet tự ẩn & bản địa hóa tiếng Việt, hỗ trợ `@media print` xuất PDF nhiều trang và `prefers-reduced-motion`.
+- **PowerPoint (`.pptx`) gốc chỉnh sửa 100%:** Tự co chữ/bảng chống tràn (`fit: 'shrink'`), ánh xạ font hệ thống chuẩn dấu tiếng Việt, đồng bộ `split-left` / `split-right` và nền scrim tối `story` với HTML5, biểu đồ gốc hỗ trợ `null` gap, **16 bố cục** (gồm `hero-metric`, `callout` và `bulletStyle: "clean" | "cards" | "numbered"`), lớp parallax & phần tử Morph (`!!layer` / `!!morphId`), `pptxTrigger: "auto" | "click"` và chuyển cảnh OOXML chuẩn ECMA-376 (`p159:morph`, `p15:curtains`, `p15:pageCurlDouble`, `p14:prism`, `p14:flip` kèm `<mc:Fallback>`).
 - **Xuất Skill cho mọi AI Chat phổ biến:** Một lệnh duy nhất tạo trọn bộ hướng dẫn, catalog và gói `.skill`/`.zip` tối ưu riêng cho **ChatGPT**, **Google Gemini**, **Claude**, **Manus** và **Universal Agents**.
 
 ---
@@ -66,8 +66,8 @@ npm install banana-slides-cli
 # 1. Tổng hợp Design System từ UI/UX Pro Max theo chủ đề
 banana-slides-cli design-system "Khởi nghiệp công nghệ tài chính AI" --slides 10 --motion tech --json
 
-# 2. Khởi tạo tệp DeckSpec JSON mẫu (hỗ trợ --lang vi | en)
-banana-slides-cli init deck.json --preset lego --topic "Kiến trúc lắp ghép sản phẩm 2026" --lang vi
+# 2. Khởi tạo tệp DeckSpec JSON mẫu (--template report|pitch|lesson|story|seminar)
+banana-slides-cli init deck.json --template report --preset corporate-board --topic "Báo cáo Vận hành 2026" --lang vi
 
 # 3. Kiểm định cấu trúc JSON và quy chuẩn UX trình chiếu
 banana-slides-cli validate deck.json
@@ -249,9 +249,9 @@ await exportPlatformSkill({
 
 ---
 
-## 14 Bố cục Slide được hỗ trợ đồng bộ HTML5 & PPTX
+## 16 Bố cục Slide được hỗ trợ đồng bộ HTML5 & PPTX
 
-`hero` · `section` · `story` · `diagram` (`tactile`, `isometric`, `3d`) · `bullets` · `two-column` · `metrics` · `cards` · `timeline` · `comparison` · `quote` · `chart` (`bar`, `line`, `pie`, `donut`) · `table` · `cta`
+`hero` · `section` · `story` · `diagram` (`tactile`, `isometric`, `3d`) · `hero-metric` · `callout` · `bullets` (`clean` | `cards` | `numbered`) · `two-column` · `metrics` · `cards` · `timeline` · `comparison` · `quote` · `chart` (`bar`, `line`, `pie`, `donut`) · `table` (chữ thường hoặc ô trạng thái `ok`/`warn`/`risk`) · `cta`
 
 ---
 

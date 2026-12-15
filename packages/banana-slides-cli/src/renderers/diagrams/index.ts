@@ -1,4 +1,4 @@
-import { relativeLuminance } from '../../knowledge/design-system.js';
+import { relativeLuminance } from '../../core/color.js';
 import { routeVisualTopic } from '../../knowledge/visual-router.js';
 import type { DeckSpec, DiagramSpec, SlideSpec } from '../../types/deck.js';
 import { escapeHtml } from '../html/chart-svg.js';
@@ -150,10 +150,10 @@ export function renderDiagramHtml(
       }
     </div>`;
   } else if (mode === 'isometric' && diag?.isometric) {
-    visualStageHtml = `<div class="vz-svg-stage" style="background:${stageBg};">${renderIsometricDiagramSvg(diag.isometric, themeMode)}</div>`;
+    visualStageHtml = `<div class="vz-svg-stage" style="background:${stageBg};"><div class="vz-camera-stage">${renderIsometricDiagramSvg(diag.isometric, themeMode)}</div></div>`;
   } else {
     const tactileSpec = diag?.tactile ?? buildSynthesizedFallbackTactile(slide);
-    visualStageHtml = `<div class="vz-svg-stage" style="background:${stageBg};">${renderTactileDiagramSvg(tactileSpec, themeMode, stageId)}</div>`;
+    visualStageHtml = `<div class="vz-svg-stage" style="background:${stageBg};"><div class="vz-camera-stage">${renderTactileDiagramSvg(tactileSpec, themeMode, stageId)}</div></div>`;
   }
 
   const legendHtml = diag?.legend?.length

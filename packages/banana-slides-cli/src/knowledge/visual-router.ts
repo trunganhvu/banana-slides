@@ -145,7 +145,9 @@ const SIGNAL_RULES: Record<VisualEngineCode, readonly SignalRule[]> = {
     { label: 'vi:pin lithium', re: /\bpin (lithium|li-?ion|the ran|nhien lieu|mat troi)\b|\bac quy\b/, weight: 6, spreadHint: 'cutaway-vessel' },
     { label: 'vi:sinh hoc & giai phau', re: /\bnhan doi dna\b|\btim nguoi\b|\bvan tim\b|\bgiai phau\b|\bphoi\b|\bte bao\b|\bty the\b/, weight: 6, spreadHint: 'cutaway-vessel' },
     { label: 'vi:cau treo & ket cau', re: /\bcau treo\b|\bcau day vang\b|\bket cau thep\b|\bmat cat 3d\b|\bmo hinh 3d\b|\bcat bo\b/, weight: 5, spreadHint: 'axial-cutaway' },
-    { label: 'vi:bom & van co khi', re: /\bbinh xit\b|\bxi lanh\b|\bpiston\b|\bbom nhiet\b|\bdieu hoa\b|\btu lanh\b|\bong kinh may anh\b/, weight: 5, spreadHint: 'cutaway-vessel' },
+    { label: 'vi:bom & van co khi', re: /\bbom (nhiet|ly tam|thuy luc|chan khong)?\b|\bbinh xit\b|\bxi lanh\b|\bxy lanh\b|\bpiston\b|\bdieu hoa\b|\btu lanh\b|\bong kinh may anh\b/, weight: 5, spreadHint: 'cutaway-vessel' },
+    { label: 'vi:phanh & thuy luc', re: /\bphanh (dia|thuy luc|tang trong|abs)\b|\bthang dia\b|\bhe thong thuy luc\b|\bvan thuy luc\b|\bmay nen( khi)?\b|\btruyen dong\b/, weight: 6, spreadHint: 'linked-train' },
+    { label: 'vi:luoi dien & truyen tai', re: /\btruyen tai dien\b|\bdien cao ap\b|\bluoi dien\b|\btram bien ap\b|\bmay phat dien\b/, weight: 6, spreadHint: 'exploded-stack' },
   ],
   C: [
     // English CS, algorithms, data structures, protocols, distributed systems, ML, logic/circuits, math, finance

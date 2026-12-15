@@ -102,7 +102,7 @@ export function buildMotionCss(motion: ResolvedMotionConfig): string {
   transition: translate 180ms ease-out;
 }
 
-/* ============ SCENE TRANSITIONS (16 STYLES) ============ */
+/* ============ SCENE TRANSITIONS (18 STYLES — GPU COMPOSITE) ============ */
 .slide {
   position: absolute;
   inset: 0;
@@ -180,8 +180,20 @@ export function buildMotionCss(motion: ResolvedMotionConfig): string {
 .slide[data-transition="slash-panel"].is-next { opacity: 0; clip-path: polygon(100% 0, 100% 0, 100% 100%, 100% 100%); transform: translateX(8%); }
 .slide[data-transition="slash-panel"].is-active { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
 
-.slide[data-transition="ink-dissolve"].is-prev { opacity: 0; filter: blur(12px) saturate(1.4); transform: scale(1.06); }
-.slide[data-transition="ink-dissolve"].is-next { opacity: 0; filter: blur(12px) saturate(0.7); transform: scale(0.95); }
+.slide[data-transition="ink-dissolve"].is-prev { opacity: 0; filter: blur(6px) saturate(1.25); transform: scale(1.04); }
+.slide[data-transition="ink-dissolve"].is-next { opacity: 0; filter: blur(6px) saturate(0.8); transform: scale(0.96); }
+
+.slide[data-transition="whip-pan"] {
+  transition-timing-function: cubic-bezier(0.85, 0, 0.15, 1);
+}
+.slide[data-transition="whip-pan"].is-prev { opacity: 0; transform: translate3d(-115%, 0, 0) scaleX(1.06); filter: blur(8px); }
+.slide[data-transition="whip-pan"].is-next { opacity: 0; transform: translate3d(115%, 0, 0) scaleX(1.06); filter: blur(8px); }
+
+.slide[data-transition="depth-dolly"] {
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+.slide[data-transition="depth-dolly"].is-prev { opacity: 0; transform: perspective(1200px) translate3d(0, 0, 140px) scale(1.08); }
+.slide[data-transition="depth-dolly"].is-next { opacity: 0; transform: perspective(1200px) translate3d(0, 0, -180px) scale(0.92); }
 
 .slide[data-transition="hard-cut"].is-prev,
 .slide[data-transition="hard-cut"].is-next { opacity: 0; transform: translateX(0); transition-duration: 90ms; }
@@ -266,7 +278,19 @@ export function buildMotionCss(motion: ResolvedMotionConfig): string {
   100% { opacity: 1; transform: translateX(0); }
 }
 
-/* ============ VISUALIZE DIM & ILLUMINATE EFFECTS ============ */
+/* ============ VISUALIZE DIM & ILLUMINATE + 2.5D RIG LAYERS ============ */
+[data-rig-layer] {
+  transform-box: fill-box;
+  transform-origin: center center;
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.vz-camera-stage {
+  width: 100%;
+  height: 100%;
+  transform-origin: center center;
+  will-change: transform;
+  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
 .vz-part {
   transition: opacity 260ms cubic-bezier(0.22, 1, 0.36, 1), filter 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -298,7 +322,9 @@ export function buildMotionCss(motion: ResolvedMotionConfig): string {
   .parallax-fg,
   .parallax-accent,
   .vz-part,
-  .vz-pulse-dot {
+  .vz-pulse-dot,
+  .vz-camera-stage,
+  [data-rig-layer] {
     animation: none !important;
     transition: opacity 150ms linear !important;
     transform: none !important;

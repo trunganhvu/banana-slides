@@ -23,8 +23,13 @@ import {
 } from '../skills/index.js';
 import type { KnowledgeDomain, StackName } from '../types/knowledge.js';
 import type { SkillPlatform } from '../types/platform.js';
-import { createStarterDeck } from './scaffold.js';
+import type { DeckMotionInput } from '../types/deck.js';
+import { createStarterDeck, type StarterTemplateKind } from './scaffold.js';
 import { validateDeckSpec } from './validate.js';
+
+function stripBom(raw: string): string {
+  return raw.charCodeAt(0) === 0xfeff ? raw.slice(1) : raw;
+}
 
 const program = new Command();
 
@@ -33,7 +38,7 @@ program
   .description(
     'Serverless CLI & SDK for animated, parallax-rich HTML5 & 100% editable native PowerPoint (.pptx) decks powered by full UI/UX Pro Max design intelligence.',
   )
-  .version('1.2.0');
+  .version('1.3.0');
 
 // 1. SEARCH KNOWLEDGE (all 57 bundled UI/UX Pro Max + Visualize v4 datasets)
 program
@@ -196,14 +201,18 @@ program
   .command('init')
   .description('Scaffold a ready-to-build DeckSpec JSON file')
   .argument('[file]', 'Output JSON file path', 'deck.json')
-  .option('-p, --preset <preset>', 'Motion preset ID or custom motion prompt', 'tech')
+  .option('-p, --preset <preset>', 'Motion preset ID or custom motion prompt')
+  .option('-T, --template <template>', 'Starter template: default | pitch | report | lesson | story | seminar', 'default')
   .option('-t, --topic <topic>', 'Presentation topic')
   .option('--lang <lang>', 'Language (en|vi)', 'en')
-  .action((file: string, opts: { preset: string; topic?: string; lang: string }) => {
+  .action((file: string, opts: { preset?: string; template: string; topic?: string; lang: string }) => {
     const lang = opts.lang === 'vi' ? 'vi' : 'en';
+    const validTemplates = new Set(['default', 'pitch', 'report', 'lesson', 'story', 'seminar']);
+    const template = (validTemplates.has(opts.template) ? opts.template : 'default') as StarterTemplateKind;
     const deck = createStarterDeck({
       topic: opts.topic,
       preset: opts.preset,
+      template,
       language: lang,
     });
     const outPath = path.resolve(file);
@@ -217,8 +226,9 @@ program
   .command('validate')
   .description('Validate a DeckSpec JSON file against schema and presentation UX guardrails')
   .argument('<file>', 'Path to DeckSpec JSON file')
+  .option('-m, --motion <presetOrPrompt>', 'Optional target motion preset override to validate against')
   .option('--json', 'Output deterministic JSON', false)
-  .action((file: string, opts: { json: boolean }) => {
+  .action((file: string, opts: { motion?: string; json: boolean }) => {
     const fullPath = path.resolve(file);
     if (!fs.existsSync(fullPath)) {
       console.error(`File not found: ${fullPath}`);
@@ -227,14 +237,17 @@ program
     }
     let raw: unknown;
     try {
-      raw = JSON.parse(fs.readFileSync(fullPath, 'utf-8'));
+      raw = JSON.parse(stripBom(fs.readFileSync(fullPath, 'utf-8')));
     } catch (err) {
       console.error(`Invalid JSON in ${fullPath}: ${(err as Error).message}`);
       process.exitCode = 1;
       return;
     }
 
-    const report = validateDeckSpec(raw, { baseDir: path.dirname(fullPath) });
+    const report = validateDeckSpec(raw, {
+      baseDir: path.dirname(fullPath),
+      motionOverride: opts.motion as DeckMotionInput | undefined,
+    });
     if (opts.json) {
       process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
     } else if (report.valid) {
@@ -282,14 +295,17 @@ program
 
       let raw: unknown;
       try {
-        raw = JSON.parse(fs.readFileSync(fullPath, 'utf-8'));
+        raw = JSON.parse(stripBom(fs.readFileSync(fullPath, 'utf-8')));
       } catch (err) {
         console.error(`Invalid JSON in ${fullPath}: ${(err as Error).message}`);
         process.exitCode = 1;
         return;
       }
 
-      const report = validateDeckSpec(raw, { baseDir: path.dirname(fullPath) });
+      const report = validateDeckSpec(raw, {
+        baseDir: path.dirname(fullPath),
+        motionOverride: opts.motion as DeckMotionInput | undefined,
+      });
       if (!report.valid) {
         console.error('Deck validation failed:');
         report.errors.forEach((e) => console.error(`  - ${e}`));
@@ -455,14 +471,17 @@ program
 
     let raw: unknown;
     try {
-      raw = JSON.parse(fs.readFileSync(fullPath, 'utf-8'));
+      raw = JSON.parse(stripBom(fs.readFileSync(fullPath, 'utf-8')));
     } catch (err) {
       console.error(`Invalid JSON in ${fullPath}: ${(err as Error).message}`);
       process.exitCode = 1;
       return;
     }
 
-    const validation = validateDeckSpec(raw);
+    const validation = validateDeckSpec(raw, {
+      baseDir: path.dirname(fullPath),
+      motionOverride: opts.motion as DeckMotionInput | undefined,
+    });
     if (!validation.valid) {
       console.error('INVALID DeckSpec:');
       validation.errors.forEach((e) => console.error(`  - ${e}`));

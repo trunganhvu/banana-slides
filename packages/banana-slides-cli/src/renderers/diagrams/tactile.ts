@@ -1105,6 +1105,7 @@ export function renderTactileDiagramSvg(
   const uniqueTag = (idSuffix ?? `s${++tactilePatternSeq}`).replace(/[^a-zA-Z0-9_-]/g, '');
   const patternId = `vz-dot-${themeMode}-${width}x${height}-${uniqueTag}`;
   const parts: string[] = [];
+  const labelParts: string[] = [];
 
   // Background stage + architectural 24px dot grid (flat matte paper/obsidian, no banded gradient)
   parts.push(`<defs>
@@ -1144,13 +1145,13 @@ export function renderTactileDiagramSvg(
           ? `<circle class="vz-pulse-dot" cx="${curve.midpoint.x.toFixed(1)}" cy="${curve.midpoint.y.toFixed(1)}" r="4.5" fill="${accentHex}" stroke="${pal.stage}" stroke-width="1.5" />`
           : ''
       }
-      ${
-        arc.label
-          ? `<rect x="${(curve.midpoint.x - arcLabelW / 2).toFixed(1)}" y="${(curve.midpoint.y - 22).toFixed(1)}" width="${arcLabelW.toFixed(1)}" height="18" rx="9" fill="${pal.stage}" stroke="${pal.plateStroke}" stroke-width="1" />
-             <text x="${curve.midpoint.x.toFixed(1)}" y="${(curve.midpoint.y - 10).toFixed(1)}" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="10.5" font-weight="600" fill="${arc.active ? accentHex : pal.inkSecondary}">${escapeHtml(arc.label)}</text>`
-          : ''
-      }
     </g>`);
+    if (arc.label) {
+      labelParts.push(`<g class="vz-part vz-label-pill" data-vz-id="${escapeHtml(arc.id)}-lbl" data-vz-parent="${escapeHtml(arc.id)}" data-vz-kind="label">
+        <rect x="${(curve.midpoint.x - arcLabelW / 2).toFixed(1)}" y="${(curve.midpoint.y - 22).toFixed(1)}" width="${arcLabelW.toFixed(1)}" height="18" rx="9" fill="${pal.stage}" stroke="${pal.plateStroke}" stroke-width="1" />
+        <text x="${curve.midpoint.x.toFixed(1)}" y="${(curve.midpoint.y - 10).toFixed(1)}" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="10.5" font-weight="600" fill="${arc.active ? accentHex : pal.inkSecondary}">${escapeHtml(arc.label)}</text>
+      </g>`);
+    }
   }
 
   // 3. Render FlowPipes (A* orthogonal obstacle-avoiding OR parallel lane-offset Bezier conduits)
@@ -1200,13 +1201,13 @@ export function renderTactileDiagramSvg(
       <path d="${d}" fill="none" stroke="${stroke}" stroke-width="${strokeW}" stroke-linecap="round" stroke-linejoin="round" data-vz-stroke="primary" />
       ${showArrow ? `<path d="${arrowPath}" fill="none" stroke="${stroke}" stroke-width="${strokeW}" stroke-linecap="round" stroke-linejoin="round" />` : ''}
       ${pipe.active ? `<circle class="vz-pulse-dot" cx="${midPt.x.toFixed(1)}" cy="${midPt.y.toFixed(1)}" r="4" fill="${accentHex}" stroke="${pal.stage}" stroke-width="1.5" />` : ''}
-      ${
-        pipe.label
-          ? `<rect x="${(labelPos.x - labelW / 2).toFixed(1)}" y="${(labelPos.y - 12).toFixed(1)}" width="${labelW.toFixed(1)}" height="18" rx="9" fill="${pal.stage}" stroke="${pipe.active ? accentHex : pal.plateStroke}" stroke-width="1" />
-             <text x="${labelPos.x.toFixed(1)}" y="${(labelPos.y + 0.5).toFixed(1)}" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="10.5" font-weight="600" fill="${pipe.active ? accentHex : pal.inkSecondary}">${escapeHtml(pipe.label)}</text>`
-          : ''
-      }
     </g>`);
+    if (pipe.label) {
+      labelParts.push(`<g class="vz-part vz-label-pill" data-vz-id="${escapeHtml(pipe.id)}-lbl" data-vz-parent="${escapeHtml(pipe.id)}" data-vz-kind="label">
+        <rect x="${(labelPos.x - labelW / 2).toFixed(1)}" y="${(labelPos.y - 12).toFixed(1)}" width="${labelW.toFixed(1)}" height="18" rx="9" fill="${pal.stage}" stroke="${pipe.active ? accentHex : pal.plateStroke}" stroke-width="1" />
+        <text x="${labelPos.x.toFixed(1)}" y="${(labelPos.y + 0.5).toFixed(1)}" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="10.5" font-weight="600" fill="${pipe.active ? accentHex : pal.inkSecondary}">${escapeHtml(pipe.label)}</text>
+      </g>`);
+    }
   }
 
   // 4. Render Switchboard Strips (Braun/Rams mechanical keycap strips — flat sibling .vz-part groups to prevent nested opacity multiplication)
@@ -1344,6 +1345,10 @@ export function renderTactileDiagramSvg(
         ${node.sublabel ? `<text x="${(node.x + w / 2).toFixed(1)}" y="${(node.y + h / 2 + 16).toFixed(1)}" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="11" fill="${pal.tileSubInk}">${escapeHtml(node.sublabel)}</text>` : ''}
       </g>`);
     }
+  }
+
+  if (labelParts.length > 0) {
+    parts.push(`<g class="vz-labels-layer">${labelParts.join('')}</g>`);
   }
 
   return `<svg class="vz-svg vz-tactile-svg" viewBox="0 0 ${width} ${height}" width="100%" height="100%" role="img" aria-label="Tactile conceptual diagram">${parts.join('')}</svg>`;
