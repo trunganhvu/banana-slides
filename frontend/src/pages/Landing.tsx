@@ -179,7 +179,7 @@ const DEMO_SLIDES = [
     title: 'Apple Liquid Glass',
     styleName: 'Apple Liquid Glass',
     badge: 'Công nghệ & Pitch Deck',
-    image: '/templates/template_liquid_glass.png',
+    image: '/templates/template_liquid_glass-preview.webp',
     thumb: '/templates/template_liquid_glass-thumb.webp',
     glowColor: 'rgba(245, 158, 11, 0.35)',
   },
@@ -189,7 +189,7 @@ const DEMO_SLIDES = [
     title: 'Tối Giản Thanh Lịch',
     styleName: 'Tối Giản Thanh Lịch',
     badge: 'Ý Tưởng Cốt Lõi',
-    image: '/templates/template_minimalist_clean.png',
+    image: '/templates/template_minimalist_clean-preview.webp',
     thumb: '/templates/template_minimalist_clean-thumb.webp',
     glowColor: 'rgba(100, 116, 139, 0.35)',
   },
@@ -199,7 +199,7 @@ const DEMO_SLIDES = [
     title: 'Infographic & Màu Sắc',
     styleName: 'Infographic & Màu Sắc',
     badge: 'Số Liệu & Quy Trình',
-    image: '/templates/template_vibrant_infographic.png',
+    image: '/templates/template_vibrant_infographic-preview.webp',
     thumb: '/templates/template_vibrant_infographic-thumb.webp',
     glowColor: 'rgba(59, 130, 246, 0.35)',
   },
@@ -209,7 +209,7 @@ const DEMO_SLIDES = [
     title: 'Doanh Nghiệp & Học Thuật',
     styleName: 'Doanh Nghiệp & Học Thuật',
     badge: 'Báo Cáo Quản Trị',
-    image: '/templates/template_corporate_consulting.png',
+    image: '/templates/template_corporate_consulting-preview.webp',
     thumb: '/templates/template_corporate_consulting-thumb.webp',
     glowColor: 'rgba(99, 102, 241, 0.35)',
   },
@@ -221,7 +221,7 @@ const COMPARISON_NEW_KEYS = ['new1', 'new2', 'new3', 'new4'] as const;
 export const Landing: React.FC = () => {
   const { i18n } = useTranslation();
   const t = useT(landingI18n);
-  const { openLoginModal, renderGoogleButton } = useAuth();
+  const { openLoginModal } = useAuth();
   const { theme, setTheme } = useTheme();
   const [activeSlideIdx, setActiveSlideIdx] = useState(0);
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
@@ -245,14 +245,6 @@ export const Landing: React.FC = () => {
     }, 4500);
     return () => clearInterval(timer);
   }, [isAutoPlaying]);
-
-  // Attempt to render Google one-tap / sign-in button slot
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      renderGoogleButton('landing-hero-google-slot');
-    }, 200);
-    return () => clearTimeout(timer);
-  }, [renderGoogleButton]);
 
   const currentSlide = DEMO_SLIDES[activeSlideIdx];
 
@@ -289,19 +281,28 @@ export const Landing: React.FC = () => {
     <div className="min-h-screen bg-slate-50 dark:bg-[#0c0f17] text-slate-900 dark:text-slate-100 relative overflow-hidden font-sans selection:bg-amber-400 selection:text-black">
       {/* Dynamic Ambient Background Glows */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
-        <div className="absolute -top-40 -left-40 w-[600px] h-[600px] bg-gradient-to-br from-amber-400/20 via-yellow-400/10 to-transparent rounded-full blur-[120px] dark:from-amber-500/10 dark:via-yellow-500/5" />
-        <div className="absolute top-1/4 -right-40 w-[500px] h-[500px] bg-gradient-to-bl from-amber-500/15 via-orange-400/10 to-transparent rounded-full blur-[100px] dark:from-amber-600/10" />
-        <div className="absolute -bottom-40 left-1/3 w-[650px] h-[650px] bg-gradient-to-tr from-yellow-300/15 via-amber-400/10 to-transparent rounded-full blur-[140px] dark:from-yellow-600/5" />
+        <div
+          className="absolute -top-48 -left-48 w-[640px] h-[640px] rounded-full opacity-90 dark:opacity-50"
+          style={{ background: 'radial-gradient(circle, rgba(251, 191, 36, 0.22) 0%, rgba(250, 204, 21, 0.08) 42%, transparent 70%)' }}
+        />
+        <div
+          className="absolute top-1/4 -right-48 w-[560px] h-[560px] rounded-full opacity-90 dark:opacity-50"
+          style={{ background: 'radial-gradient(circle, rgba(245, 158, 11, 0.18) 0%, rgba(251, 146, 60, 0.07) 42%, transparent 70%)' }}
+        />
+        <div
+          className="absolute -bottom-48 left-1/3 w-[680px] h-[680px] rounded-full opacity-90 dark:opacity-40"
+          style={{ background: 'radial-gradient(circle, rgba(253, 224, 71, 0.16) 0%, rgba(251, 191, 36, 0.06) 42%, transparent 70%)' }}
+        />
         <div className="absolute inset-0 bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] [background-size:24px_24px] opacity-40 dark:bg-[radial-gradient(#1e293b_1px,transparent_1px)] dark:opacity-30" />
       </div>
 
       {/* Header / Sticky Navigation Bar */}
-      <header className="sticky top-0 z-40 w-full backdrop-blur-xl bg-white/80 dark:bg-[#0c0f17]/80 border-b border-slate-200/60 dark:border-slate-800/80 transition-colors">
+      <header className="sticky top-0 z-40 w-full backdrop-blur-sm bg-white/95 dark:bg-[#0c0f17]/95 border-b border-slate-200/60 dark:border-slate-800/80 transition-colors">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between">
           {/* Logo & Brand */}
           <div className="flex items-center gap-2.5 sm:gap-3 group cursor-pointer" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
             <div className="relative">
-              <div className="absolute -inset-1 bg-gradient-to-r from-amber-400 to-yellow-500 rounded-xl blur-sm opacity-70 group-hover:opacity-100 transition duration-300" />
+              <div className="absolute -inset-1 bg-gradient-to-r from-amber-400 to-yellow-500 rounded-xl opacity-35 group-hover:opacity-60 transition duration-300" />
               <img
                 src={logoUrl}
                 alt="Banana Slides"
@@ -397,9 +398,6 @@ export const Landing: React.FC = () => {
                 <span>{t('landing.hero.cta_secondary')}</span>
               </button>
             </div>
-
-            {/* Slot for Google One-Tap if loaded */}
-            <div id="landing-hero-google-slot" className="hidden" />
           </div>
         </div>
       </section>
@@ -460,11 +458,12 @@ export const Landing: React.FC = () => {
                   key={currentSlide.id}
                   src={currentSlide.image}
                   alt={currentSlide.title}
+                  decoding="async"
                   className="w-full h-full object-cover sm:object-contain transition-all duration-500 group-hover:scale-[1.01]"
                 />
 
                 {/* Floating Tag */}
-                <div className="absolute top-3 left-3 sm:top-5 sm:left-5 backdrop-blur-md bg-slate-950/70 text-white text-[10px] sm:text-xs font-medium px-3 py-1.5 rounded-lg border border-white/20 flex items-center gap-1.5 shadow-lg">
+                <div className="absolute top-3 left-3 sm:top-5 sm:left-5 bg-slate-950/85 text-white text-[10px] sm:text-xs font-medium px-3 py-1.5 rounded-lg border border-white/20 flex items-center gap-1.5 shadow-lg">
                   <Sparkles className="w-3 h-3 text-amber-400" />
                   <span>{currentSlide.styleName}</span>
                 </div>
@@ -499,7 +498,7 @@ export const Landing: React.FC = () => {
                     }`}
                   >
                     <div className="relative aspect-[16/9] rounded-lg overflow-hidden bg-slate-950 mb-1.5">
-                      <img src={slide.thumb} alt={slide.title} className="w-full h-full object-cover" />
+                      <img src={slide.thumb} alt={slide.title} loading="lazy" decoding="async" className="w-full h-full object-cover" />
                       <div className="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-black/70 text-[9px] font-mono text-white font-bold">
                         {slide.pageNumber}
                       </div>
@@ -519,7 +518,7 @@ export const Landing: React.FC = () => {
       </section>
 
       {/* Feature Highlights Grid */}
-      <section className="relative z-10 py-16 sm:py-24 bg-white/60 dark:bg-slate-900/40 backdrop-blur-md border-y border-slate-200/60 dark:border-slate-800/60">
+      <section className="relative z-10 py-16 sm:py-24 bg-white/90 dark:bg-slate-900/85 border-y border-slate-200/60 dark:border-slate-800/60">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16 space-y-3">
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-slate-900 dark:text-white tracking-tight">
@@ -699,7 +698,10 @@ export const Landing: React.FC = () => {
       {/* Pre-footer Big CTA Banner */}
       <section className="relative z-10 py-16 sm:py-24 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
         <div className="relative rounded-3xl overflow-hidden p-8 sm:p-14 bg-gradient-to-br from-amber-500 via-yellow-400 to-amber-600 text-slate-950 shadow-[0_20px_60px_rgba(245,158,11,0.35)]">
-          <div className="absolute top-0 right-0 -mt-10 -mr-10 w-60 h-60 bg-white/20 rounded-full blur-2xl pointer-events-none" />
+          <div
+            className="absolute top-0 right-0 -mt-10 -mr-10 w-60 h-60 rounded-full pointer-events-none"
+            style={{ background: 'radial-gradient(circle, rgba(255, 255, 255, 0.28) 0%, transparent 70%)' }}
+          />
           <div className="relative z-10 space-y-6 max-w-2xl mx-auto">
             <h2 className="text-3xl sm:text-5xl font-black tracking-tight leading-tight">
               {t('landing.ctaBanner.title')}
@@ -741,7 +743,7 @@ export const Landing: React.FC = () => {
             <a href="/terms" className="hover:text-amber-600 dark:hover:text-amber-400 transition-colors">Điều khoản</a>
           </div>
           <div className="flex items-center gap-2">
-            <img src={logoUrl} alt="Logo" className="w-5 h-5 object-contain" />
+            <img src={logoUrl} alt="Logo" loading="lazy" decoding="async" className="w-5 h-5 object-contain" />
             <span className="font-bold text-slate-700 dark:text-slate-300">Banana Slides</span>
             <span>• &copy; {new Date().getFullYear()} All rights reserved.</span>
           </div>

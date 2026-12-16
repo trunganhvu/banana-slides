@@ -1,9 +1,11 @@
-import '@/i18n';
+import i18n from '@/i18n';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, act, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { AccessCodeGuard } from '@/components/shared/AccessCodeGuard';
 import { AuthProvider, useAuth } from '@/context/AuthContext';
 import { LoginModal } from '@/components/shared/LoginModal';
+import { Landing } from '@/pages/Landing';
 
 const { checkAccessCodeMock, verifyAccessCodeMock, apiGetMock, apiPostMock } = vi.hoisted(() => ({
   checkAccessCodeMock: vi.fn(),
@@ -37,7 +39,8 @@ function AuthStateProbe() {
 }
 
 describe('Cold-start UX resilience', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
+    await i18n.changeLanguage('vi');
     vi.stubEnv('VITE_GOOGLE_CLIENT_ID', '');
     localStorage.clear();
     sessionStorage.clear();
@@ -172,5 +175,64 @@ describe('Cold-start UX resilience', () => {
       expect(screen.getByTestId('auth-user')).toHaveTextContent('anonymous');
     });
     expect(localStorage.getItem('banana-auth-token')).toBeNull();
+  });
+
+  it('caps Google Sign-In button retries when GSI script never loads', async () => {
+    vi.useFakeTimers();
+    (window as unknown as { google?: unknown }).google = undefined;
+    vi.stubEnv('VITE_GOOGLE_CLIENT_ID', 'client-123.apps.googleusercontent.com');
+    apiGetMock.mockResolvedValue({ data: { data: { google_client_id: 'client-123.apps.googleusercontent.com' } } });
+
+    function GoogleRetryProbe() {
+      const { renderGoogleButton } = useAuth();
+      return (
+        <div>
+          <div id="probe-google-slot" />
+          <button onClick={() => renderGoogleButton('probe-google-slot')}>Render GSI</button>
+        </div>
+      );
+    }
+
+    const setTimeoutSpy = vi.spyOn(window, 'setTimeout');
+
+    render(
+      <AuthProvider>
+        <GoogleRetryProbe />
+      </AuthProvider>
+    );
+
+    setTimeoutSpy.mockClear();
+
+    await act(async () => {
+      screen.getByText('Render GSI').click();
+    });
+
+    for (let i = 0; i < 25; i++) {
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(300);
+      });
+    }
+
+    const gsiRetryCalls = setTimeoutSpy.mock.calls.filter((call) => call[1] === 300);
+    expect(gsiRetryCalls.length).toBe(15);
+
+    setTimeoutSpy.mockRestore();
+  });
+
+  it('renders Landing without extreme blur classes, section backdrop-blur, or hidden GSI slot', () => {
+    const { container } = render(
+      <MemoryRouter>
+        <AuthProvider>
+          <Landing />
+        </AuthProvider>
+      </MemoryRouter>
+    );
+
+    const html = container.innerHTML;
+    expect(html).not.toContain('blur-[100px]');
+    expect(html).not.toContain('blur-[120px]');
+    expect(html).not.toContain('blur-[140px]');
+    expect(container.querySelector('section.backdrop-blur-md')).toBeNull();
+    expect(document.getElementById('landing-hero-google-slot')).toBeNull();
   });
 });

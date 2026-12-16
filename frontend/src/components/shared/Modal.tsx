@@ -81,7 +81,7 @@ export const Modal: React.FC<ModalProps> = ({
         className={cn(
           'fixed inset-0 z-0 transition-all duration-300',
           'bg-gradient-to-br from-black/50 via-black/40 to-black/50',
-          'backdrop-blur-md',
+          'backdrop-blur-sm',
           isAnimating ? 'opacity-100' : 'opacity-0'
         )}
         onClick={onClose}
@@ -102,7 +102,6 @@ export const Modal: React.FC<ModalProps> = ({
             size === 'full' ? 'max-h-[calc(100vh-2rem)] sm:max-h-[calc(100vh-3rem)]' : 'max-h-[85vh]',
             // Component logic
             'bg-white/95 dark:bg-[#1a1a24]/95',
-            'backdrop-blur-xl',
             'border border-white/20 dark:border-white/10',
             // Component logic
             'rounded-3xl overflow-hidden',
@@ -123,8 +122,14 @@ export const Modal: React.FC<ModalProps> = ({
 
           {/* UI element */}
           <div className="absolute inset-0 rounded-3xl overflow-hidden pointer-events-none">
-            <div className="absolute -top-32 -left-32 w-64 h-64 bg-banana-400/10 dark:bg-banana-400/5 rounded-full blur-3xl" />
-            <div className="absolute -bottom-32 -right-32 w-64 h-64 bg-banana-300/10 dark:bg-banana-300/5 rounded-full blur-3xl" />
+            <div
+              className="absolute -top-32 -left-32 w-64 h-64 rounded-full"
+              style={{ background: 'radial-gradient(circle, rgba(255, 202, 0, 0.14) 0%, transparent 70%)' }}
+            />
+            <div
+              className="absolute -bottom-32 -right-32 w-64 h-64 rounded-full"
+              style={{ background: 'radial-gradient(circle, rgba(255, 210, 31, 0.12) 0%, transparent 70%)' }}
+            />
           </div>
 
           {/* UI element */}

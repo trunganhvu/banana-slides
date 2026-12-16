@@ -28,6 +28,34 @@ export function isAiKeyConfigured(settings: Settings | null | undefined): boolea
 
 const STORAGE_KEY_SNOOZE = 'banana_key_reminder_snoozed';
 
+function safeSessionGet(key: string): string | null {
+  try {
+    return typeof sessionStorage !== 'undefined' ? sessionStorage.getItem(key) : null;
+  } catch {
+    return null;
+  }
+}
+
+function safeSessionSet(key: string, value: string): void {
+  try {
+    if (typeof sessionStorage !== 'undefined') {
+      sessionStorage.setItem(key, value);
+    }
+  } catch {
+    // Ignore Safari restricted storage errors
+  }
+}
+
+function safeSessionRemove(key: string): void {
+  try {
+    if (typeof sessionStorage !== 'undefined') {
+      sessionStorage.removeItem(key);
+    }
+  } catch {
+    // Ignore Safari restricted storage errors
+  }
+}
+
 interface ApiKeyReminderState {
   isConfigured: boolean | null; // null = checking / unknown, false = missing, true = configured
   isChecking: boolean;
@@ -46,7 +74,7 @@ export const useApiKeyReminderStore = create<ApiKeyReminderState>((set, get) => 
   isConfigured: null,
   isChecking: false,
   isModalOpen: false,
-  isFloatingDismissed: sessionStorage.getItem(STORAGE_KEY_SNOOZE) === 'true',
+  isFloatingDismissed: safeSessionGet(STORAGE_KEY_SNOOZE) === 'true',
   settings: null,
 
   checkSettings: async () => {
@@ -61,7 +89,7 @@ export const useApiKeyReminderStore = create<ApiKeyReminderState>((set, get) => 
       const settingsData = response?.data;
       if (settingsData) {
         const configured = isAiKeyConfigured(settingsData);
-        const snoozed = sessionStorage.getItem(STORAGE_KEY_SNOOZE) === 'true';
+        const snoozed = safeSessionGet(STORAGE_KEY_SNOOZE) === 'true';
 
         set({
           isConfigured: configured,
@@ -87,19 +115,19 @@ export const useApiKeyReminderStore = create<ApiKeyReminderState>((set, get) => 
 
   closeModal: () => {
     // Closing the modal snoozes popup but keeps floating pill active
-    sessionStorage.setItem(STORAGE_KEY_SNOOZE, 'true');
+    safeSessionSet(STORAGE_KEY_SNOOZE, 'true');
     set({ isModalOpen: false });
   },
 
   dismissFloating: () => {
-    sessionStorage.setItem(STORAGE_KEY_SNOOZE, 'true');
+    safeSessionSet(STORAGE_KEY_SNOOZE, 'true');
     set({ isFloatingDismissed: true, isModalOpen: false });
   },
 
   updateSettings: (newSettings: Settings) => {
     const configured = isAiKeyConfigured(newSettings);
     if (configured) {
-      sessionStorage.removeItem(STORAGE_KEY_SNOOZE);
+      safeSessionRemove(STORAGE_KEY_SNOOZE);
       set({
         isConfigured: true,
         settings: newSettings,

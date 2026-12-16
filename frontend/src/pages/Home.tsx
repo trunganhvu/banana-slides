@@ -1050,14 +1050,23 @@ export const Home: React.FC = () => {
     <div className="min-h-screen bg-gradient-to-br from-yellow-50 via-orange-50/30 to-pink-50/50 dark:from-background-primary dark:via-background-primary dark:to-background-primary relative overflow-hidden">
       {/* Background decorative elements - light mode only */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none dark:hidden">
-        <div className="absolute -top-40 -right-40 w-80 h-80 bg-banana-500/10 rounded-full blur-3xl animate-pulse"></div>
-        <div className="absolute -bottom-40 -left-40 w-96 h-96 bg-orange-400/10 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1s' }}></div>
-        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-72 h-72 bg-yellow-400/5 rounded-full blur-3xl"></div>
+        <div
+          className="absolute -top-40 -right-40 w-80 h-80 rounded-full"
+          style={{ background: 'radial-gradient(circle, rgba(255, 215, 0, 0.14) 0%, transparent 70%)' }}
+        />
+        <div
+          className="absolute -bottom-40 -left-40 w-96 h-96 rounded-full"
+          style={{ background: 'radial-gradient(circle, rgba(251, 146, 60, 0.14) 0%, transparent 70%)' }}
+        />
+        <div
+          className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-72 h-72 rounded-full"
+          style={{ background: 'radial-gradient(circle, rgba(250, 204, 21, 0.08) 0%, transparent 70%)' }}
+        />
       </div>
 
       {/* Navigation bar — web only */}
       {!isDesktop && (
-      <nav className="sticky top-0 z-50 h-16 bg-white/80 dark:bg-background-primary/85 backdrop-blur-xl border-b border-gray-200/70 dark:border-border-primary/80 transition-all shadow-[0_1px_3px_rgba(0,0,0,0.02)]">
+      <nav className="sticky top-0 z-50 h-16 bg-white/95 dark:bg-background-primary/95 backdrop-blur-sm border-b border-gray-200/70 dark:border-border-primary/80 transition-all shadow-[0_1px_3px_rgba(0,0,0,0.02)]">
         <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 h-full flex items-center justify-between gap-3 sm:gap-4">
           {/* Brand logo & title */}
           <div className="flex items-center gap-2.5 sm:gap-3 flex-shrink-0">
@@ -1079,7 +1088,7 @@ export const Home: React.FC = () => {
           </div>
 
           {/* Desktop & Tablet: Tools in Floating Glass Pill */}
-          <div className="hidden md:flex items-center gap-1 bg-gray-100/70 dark:bg-background-secondary/70 p-1 rounded-xl border border-gray-200/50 dark:border-border-primary/60 backdrop-blur-sm">
+          <div className="hidden md:flex items-center gap-1 bg-gray-100/70 dark:bg-background-secondary/70 p-1 rounded-xl border border-gray-200/50 dark:border-border-primary/60">
             <button
               onClick={handleOpenMaterialModal}
               className="flex items-center gap-1.5 px-3 py-1.5 text-xs lg:text-sm font-medium text-gray-700 dark:text-foreground-secondary hover:text-gray-900 dark:hover:text-foreground-primary hover:bg-white dark:hover:bg-background-hover rounded-lg transition-all duration-150 shadow-none hover:shadow-xs"
@@ -1343,7 +1352,7 @@ export const Home: React.FC = () => {
       {/* Mobile backdrop overlay outside nav to cover entire viewport without being trapped by nav backdrop-filter */}
       {isMobileMenuOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/25 backdrop-blur-xs md:hidden"
+          className="fixed inset-0 z-40 bg-black/30 md:hidden"
           onClick={() => setIsMobileMenuOpen(false)}
           aria-hidden="true"
         />
@@ -1368,7 +1377,7 @@ export const Home: React.FC = () => {
         </div>
 
         {/* Creation card */}
-        <Card className="p-3.5 sm:p-6 md:p-10 bg-white/90 dark:bg-background-secondary backdrop-blur-xl dark:backdrop-blur-none shadow-2xl dark:shadow-none border-0 dark:border dark:border-border-primary hover:shadow-3xl dark:hover:shadow-none transition-all duration-300 rounded-xl sm:rounded-2xl">
+        <Card className="p-3.5 sm:p-6 md:p-10 bg-white/95 dark:bg-background-secondary shadow-2xl dark:shadow-none border-0 dark:border dark:border-border-primary hover:shadow-3xl dark:hover:shadow-none transition-all duration-300 rounded-xl sm:rounded-2xl">
           {/* Tabs */}
           <div className="grid grid-cols-2 sm:flex sm:flex-wrap lg:flex-nowrap gap-2 sm:gap-2.5 md:gap-3 mb-4 sm:mb-6 md:mb-8">
             {(Object.keys(tabConfig) as CreationType[]).map((type) => {

@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { apiClient } from '@/api/client';
 
 export interface User {
@@ -39,7 +39,37 @@ const USER_KEY = 'banana-auth-user';
 const DEFAULT_CLIENT_ID = '';
 const MAX_COLD_START_RETRIES = 6;
 const COLD_START_RETRY_DELAY_MS = 2500;
+const MAX_GOOGLE_BUTTON_RETRIES = 15;
+const GOOGLE_BUTTON_RETRY_DELAY_MS = 300;
 const TRANSIENT_STATUS_CODES = new Set([502, 503, 504, 522, 524]);
+
+function safeStorageGet(key: string): string | null {
+  try {
+    return typeof localStorage !== 'undefined' ? localStorage.getItem(key) : null;
+  } catch {
+    return null;
+  }
+}
+
+function safeStorageSet(key: string, value: string): void {
+  try {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem(key, value);
+    }
+  } catch {
+    // Ignore storage quota or Safari restricted storage errors
+  }
+}
+
+function safeStorageRemove(key: string): void {
+  try {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.removeItem(key);
+    }
+  } catch {
+    // Ignore Safari restricted storage errors
+  }
+}
 
 function isTransientBackendError(err: unknown): boolean {
   const response = (err as { response?: { status?: number } })?.response;
@@ -49,7 +79,7 @@ function isTransientBackendError(err: unknown): boolean {
 
 function readCachedUser(): User | null {
   try {
-    const saved = localStorage.getItem(USER_KEY);
+    const saved = safeStorageGet(USER_KEY);
     return saved ? JSON.parse(saved) : null;
   } catch {
     return null;
@@ -57,10 +87,10 @@ function readCachedUser(): User | null {
 }
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [token, setToken] = useState<string | null>(() => localStorage.getItem(TOKEN_KEY));
+  const [token, setToken] = useState<string | null>(() => safeStorageGet(TOKEN_KEY));
   const [user, setUser] = useState<User | null>(() => readCachedUser());
   const [isLoading, setIsLoading] = useState<boolean>(() => {
-    const savedToken = localStorage.getItem(TOKEN_KEY);
+    const savedToken = safeStorageGet(TOKEN_KEY);
     if (!savedToken) return false;
     return !readCachedUser();
   });
@@ -72,9 +102,20 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     () => !(import.meta.env.VITE_GOOGLE_CLIENT_ID || DEFAULT_CLIENT_ID)
   );
   const [isSyncingSession, setIsSyncingSession] = useState<boolean>(
-    () => Boolean(localStorage.getItem(TOKEN_KEY))
+    () => Boolean(safeStorageGet(TOKEN_KEY))
   );
   const [isBackendReady, setIsBackendReady] = useState<boolean>(false);
+  const googleRetryTimersRef = useRef<Record<string, number>>({});
+  const isMountedRef = useRef(true);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    const timers = googleRetryTimersRef.current;
+    return () => {
+      isMountedRef.current = false;
+      Object.values(timers).forEach((timerId) => window.clearTimeout(timerId));
+    };
+  }, []);
 
   // Fetch auth config from backend (retrying transparently during cold start)
   useEffect(() => {
@@ -140,7 +181,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           if (res.data?.data?.user) {
             const freshUser = res.data.data.user;
             setUser(freshUser);
-            localStorage.setItem(USER_KEY, JSON.stringify(freshUser));
+            safeStorageSet(USER_KEY, JSON.stringify(freshUser));
           }
           setIsBackendReady(true);
           setIsSyncingSession(false);
@@ -152,8 +193,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             // Token expired or invalid
             setToken(null);
             setUser(null);
-            localStorage.removeItem(TOKEN_KEY);
-            localStorage.removeItem(USER_KEY);
+            safeStorageRemove(TOKEN_KEY);
+            safeStorageRemove(USER_KEY);
             setIsBackendReady(true);
             setIsSyncingSession(false);
             setIsLoading(false);
@@ -193,8 +234,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setUser(data.user);
         setIsBackendReady(true);
         setIsLoading(false);
-        localStorage.setItem(TOKEN_KEY, data.token);
-        localStorage.setItem(USER_KEY, JSON.stringify(data.user));
+        safeStorageSet(TOKEN_KEY, data.token);
+        safeStorageSet(USER_KEY, JSON.stringify(data.user));
         setIsLoginModalOpen(false);
         return true;
       }
@@ -214,8 +255,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setUser(data.user);
         setIsBackendReady(true);
         setIsLoading(false);
-        localStorage.setItem(TOKEN_KEY, data.token);
-        localStorage.setItem(USER_KEY, JSON.stringify(data.user));
+        safeStorageSet(TOKEN_KEY, data.token);
+        safeStorageSet(USER_KEY, JSON.stringify(data.user));
         setIsLoginModalOpen(false);
         return true;
       }
@@ -230,39 +271,55 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setToken(null);
     setUser(null);
     setIsSyncingSession(false);
-    localStorage.removeItem(TOKEN_KEY);
-    localStorage.removeItem(USER_KEY);
+    safeStorageRemove(TOKEN_KEY);
+    safeStorageRemove(USER_KEY);
     apiClient.post('/api/auth/logout').catch(() => {});
   }, []);
 
   const renderGoogleButton = useCallback((elementId: string) => {
     if (typeof window === 'undefined' || !googleClientId) return;
-    const g = (window as any).google;
-    if (!g?.accounts?.id) {
-      // Script not loaded yet, retry in 300ms
-      setTimeout(() => renderGoogleButton(elementId), 300);
-      return;
+
+    const existingTimer = googleRetryTimersRef.current[elementId];
+    if (existingTimer !== undefined) {
+      window.clearTimeout(existingTimer);
+      delete googleRetryTimersRef.current[elementId];
     }
 
-    const target = document.getElementById(elementId);
-    if (!target) return;
+    const attemptRender = (attempt: number) => {
+      if (!isMountedRef.current) return;
+      const target = document.getElementById(elementId);
+      if (!target) return;
 
-    g.accounts.id.initialize({
-      client_id: googleClientId,
-      callback: (response: any) => {
-        if (response.credential) {
-          loginWithGoogleCredential(response.credential);
+      const g = (window as any).google;
+      if (!g?.accounts?.id) {
+        if (attempt < MAX_GOOGLE_BUTTON_RETRIES) {
+          googleRetryTimersRef.current[elementId] = window.setTimeout(() => {
+            delete googleRetryTimersRef.current[elementId];
+            attemptRender(attempt + 1);
+          }, GOOGLE_BUTTON_RETRY_DELAY_MS);
         }
+        return;
       }
-    });
 
-    g.accounts.id.renderButton(target, {
-      theme: 'outline',
-      size: 'large',
-      text: 'signin_with',
-      shape: 'rectangular',
-      width: 280
-    });
+      g.accounts.id.initialize({
+        client_id: googleClientId,
+        callback: (response: any) => {
+          if (response.credential) {
+            loginWithGoogleCredential(response.credential);
+          }
+        }
+      });
+
+      g.accounts.id.renderButton(target, {
+        theme: 'outline',
+        size: 'large',
+        text: 'signin_with',
+        shape: 'rectangular',
+        width: 280
+      });
+    };
+
+    attemptRender(0);
   }, [googleClientId, loginWithGoogleCredential]);
 
   const openLoginModal = useCallback(() => setIsLoginModalOpen(true), []);
