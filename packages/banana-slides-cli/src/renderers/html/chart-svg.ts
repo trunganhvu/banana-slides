@@ -17,6 +17,7 @@ export function escapeHtml(input: string): string {
 export function renderChartSvg(
   chart: ChartSpec,
   palette: { primary: string; accent: string; text: string; muted: string; surface: string },
+  language?: string,
 ): string {
   const targetCount = Math.max(
     6,
@@ -29,7 +30,7 @@ export function renderChartSvg(
   );
 
   if (chart.type === 'pie' || chart.type === 'donut') {
-    return renderPieOrDonut(chart, colors, palette);
+    return renderPieOrDonut(chart, colors, palette, language === 'vi' ? 'TỔNG' : 'TOTAL');
   }
   if (chart.type === 'line') {
     return renderLineChart(chart, colors, palette);
@@ -167,8 +168,20 @@ function renderBarChart(
   });
 
   const legend = renderLegend(chart, colors, palette.text);
+  const meta = {
+    type: 'bar',
+    width,
+    height,
+    pad,
+    labels: chart.labels,
+    series: chart.series.map((s, i) => ({
+      name: s.name,
+      color: safeSvgColor(s.color, colors[i % colors.length]!),
+      values: s.values,
+    })),
+  };
 
-  return `<div class="chart-frame">
+  return `<div class="chart-frame" data-chart-meta="${escapeHtml(JSON.stringify(meta))}">
     ${chart.title ? `<div class="chart-title">${escapeHtml(chart.title)}</div>` : ''}
     <svg viewBox="0 0 ${width} ${height}" class="chart-svg" role="img" aria-label="${escapeHtml(chart.title || 'Bar chart')}">
       ${gridLines.join('')}
@@ -248,7 +261,7 @@ function renderLineChart(
       const pathSvg = segments
         .filter((seg) => seg.length >= 2)
         .map((seg) =>
-          `<path d="${seg.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ')}" fill="none" stroke="${escapeHtml(stroke)}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>`,
+          `<path d="${seg.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ')}" fill="none" stroke="${escapeHtml(stroke)}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" class="ed-chart-line" pathLength="100"/>`,
         )
         .join('');
 
@@ -277,7 +290,20 @@ function renderLineChart(
     })
     .join('');
 
-  return `<div class="chart-frame">
+  const meta = {
+    type: 'line',
+    width,
+    height,
+    pad,
+    labels: chart.labels,
+    series: chart.series.map((s, i) => ({
+      name: s.name,
+      color: safeSvgColor(s.color, colors[i % colors.length]!),
+      values: s.values,
+    })),
+  };
+
+  return `<div class="chart-frame" data-chart-meta="${escapeHtml(JSON.stringify(meta))}">
     ${chart.title ? `<div class="chart-title">${escapeHtml(chart.title)}</div>` : ''}
     <svg viewBox="0 0 ${width} ${height}" class="chart-svg" role="img" aria-label="${escapeHtml(chart.title || 'Line chart')}">
       ${gridLines.join('')}
@@ -288,10 +314,19 @@ function renderLineChart(
   </div>`;
 }
 
+function truncateLabelAtWord(label: string, maxLen = 36): string {
+  if (label.length <= maxLen) return label;
+  const sliced = label.slice(0, maxLen).trimEnd();
+  const lastSpace = sliced.lastIndexOf(' ');
+  const cut = lastSpace >= Math.floor(maxLen * 0.55) ? sliced.slice(0, lastSpace).trimEnd() : sliced;
+  return `${cut}\u2026`;
+}
+
 function renderPieOrDonut(
   chart: ChartSpec,
   colors: string[],
   palette: { text: string; muted: string; surface: string },
+  totalLabel: string,
 ): string {
   const rawSeriesValues = chart.series[0]?.values ?? [];
   const alignedValues = chart.labels.map((_, idx) => {
@@ -331,10 +366,10 @@ function renderPieOrDonut(
         frac <= 0
           ? ''
           : frac >= 0.999
-            ? `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${escapeHtml(fill)}"/>`
-            : `<path d="M ${cx} ${cy} L ${x1.toFixed(1)} ${y1.toFixed(1)} A ${r} ${r} 0 ${largeArc} 1 ${x2.toFixed(1)} ${y2.toFixed(1)} Z" fill="${escapeHtml(fill)}"/>`;
+            ? `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${escapeHtml(fill)}" data-slice-idx="${idx}"/>`
+            : `<path d="M ${cx} ${cy} L ${x1.toFixed(1)} ${y1.toFixed(1)} A ${r} ${r} 0 ${largeArc} 1 ${x2.toFixed(1)} ${y2.toFixed(1)} Z" fill="${escapeHtml(fill)}" data-slice-idx="${idx}"/>`;
 
-      const displayLabel = label.length > 28 ? `${label.slice(0, 27).trimEnd()}\u2026` : label;
+      const displayLabel = truncateLabelAtWord(label, 36);
       const legendY = legendStartY + idx * legendStep;
       const legendRow =
         `<rect x="326" y="${legendY - 13}" width="15" height="15" rx="4" fill="${escapeHtml(fill)}"/>` +
@@ -358,11 +393,19 @@ function renderPieOrDonut(
       ? `<circle cx="${cx}" cy="${cy}" r="60" fill="${escapeHtml(palette.surface)}"/>` +
         `<text x="${cx}" y="${rawTotal === 0 ? cy + 7 : cy + 4}" text-anchor="middle" fill="${palette.text}" font-size="${centerText.length > 6 ? 18 : 24}" font-weight="800">${escapeHtml(centerText)}</text>` +
         (rawTotal > 0 && !chart.centerLabel
-          ? `<text x="${cx}" y="${cy + 22}" text-anchor="middle" fill="${palette.muted}" font-size="10.5" font-weight="700" letter-spacing="0.08em">TOTAL</text>`
+          ? `<text x="${cx}" y="${cy + 22}" text-anchor="middle" fill="${palette.muted}" font-size="10.5" font-weight="700" letter-spacing="0.08em">${escapeHtml(totalLabel)}</text>`
           : '')
       : '';
 
-  return `<div class="chart-frame">
+  const meta = {
+    type: chart.type,
+    labels: chart.labels,
+    values: alignedValues,
+    colors: chart.labels.map((_, i) => colors[i % colors.length]!),
+    total: rawTotal,
+  };
+
+  return `<div class="chart-frame" data-chart-meta="${escapeHtml(JSON.stringify(meta))}">
     ${chart.title ? `<div class="chart-title">${escapeHtml(chart.title)}</div>` : ''}
     <svg viewBox="0 0 760 ${svgHeight}" class="chart-svg" role="img" aria-label="${escapeHtml(chart.title || 'Pie chart')}">
       ${emptyRing}

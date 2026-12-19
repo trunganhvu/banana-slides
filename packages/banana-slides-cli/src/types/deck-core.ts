@@ -1,5 +1,16 @@
 import { z } from 'zod';
 import { DiagramSpecSchema } from './diagram.js';
+import {
+  ChapterGridItemSchema,
+  EditorialMetaSchema,
+  FlowStreamSpecSchema,
+  GlyphHeroSpecSchema,
+  LeaderboardSpecSchema,
+  PortalThemeSchema,
+  PresentationModeSchema,
+  ScrollytellingSpecSchema,
+  TimelineScrubberSpecSchema,
+} from './editorial.js';
 import type { CustomMotionSpec } from './motion.js';
 
 /**
@@ -25,6 +36,12 @@ export const SlideLayoutSchema = z.enum([
   'hero-metric',
   'callout',
   'cta',
+  'glyph-hero',
+  'chapter-grid',
+  'flow-stream',
+  'leaderboard',
+  'timeline-scrubber',
+  'scrollytelling',
 ]);
 
 export type SlideLayout = z.infer<typeof SlideLayoutSchema>;
@@ -188,11 +205,33 @@ export const CustomMotionSchema = z.object({
   pptxTrigger: z.enum(['auto', 'click']).optional(),
 });
 
+export const SlideViewItemSchema = z.object({
+  id: z.string().optional(),
+  label: z.string().min(1),
+  caption: z.string().optional(),
+  chart: ChartSpecSchema.optional(),
+  table: TableSpecSchema.optional(),
+  leaderboard: LeaderboardSpecSchema.optional(),
+  flowStream: FlowStreamSpecSchema.optional(),
+  timelineScrubber: TimelineScrubberSpecSchema.optional(),
+});
+export type SlideViewItem = z.infer<typeof SlideViewItemSchema>;
+
 export const SlideSpecSchema = z.object({
   id: z.string().optional(),
+  chapter: z.string().optional(),
   morphId: z.string().optional(),
   layout: SlideLayoutSchema.default('bullets'),
   bulletStyle: BulletStyleSchema.optional(),
+  portal: PortalThemeSchema.optional(),
+  methodology: z.string().optional(),
+  views: z.array(SlideViewItemSchema).optional(),
+  glyphHero: GlyphHeroSpecSchema.optional(),
+  chapters: z.array(ChapterGridItemSchema).optional(),
+  flowStream: FlowStreamSpecSchema.optional(),
+  leaderboard: LeaderboardSpecSchema.optional(),
+  timelineScrubber: TimelineScrubberSpecSchema.optional(),
+  scrollytelling: ScrollytellingSpecSchema.optional(),
   kicker: z.string().optional(),
   title: z.string().min(1),
   subtitle: z.string().optional(),
@@ -259,6 +298,8 @@ export const DeckSpecSchema = z.object({
   author: z.string().optional(),
   language: z.enum(['en', 'vi']).default('en'),
   aspectRatio: z.enum(['16:9', '4:3']).default('16:9'),
+  presentationMode: PresentationModeSchema.optional(),
+  editorial: EditorialMetaSchema.optional(),
   bulletStyle: BulletStyleSchema.optional(),
   /** Deck-wide motion preset ID, Vietnamese/English alias, free-text prompt, or CustomMotionSpec. */
   motion: z.union([z.string(), CustomMotionSchema]).default('minimalist'),

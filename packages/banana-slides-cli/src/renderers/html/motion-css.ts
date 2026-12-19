@@ -84,23 +84,25 @@ export function buildMotionCss(motion: ResolvedMotionConfig): string {
   z-index: 0;
   ${backdropCss}
   translate: calc(var(--px, 0px) * ${motion.parallax.layers.background}) calc(var(--py, 0px) * ${motion.parallax.layers.background});
-  transition: translate 240ms ease-out;
+}
+
+.parallax-bg {
+  translate: calc(var(--px, 0px) * ${motion.parallax.layers.background}) calc(var(--py, 0px) * ${motion.parallax.layers.background});
 }
 
 .parallax-mid {
   translate: calc(var(--px, 0px) * ${motion.parallax.layers.midground}) calc(var(--py, 0px) * ${motion.parallax.layers.midground});
-  transition: translate 220ms ease-out;
 }
 
 .parallax-fg {
   translate: calc(var(--px, 0px) * ${motion.parallax.layers.foreground}) calc(var(--py, 0px) * ${motion.parallax.layers.foreground});
-  transition: translate 200ms ease-out;
 }
 
 .parallax-accent {
   translate: calc(var(--px, 0px) * ${motion.parallax.layers.accent}) calc(var(--py, 0px) * ${motion.parallax.layers.accent});
-  transition: translate 180ms ease-out;
 }
+
+.slide.is-active { will-change: transform, opacity; }
 
 /* ============ SCENE TRANSITIONS (18 STYLES — GPU COMPOSITE) ============ */
 .slide {
@@ -111,7 +113,6 @@ export function buildMotionCss(motion: ResolvedMotionConfig): string {
   pointer-events: none;
   transform-style: preserve-3d;
   backface-visibility: hidden;
-  will-change: transform, opacity, clip-path, filter;
   transition:
     opacity var(--transition-ms) var(--ease-motion),
     transform var(--transition-ms) var(--ease-motion),

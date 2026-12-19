@@ -10,12 +10,14 @@ import {
   MOTION_PRESETS,
   contrastRatio,
   createStarterDeck,
+  isDarkColor,
   mapPptxFontFamily,
   parseInlineRuns,
   pickOnColor,
   renderHtmlDeck,
   renderInlineHtml,
   renderPptxDeck,
+  resolveAdaptiveTextTokens,
   resolveMotion,
   resolveSlideMotion,
   routeVisualTopic,
@@ -60,6 +62,24 @@ describe('v1.3.0 Quality, SOLID Architecture, P0/P1 Fixes & Human Craft', () => 
       expect(contrastRatio(pal.accent, pal.background), `${p.id} accent/bg`).toBeGreaterThanOrEqual(4.5);
       expect(contrastRatio(pal.accent, pal.surface), `${p.id} accent/surface`).toBeGreaterThanOrEqual(4.5);
       expect(contrastRatio(onP, pal.primary), `${p.id} onPrimary/primary`).toBeGreaterThanOrEqual(4.5);
+
+      const adaptive = resolveAdaptiveTextTokens({
+        background: pal.background,
+        surface: pal.surface,
+        primary: pal.primary,
+        text: pal.text,
+        isDark: isDarkColor(pal.background),
+      });
+      expect(contrastRatio(adaptive.primaryText, pal.background), `${p.id} primaryText/bg`).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(adaptive.primaryText, pal.surface), `${p.id} primaryText/surface`).toBeGreaterThanOrEqual(4.5);
+      for (const [k, fg] of [
+        ['toneOk', adaptive.toneOk],
+        ['toneWarn', adaptive.toneWarn],
+        ['toneRisk', adaptive.toneRisk],
+      ] as const) {
+        expect(contrastRatio(fg, pal.background), `${p.id} ${k}/bg`).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(fg, pal.surface), `${p.id} ${k}/surface`).toBeGreaterThanOrEqual(4.5);
+      }
 
       expect(p.visualAtmosphere.headingFontFallback).not.toMatch(uninstalledRe);
       expect(p.visualAtmosphere.bodyFontFallback).not.toMatch(uninstalledRe);

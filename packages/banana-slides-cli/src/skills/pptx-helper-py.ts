@@ -6,7 +6,7 @@
  */
 export function buildChatGptPythonHelper(): string {
   return `"""
-banana_pptx_helper.py — Offline Code Interpreter helper exported by banana-slides-cli v1.3.0.
+banana_pptx_helper.py — Offline Code Interpreter helper exported by banana-slides-cli v1.4.0.
 Allows ChatGPT Custom GPTs & Projects to build 100% editable animated/parallax PPTX files
 using only built-in python-pptx + zipfile (no internet or npm required).
 """

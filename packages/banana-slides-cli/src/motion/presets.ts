@@ -444,6 +444,7 @@ export const MOTION_PRESETS: readonly MotionPreset[] = [
       shadowStyle: 'none',
       headingFontFallback: SYSTEM_FONT_SERIF,
       bodyFontFallback: SYSTEM_FONT_SANS,
+      showOrbs: false,
     },
     suggestedPalette: {
       background: '#FAF8F5',
@@ -604,6 +605,7 @@ export const MOTION_PRESETS: readonly MotionPreset[] = [
       shadowStyle: 'none',
       headingFontFallback: SYSTEM_FONT_MONO,
       bodyFontFallback: SYSTEM_FONT_SANS,
+      showOrbs: false,
     },
     suggestedPalette: {
       background: '#0B2545',
@@ -724,6 +726,7 @@ export const MOTION_PRESETS: readonly MotionPreset[] = [
       shadowStyle: 'hard',
       headingFontFallback: SYSTEM_FONT_DISPLAY,
       bodyFontFallback: SYSTEM_FONT_SANS,
+      showOrbs: false,
     },
     suggestedPalette: {
       background: '#F4F4F0',

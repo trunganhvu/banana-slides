@@ -15,6 +15,7 @@ import type { ResolvedMotionConfig } from '../../types/motion.js';
 import { applyPptxBackdropMedia, registerPptxNarrativeLayouts } from './layouts/narrative.js';
 import { registerPptxContentLayouts } from './layouts/content.js';
 import { registerPptxDataLayouts } from './layouts/data.js';
+import { registerPptxEditorialLayouts } from './layouts/editorial.js';
 import { PptxLayoutRegistry, type PptxInstance, type PptxSlide } from './layouts/registry.js';
 import { applyOoxmlMotionToPptx, type SlideMotionInstruction } from './ooxml-motion.js';
 
@@ -36,6 +37,7 @@ const layoutRegistry = new PptxLayoutRegistry();
 registerPptxNarrativeLayouts(layoutRegistry);
 registerPptxContentLayouts(layoutRegistry);
 registerPptxDataLayouts(layoutRegistry);
+registerPptxEditorialLayouts(layoutRegistry);
 
 function addMorphParallaxBackdrop(
   pptx: PptxInstance,
@@ -137,11 +139,23 @@ export async function renderPptxDeck(
       slideH,
     );
 
-    const resolvedImage = resolveSlideImage(spec.image, options.baseDir, `Slide ${idx + 1}`);
+    const primaryView = spec.views?.[0];
+    const effectiveSpec = primaryView
+      ? {
+          ...spec,
+          chart: spec.chart ?? primaryView.chart,
+          table: spec.table ?? primaryView.table,
+          leaderboard: spec.leaderboard ?? primaryView.leaderboard,
+          flowStream: spec.flowStream ?? primaryView.flowStream,
+          timelineScrubber: spec.timelineScrubber ?? primaryView.timelineScrubber,
+        }
+      : spec;
+
+    const resolvedImage = resolveSlideImage(effectiveSpec.image, options.baseDir, `Slide ${idx + 1}`);
     const baseCtx = {
       pptx,
       slide,
-      spec,
+      spec: effectiveSpec,
       slideIndex: idx,
       totalSlides: deck.slides.length,
       theme,
@@ -152,13 +166,13 @@ export async function renderPptxDeck(
       contentW,
       language: deck.language,
       baseDir: options.baseDir,
-      bulletStyle: spec.bulletStyle ?? defaultBulletStyle,
+      bulletStyle: effectiveSpec.bulletStyle ?? defaultBulletStyle,
       resolvedImage,
       hasBackdrop: false,
     };
 
     const hasBackdrop = applyPptxBackdropMedia(baseCtx);
-    layoutRegistry.render(spec.layout, { ...baseCtx, hasBackdrop });
+    layoutRegistry.render(effectiveSpec.layout, { ...baseCtx, hasBackdrop });
 
     // Footer (respects light text on dark backdrop/story scrim!)
     const hasLetterbox = hasBackdrop && (spec.layout === 'story' ? spec.image?.letterbox !== false : spec.image?.letterbox === true);

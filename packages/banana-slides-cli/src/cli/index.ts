@@ -23,7 +23,7 @@ import {
 } from '../skills/index.js';
 import type { KnowledgeDomain, StackName } from '../types/knowledge.js';
 import type { SkillPlatform } from '../types/platform.js';
-import type { DeckMotionInput } from '../types/deck.js';
+import type { DeckMotionInput, PresentationMode } from '../types/deck.js';
 import { createStarterDeck, type StarterTemplateKind } from './scaffold.js';
 import { validateDeckSpec } from './validate.js';
 
@@ -38,7 +38,7 @@ program
   .description(
     'Serverless CLI & SDK for animated, parallax-rich HTML5 & 100% editable native PowerPoint (.pptx) decks powered by full UI/UX Pro Max design intelligence.',
   )
-  .version('1.3.0');
+  .version('1.4.0');
 
 // 1. SEARCH KNOWLEDGE (all 57 bundled UI/UX Pro Max + Visualize v4 datasets)
 program
@@ -275,11 +275,12 @@ program
   .option('-o, --out <dir>', 'Output directory', './slides-out')
   .option('-n, --name <basename>', 'Output filename without extension')
   .option('-m, --motion <presetOrPrompt>', 'Override motion preset ID or custom motion prompt')
+  .option('--mode <mode>', 'HTML presentation mode: slides | editorial')
   .option('--json', 'Output deterministic JSON summary', false)
   .action(
     async (
       file: string,
-      opts: { format: string; out: string; name?: string; motion?: string; json: boolean },
+      opts: { format: string; out: string; name?: string; motion?: string; mode?: string; json: boolean },
     ) => {
       const fullPath = path.resolve(file);
       if (!fs.existsSync(fullPath)) {
@@ -289,6 +290,11 @@ program
       }
       if (!['html', 'pptx', 'both'].includes(opts.format)) {
         console.error(`Unsupported format "${opts.format}". Choose html, pptx, or both.`);
+        process.exitCode = 1;
+        return;
+      }
+      if (opts.mode && !['slides', 'editorial'].includes(opts.mode)) {
+        console.error(`Unsupported mode "${opts.mode}". Choose slides or editorial.`);
         process.exitCode = 1;
         return;
       }
@@ -324,6 +330,7 @@ program
       if (opts.format === 'html' || opts.format === 'both') {
         const html = renderHtmlDeck(raw as Parameters<typeof renderHtmlDeck>[0], {
           motionOverride: opts.motion,
+          modeOverride: opts.mode as PresentationMode | undefined,
           baseDir: path.dirname(fullPath),
         });
         const htmlPath = path.join(outDir, `${baseName}.html`);

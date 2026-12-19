@@ -105,6 +105,16 @@ export function renderStoryMediaLayer(ctx: HtmlSlideContext): {
   };
 }
 
+function safeHttpUrl(raw: string | undefined): string | null {
+  if (!raw) return null;
+  try {
+    const u = new URL(raw.trim());
+    return u.protocol === 'http:' || u.protocol === 'https:' ? u.href : null;
+  } catch {
+    return null;
+  }
+}
+
 export function registerNarrativeLayouts(registry: HtmlLayoutRegistry): void {
   registry.register('story', (ctx) => {
     const { slide, nextStagger } = ctx;
@@ -181,7 +191,11 @@ export function registerNarrativeLayouts(registry: HtmlLayoutRegistry): void {
       ${
         slide.cta
           ? `<div class="cta-wrap anim-item parallax-accent" style="${nextStagger()}">
-              <span class="cta-btn">${escapeHtml(slide.cta.label)}</span>
+              ${
+                safeHttpUrl(slide.cta.url)
+                  ? `<a class="cta-btn" href="${escapeHtml(safeHttpUrl(slide.cta.url)!)}" target="_blank" rel="noopener noreferrer">${escapeHtml(slide.cta.label)}</a>`
+                  : `<span class="cta-btn">${escapeHtml(slide.cta.label)}</span>`
+              }
               ${slide.cta.url ? `<div class="cta-url">${escapeHtml(slide.cta.url)}</div>` : ''}
               ${slide.cta.note ? `<div class="cta-note">${escapeHtml(slide.cta.note)}</div>` : ''}
             </div>`

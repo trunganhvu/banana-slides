@@ -1,6 +1,7 @@
 import {
   contrastRatio,
   pickOnColor,
+  resolveAdaptiveTextTokens,
   resolveDeckTheme,
   resolveSlideImage,
   stripInlineMarkers,
@@ -79,7 +80,7 @@ export function validateDeckSpec(
     if (slide.layout === 'hero' && (slide.bullets?.length ?? 0) > 4) {
       warnings.push(`${label}: hero layout has ${slide.bullets!.length} bullets; PPTX displays at most 4 hero pills.`);
     }
-    if (slide.layout === 'chart') {
+    if (slide.layout === 'chart' && !slide.views?.length) {
       if (!slide.chart) {
         warnings.push(`${label}: layout is "chart" but no chart specification was provided.`);
       } else {
@@ -127,7 +128,7 @@ export function validateDeckSpec(
         warnings.push(`${label}: has ${slide.comparison.length} comparison columns; PPTX displays at most 3 columns.`);
       }
     }
-    if (slide.layout === 'table') {
+    if (slide.layout === 'table' && !slide.views?.length) {
       if (!slide.table) {
         warnings.push(`${label}: layout is "table" but no table specification was provided.`);
       } else {
@@ -177,6 +178,26 @@ export function validateDeckSpec(
         `${label}: layout is "story" without an image; generate style-matched artwork via "banana-slides-cli visual-briefs <deck.json> --json" and set slide.image.src.`,
       );
     }
+    if (!slide.views?.length) {
+      if (slide.layout === 'glyph-hero' && !slide.glyphHero) {
+        warnings.push(`${label}: layout is "glyph-hero" without glyphHero specification.`);
+      }
+      if (slide.layout === 'chapter-grid' && (!slide.chapters || slide.chapters.length === 0)) {
+        warnings.push(`${label}: layout is "chapter-grid" without chapters array.`);
+      }
+      if (slide.layout === 'flow-stream' && !slide.flowStream) {
+        warnings.push(`${label}: layout is "flow-stream" without flowStream specification.`);
+      }
+      if (slide.layout === 'leaderboard' && (!slide.leaderboard || slide.leaderboard.items.length === 0)) {
+        warnings.push(`${label}: layout is "leaderboard" without leaderboard.items.`);
+      }
+      if (slide.layout === 'timeline-scrubber' && (!slide.timelineScrubber || slide.timelineScrubber.frames.length < 2)) {
+        warnings.push(`${label}: layout is "timeline-scrubber" without timelineScrubber (>= 2 frames).`);
+      }
+      if (slide.layout === 'scrollytelling' && (!slide.scrollytelling || slide.scrollytelling.steps.length < 2)) {
+        warnings.push(`${label}: layout is "scrollytelling" without scrollytelling.steps (>= 2 steps).`);
+      }
+    }
 
     if (slide.image?.src) {
       const resolved = resolveSlideImage(slide.image, options.baseDir, label);
@@ -195,6 +216,19 @@ export function validateDeckSpec(
     warnings.push(
       `All ${deck.slides.length} slides use the same layout ("${Array.from(layouts)[0]}"); vary layouts for stronger audience engagement.`,
     );
+  }
+  if (deck.presentationMode === 'editorial' && deck.slides.length >= 5) {
+    const hasPortal = deck.slides.some((s) => Boolean(s.portal));
+    const hasInteractive = deck.slides.some(
+      (s) =>
+        Boolean(s.views?.length) ||
+        ['leaderboard', 'timeline-scrubber', 'flow-stream', 'scrollytelling'].includes(s.layout),
+    );
+    if (!hasPortal && !hasInteractive) {
+      warnings.push(
+        'Editorial deck has no thematic portal overrides or interactive data views; consider adding portal sections or segmented views/leaderboards/scrubbers for pacing.',
+      );
+    }
   }
 
   const textBgContrast = contrastRatio(theme.text, theme.background);
@@ -239,6 +273,26 @@ export function validateDeckSpec(
     warnings.push(
       `WCAG contrast warning: computed button/pill foreground (${onPrimary}) vs primary (${theme.primary}) is ${onPrimaryContrast}:1 (< 4.5:1 AA minimum).`,
     );
+  }
+  const adaptive = resolveAdaptiveTextTokens(theme);
+  for (const [label, fg] of [
+    ['small primary text', adaptive.primaryText],
+    ['callout tone-ok', adaptive.toneOk],
+    ['callout tone-warn', adaptive.toneWarn],
+    ['callout tone-risk', adaptive.toneRisk],
+  ] as const) {
+    const bgCr = contrastRatio(fg, theme.background);
+    if (bgCr < 4.5) {
+      warnings.push(
+        `WCAG contrast warning: ${label} (${fg}) vs background (${theme.background}) is ${bgCr}:1 (< 4.5:1 AA minimum).`,
+      );
+    }
+    const sfCr = contrastRatio(fg, theme.surface);
+    if (sfCr < 4.5) {
+      warnings.push(
+        `WCAG contrast warning: ${label} (${fg}) vs surface (${theme.surface}) is ${sfCr}:1 (< 4.5:1 AA minimum).`,
+      );
+    }
   }
 
   return {

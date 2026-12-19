@@ -4,6 +4,7 @@ import {
   ENGINE_A_CLAY_HEX,
   resolveAccentHex,
   STUDIO_BACKDROPS,
+  STUDIO_SEMANTIC_ACCENTS_DARK,
   type StudioThemeMode,
 } from './color-lock.js';
 import {
@@ -156,6 +157,28 @@ export function render3dFallbackSvg(
  * Inlined into HTML5 decks ONLY when the deck contains at least one 3D diagram slide
  * (0 bytes overhead for regular non-3D decks).
  */
+function darkAccentFloatTable(): Record<string, [number, number, number]> {
+  const toFloats = (hex: string): [number, number, number] => {
+    const n = Number.parseInt(hex.slice(1), 16);
+    return [
+      Number((((n >> 16) & 0xff) / 255).toFixed(3)),
+      Number((((n >> 8) & 0xff) / 255).toFixed(3)),
+      Number(((n & 0xff) / 255).toFixed(3)),
+    ];
+  };
+  const d = STUDIO_SEMANTIC_ACCENTS_DARK;
+  return {
+    orange: toFloats(d.orange),
+    cobalt: toFloats(d.cobalt),
+    forest: toFloats(d.forest),
+    teal: toFloats(d.forest),
+    amber: toFloats(d.amber),
+    gold: toFloats(d.amber),
+    crimson: toFloats(d.crimson),
+    ember: toFloats(d.crimson),
+  };
+}
+
 export function buildWebgl3dRuntimeScript(): string {
   return `(function () {
   var stages = Array.from(document.querySelectorAll('.vz-3d-stage'));
@@ -177,6 +200,7 @@ export function buildWebgl3dRuntimeScript(): string {
     crimson: [0.863, 0.149, 0.149],
     ember: [0.863, 0.149, 0.149]
   };
+  var ACCENT_HEX_DARK = ${JSON.stringify(darkAccentFloatTable())};
   var BG_RGB = {
     light: [0.965, 0.961, 0.941],
     dark: [0.067, 0.075, 0.090]
@@ -593,6 +617,7 @@ export function buildWebgl3dRuntimeScript(): string {
     if (!prog || !eProg) { container.classList.add('is-fallback'); return; }
 
     var bg = BG_RGB[theme] || BG_RGB.light;
+    var accentTable = theme === 'dark' ? ACCENT_HEX_DARK : ACCENT_HEX;
     var camInit = scene.camera || {};
     var defAz = (camInit.azimuth != null ? camInit.azimuth : 42) * Math.PI / 180;
     var defEl = (camInit.elevation != null ? camInit.elevation : 24) * Math.PI / 180;
@@ -607,7 +632,7 @@ export function buildWebgl3dRuntimeScript(): string {
       explode: scene.explodeDefault || 0,
       tExplode: scene.explodeDefault || 0,
       focusIds: null,
-      focusAccent: ACCENT_HEX.orange,
+      focusAccent: accentTable.orange,
       time: 0
     };
 
@@ -620,7 +645,7 @@ export function buildWebgl3dRuntimeScript(): string {
       if (geo.edges.length > 0) {
         eb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, eb); gl.bufferData(gl.ARRAY_BUFFER, geo.edges, gl.STATIC_DRAW);
       }
-      var baseCol = part.accent ? (ACCENT_HEX[part.accent] || ACCENT_HEX.orange) : (CLAY_HEX[part.tone || 'clayLight'] || CLAY_HEX.clayLight);
+      var baseCol = part.accent ? (accentTable[part.accent] || accentTable.orange) : (CLAY_HEX[part.tone || 'clayLight'] || CLAY_HEX.clayLight);
       var isGraphite = part.tone === 'graphite';
       return {
         part: part,
@@ -675,11 +700,24 @@ export function buildWebgl3dRuntimeScript(): string {
       uCutaway: gl.getUniformLocation(eProg, 'uCutaway')
     };
 
+    var rafId = 0, lastT = 0;
+    // Layout size is cached and refreshed by ResizeObserver (no per-frame layout reads).
+    var cssW = canvas.clientWidth, cssH = canvas.clientHeight, sizeDirty = true;
+    var sizeObserver = typeof ResizeObserver === 'function'
+      ? new ResizeObserver(function (entries) {
+          var box = entries[entries.length - 1].contentRect;
+          cssW = box.width; cssH = box.height; sizeDirty = true; wake();
+        })
+      : null;
+    if (sizeObserver) sizeObserver.observe(canvas);
+
     function resizeCanvas() {
-      var rect = canvas.getBoundingClientRect();
+      if (!sizeObserver) { cssW = canvas.clientWidth; cssH = canvas.clientHeight; sizeDirty = true; }
+      if (!sizeDirty) return;
+      sizeDirty = false;
       var dpr = Math.min(2, window.devicePixelRatio || 1);
-      var w = Math.max(300, Math.round((rect.width || 800) * dpr));
-      var h = Math.max(180, Math.round((rect.height || 400) * dpr));
+      var w = Math.max(300, Math.round((cssW || 800) * dpr));
+      var h = Math.max(180, Math.round((cssH || 400) * dpr));
       if (canvas.width !== w || canvas.height !== h) {
         canvas.width = w; canvas.height = h;
       }
@@ -694,6 +732,9 @@ export function buildWebgl3dRuntimeScript(): string {
       state.dist += (state.tDist - state.dist) * lerp;
       state.explode += (state.tExplode - state.explode) * lerp;
       for (var t = 0; t < 3; t++) state.target[t] += (state.tTarget[t] - state.target[t]) * lerp;
+      state.residual = Math.abs(state.tAz - state.az) + Math.abs(state.tEl - state.el) + Math.abs(state.tDist - state.dist) +
+        Math.abs(state.tExplode - state.explode) + Math.abs(state.tTarget[0] - state.target[0]) +
+        Math.abs(state.tTarget[1] - state.target[1]) + Math.abs(state.tTarget[2] - state.target[2]);
       if (!prefersReduced) state.time += dt;
 
       gl.clearColor(bg[0], bg[1], bg[2], 1.0);
@@ -815,12 +856,14 @@ export function buildWebgl3dRuntimeScript(): string {
       lastX = e.clientX; lastY = e.clientY;
       state.tAz -= dx * 0.009;
       state.tEl = Math.max(-1.25, Math.min(1.25, state.tEl + dy * 0.008));
+      wake();
       e.stopPropagation();
     });
     window.addEventListener('pointerup', function () { dragging = false; });
     canvas.addEventListener('wheel', function (e) {
       e.preventDefault();
       state.tDist = Math.max(2.2, Math.min(16.0, state.tDist * (1 + Math.sign(e.deltaY) * 0.09)));
+      wake();
     }, { passive: false });
 
     // Toolbar actions
@@ -830,6 +873,7 @@ export function buildWebgl3dRuntimeScript(): string {
     function syncButtons() {
       if (btnCut) btnCut.classList.toggle('is-on', state.cutaway);
       if (btnExp) btnExp.classList.toggle('is-on', state.tExplode > 0.05);
+      wake();
     }
     if (btnCut) btnCut.addEventListener('click', function () { state.cutaway = !state.cutaway; syncButtons(); });
     if (btnExp) btnExp.addEventListener('click', function () { state.tExplode = state.tExplode > 0.05 ? 0 : 1; syncButtons(); });
@@ -856,7 +900,7 @@ export function buildWebgl3dRuntimeScript(): string {
           state.tExplode = scene.explodeDefault || 0;
         } else {
           state.focusIds = step.focusIds || null;
-          state.focusAccent = ACCENT_HEX[step.accent || 'orange'] || ACCENT_HEX.orange;
+          state.focusAccent = accentTable[step.accent || 'orange'] || accentTable.orange;
           if (step.camera) {
             if (step.camera.azimuth != null) state.tAz = step.camera.azimuth * Math.PI / 180;
             if (step.camera.elevation != null) state.tEl = step.camera.elevation * Math.PI / 180;
@@ -868,21 +912,30 @@ export function buildWebgl3dRuntimeScript(): string {
         }
         syncButtons();
         drawFrame(0.016);
+        wake();
       },
-      renderNow: function () { drawFrame(0.016); }
+      renderNow: function () { drawFrame(0.016); wake(); }
     };
 
-    var lastT = performance.now();
+    // On-demand rAF: runs only while the slide is active and the camera has not converged
+    // (or a part spins continuously); wake() restarts it after any interaction or resize.
+    var hasSpin = !prefersReduced && (scene.parts || []).some(function (p) { return p.spinAxis && p.spinSpeed; });
     function loop(now) {
-      var dt = Math.min(0.05, Math.max(0.001, (now - lastT) / 1000));
+      rafId = 0;
+      if (slideEl && !slideEl.classList.contains('is-active')) { lastT = 0; return; }
+      var dt = lastT ? Math.min(0.05, Math.max(0.001, (now - lastT) / 1000)) : 0.016;
       lastT = now;
-      if (!slideEl || slideEl.classList.contains('is-active')) {
-        drawFrame(dt);
-      }
-      requestAnimationFrame(loop);
+      drawFrame(dt);
+      if (hasSpin || state.residual > 0.001) rafId = requestAnimationFrame(loop);
+      else lastT = 0;
+    }
+    function wake() {
+      if (rafId) return;
+      if (slideEl && !slideEl.classList.contains('is-active')) return;
+      rafId = requestAnimationFrame(loop);
     }
     drawFrame(0.016);
-    requestAnimationFrame(loop);
+    wake();
   });
 })();`;
 }

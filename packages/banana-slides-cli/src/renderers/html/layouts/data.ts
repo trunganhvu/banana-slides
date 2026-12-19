@@ -24,9 +24,21 @@ function renderTableCell(cell: TableCellSpec | undefined): string {
   return `<td${cls ? ` class="${cls}"` : ''}>${content}</td>`;
 }
 
+export function renderTableMarkup(table: NonNullable<import('../../../types/deck.js').SlideSpec['table']>): string {
+  const colCount = table.headers.length;
+  const head = `<thead><tr>${table.headers.map((h) => `<th>${escapeHtml(h)}</th>`).join('')}</tr></thead>`;
+  const body = `<tbody>${table.rows
+    .map(
+      (r) =>
+        `<tr>${Array.from({ length: colCount }, (_, cIdx) => renderTableCell(r[cIdx])).join('')}</tr>`,
+    )
+    .join('')}</tbody>`;
+  return `<table class="data-table">${head}${body}</table>`;
+}
+
 export function registerDataLayouts(registry: HtmlLayoutRegistry): void {
   registry.register('chart', (ctx) => {
-    const { slide, theme, nextStagger } = ctx;
+    const { slide, theme, language, nextStagger } = ctx;
     const chartHtml = slide.chart
       ? renderChartSvg(slide.chart, {
           primary: theme.primary,
@@ -34,7 +46,7 @@ export function registerDataLayouts(registry: HtmlLayoutRegistry): void {
           text: theme.text,
           muted: theme.muted,
           surface: theme.surface,
-        })
+        }, language)
       : '';
     const hasBullets = Boolean(slide.bullets?.length);
     const bulletsHtml = hasBullets
@@ -47,20 +59,8 @@ export function registerDataLayouts(registry: HtmlLayoutRegistry): void {
 
   registry.register('table', (ctx) => {
     const { slide, nextStagger } = ctx;
-    const table = slide.table;
-    const colCount = table?.headers.length ?? 0;
-    const head = table
-      ? `<thead><tr>${table.headers.map((h) => `<th>${escapeHtml(h)}</th>`).join('')}</tr></thead>`
-      : '';
-    const body = table
-      ? `<tbody>${table.rows
-          .map(
-            (r) =>
-              `<tr>${Array.from({ length: colCount }, (_, cIdx) => renderTableCell(r[cIdx])).join('')}</tr>`,
-          )
-          .join('')}</tbody>`
-      : '';
-    return `${renderHeader(slide)}<div class="card table-wrap anim-item parallax-fg" style="${nextStagger()}"><table class="data-table">${head}${body}</table></div>`;
+    const inner = slide.table ? renderTableMarkup(slide.table) : '';
+    return `${renderHeader(slide)}<div class="card table-wrap anim-item parallax-fg" style="${nextStagger()}">${inner}</div>`;
   });
 
   registry.register('diagram', (ctx) => {

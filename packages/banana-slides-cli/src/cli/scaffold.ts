@@ -126,7 +126,7 @@ export function createStarterDeck(options: StarterDeckOptions = {}): DeckSpec {
             language === 'vi' ? 'Bổ sung 1 kỹ sư tích hợp toàn thời gian cho cụm `tax-gateway`.' : 'Assign one dedicated engineer to `tax-gateway` verification.',
           ],
           callout: {
-            heading: language === 'vi' ? 'Khuyến nghị trình duyệt' : 'Recommendation',
+            heading: language === 'vi' ? 'Khuyến nghị phê duyệt' : 'Recommendation',
             tone: 'warn',
             body: language === 'vi' ? 'Chốt phạm vi rút gọn trước 17:00 thứ Năm để đội QA chạy kiểm thử hồi quy.' : 'Lock trimmed scope by Thursday 5 PM to preserve full QA regression.',
           },

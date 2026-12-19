@@ -44,6 +44,52 @@ export function contrastRatio(hexA: string, hexB: string): number {
   return Number(((lighter + 0.05) / (darker + 0.05)).toFixed(2));
 }
 
+/**
+ * Mixes `fg` toward `towards` in 5% steps until it reaches `min` contrast on every background.
+ * Returns `fg` unchanged when any input is not a #RRGGBB color.
+ */
+export function ensureTextContrast(
+  fg: string,
+  backgrounds: string[],
+  towards: string,
+  min = 4.5,
+): string {
+  const a = parseHexRgb(fg);
+  const b = parseHexRgb(towards);
+  if (!a || !b || backgrounds.some((bg) => !parseHexRgb(bg))) return fg;
+  const toHex = (rgb: number[]) =>
+    `#${rgb.map((c) => Math.round(c).toString(16).padStart(2, '0')).join('')}`.toUpperCase();
+  for (let step = 0; step <= 20; step += 1) {
+    const t = step / 20;
+    const candidate = toHex(a.map((c, i) => c + (b[i]! - c) * t));
+    if (backgrounds.every((bg) => contrastRatio(candidate, bg) >= min)) return candidate;
+  }
+  return toHex(b);
+}
+
+/**
+ * Resolves accessible small-text overrides for `--primary-text` and semantic callout tones
+ * (`--tone-ok`, `--tone-warn`, `--tone-risk`) so they stay >= 4.5:1 on both bg and surface.
+ */
+export function resolveAdaptiveTextTokens(theme: {
+  background: string;
+  surface: string;
+  primary: string;
+  text: string;
+  isDark: boolean;
+}): { primaryText: string; toneOk: string; toneWarn: string; toneRisk: string } {
+  const bgs = [theme.background, theme.surface];
+  const base = theme.isDark
+    ? { ok: '#4ade80', warn: '#facc15', risk: '#f87171' }
+    : { ok: '#166534', warn: '#9a3412', risk: '#b91c1c' };
+  return {
+    primaryText: ensureTextContrast(theme.primary, bgs, theme.text, 4.5),
+    toneOk: ensureTextContrast(base.ok, bgs, theme.text, 4.5),
+    toneWarn: ensureTextContrast(base.warn, bgs, theme.text, 4.5),
+    toneRisk: ensureTextContrast(base.risk, bgs, theme.text, 4.5),
+  };
+}
+
 export function isDarkColor(hex: string, threshold = 0.28): boolean {
   return relativeLuminance(hex) < threshold;
 }
@@ -94,7 +140,7 @@ export function dedupeChartPalette(
   seedColors: string[],
   fallbacks: string[] = CHART_BACKUP_POOL,
   targetCount = 6,
-  minDistance = 88,
+  minDistance = 115,
 ): string[] {
   const result: string[] = [];
   const pushIfDistinct = (rawHex: string, threshold: number) => {

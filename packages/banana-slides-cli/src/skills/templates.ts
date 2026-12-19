@@ -43,7 +43,7 @@ function buildCompactCatalogJson(): string {
   return JSON.stringify(
     {
       package: 'banana-slides-cli',
-      version: '1.3.0',
+      version: '1.4.0',
       datasetsCount: listDatasets().length,
       motionPresetsCount: presets.length,
       supportedLayouts: [
@@ -63,6 +63,12 @@ function buildCompactCatalogJson(): string {
         'table',
         'diagram',
         'cta',
+        'glyph-hero',
+        'chapter-grid',
+        'flow-stream',
+        'leaderboard',
+        'timeline-scrubber',
+        'scrollytelling',
       ],
       humanCraftFeatures: {
         microRichText: ['**bold**', '`code`'],
@@ -94,6 +100,24 @@ function buildCompactCatalogJson(): string {
         ],
         diagramModes: ['auto', 'tactile', 'isometric', '3d'],
       },
+      editorialEngine: {
+        presentationModes: ['slides', 'editorial'],
+        cliFlag: 'npx banana-slides-cli build deck.json --mode editorial --format html',
+        portalPresets: [
+          'dot-matrix-navy',
+          'pitch-horizon',
+          'starfield-cosmos',
+          'sunset-gradient',
+          'obsidian-grid',
+          'custom',
+        ],
+        creativeDirectorGrammar: {
+          spine: 'Clean Swiss paper / carbon telemetry spine with 1px rules, Grotesk + Mono typography, Light/Dark live toggle, branch-tree Contents drawer, and circular scroll progress ring.',
+          portalRhythm: 'Override 20-30% of key slides with slide.portal (including horizonBlend: true) to break rhythm into full-bleed thematic worlds.',
+          generativeHeroMotif: 'Use layout: "glyph-hero" with domain-specific tokens[] (IPs, tickers, API routes, gene IDs) to render data-as-artwork.',
+          interactiveHooks: 'Use views[] for segmented pill tabs, scrollytelling (sticky 62% stage + 38% narrative with 1lh fold), leaderboard (with sparkline + detail), flow-stream (animated Bezier counters with offscreen auto-pause), timeline-scrubber (stacked frame scrubber), pointer-type-aware interactive SVG charts, PNG export (canvas.toBlob), View Transitions portal-inheriting expand lightbox, and methodology (i) popovers.',
+        },
+      },
       motionPresets: presets,
     },
     null,
@@ -118,9 +142,10 @@ export function generatePlatformFiles(platform: SkillPlatform): ExportedFile[] {
   const motionTable = buildMotionSummaryTable();
   const presetCount = listMotionPresets().length;
 
-  const humanCraftGuide = `## Editorial Craft & Real-Time Motion Features (v1.3.0)
+  const humanCraftGuide = `## Editorial Craft & Real-Time Motion Features (v1.4.0)
 - **Write Like a Human Author:** State takeaways in headlines, keep bullets crisp, highlight key terms with \`**bold**\` and \`code\`, use \`bulletStyle: "clean"\` for executive/MBA decks (avoids uniform card boxes), and mark table status with \`{ "text": "Delayed", "tone": "warn" | "ok" | "risk" }\`.
-- **16 Layouts:** Includes \`hero-metric\` (oversized anchor metric + narrative) and \`callout\` (content + editorial takeaway box) alongside \`hero\`, \`section\`, \`story\`, \`diagram\`, \`metrics\`, \`cards\`, \`two-column\`, \`timeline\`, \`comparison\`, \`quote\`, \`chart\`, \`table\`, \`bullets\`, \`cta\`.
+- **16+6 Layouts:** Standard \`slides\` layouts (\`hero\`, \`section\`, \`story\`, \`diagram\`, \`hero-metric\`, \`callout\`, \`metrics\`, \`cards\`, \`two-column\`, \`timeline\`, \`comparison\`, \`quote\`, \`chart\`, \`table\`, \`bullets\`, \`cta\`) plus **6 Editorial Generative Layouts** (\`glyph-hero\`, \`chapter-grid\`, \`flow-stream\`, \`leaderboard\`, \`timeline-scrubber\`, \`scrollytelling\`).
+- **Editorial Telemetry Mode (\`presentationMode: "editorial"\` / \`--mode editorial\`):** Renders an interactive scrollytelling web report with Houdini \`@property\` smooth Light/Dark transitions (\`localStorage\` + Zero-FOUC), \`text-wrap: balance/pretty\`, sticky header synced to dark portals, branch-tree \`Contents\` drawer (\`inert\` + \`preventScroll\`), \`views[]\` segmented pill tabs, pointer-type-aware SVG chart crosshair/tooltips, \`methodology\` \`(i)\` popovers, offline PNG export (\`canvas.toBlob\`), portal-inheriting View Transitions expand lightbox (\`?expand=\` deep link), offscreen auto-pausing flow streams, collision-aware Back-to-Top progress ring, and per-slide \`portal\` overrides (\`dot-matrix-navy\`, \`pitch-horizon\`, \`starfield-cosmos\`, \`sunset-gradient\`, \`obsidian-grid\`, \`custom\` + \`horizonBlend\`). Vary spine, portal colors, glyph tokens, and interactive hooks per domain instead of copying one template!
 - **FLIP Morphing & Spatial Camera:** Set matching \`morphId\` on consecutive slides/elements for Magic-Move FLIP transitions (\`!!morphId\` in PPTX), and add \`camera2d: { x, y, scale }\` in \`diagram.steps[]\` for smooth SVG pan/zoom.
 - **Zero-Install OS Fonts:** Presets use pre-installed cross-OS fonts (\`Segoe UI\`, \`Georgia\`, \`Cambria\`, \`Consolas\`) so decks render cleanly offline without missing-font kerning issues.`;
 

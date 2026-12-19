@@ -1,5 +1,6 @@
 import type { RenderedTheme } from '../../core/index.js';
 import type { DeckSpec } from '../../types/deck.js';
+import { resolveAdaptiveTextTokens } from '../../core/color.js';
 import { escapeHtml } from './chart-svg.js';
 import { sanitizeCssValue } from './motion-css.js';
 
@@ -18,11 +19,16 @@ export function buildDeckCss(opts: HtmlStyleOptions): string {
   const { deck, theme, motionCss, has3dDiagram } = opts;
   const safeHeadingFont = sanitizeCssValue(theme.headingFont, 'system-ui, sans-serif');
   const safeBodyFont = sanitizeCssValue(theme.bodyFont, 'system-ui, sans-serif');
+  const { primaryText, toneOk, toneWarn, toneRisk } = resolveAdaptiveTextTokens(theme);
 
   return `    :root {
       --bg: ${escapeHtml(theme.background)};
       --surface: ${escapeHtml(theme.surface)};
       --primary: ${escapeHtml(theme.primary)};
+      --primary-text: ${escapeHtml(primaryText)};
+      --tone-ok: ${toneOk};
+      --tone-warn: ${toneWarn};
+      --tone-risk: ${toneRisk};
       --accent: ${escapeHtml(theme.accent)};
       --text: ${escapeHtml(theme.text)};
       --muted: ${escapeHtml(theme.muted)};
@@ -77,7 +83,18 @@ export function buildDeckCss(opts: HtmlStyleOptions): string {
       --text: #faf5ea;
       --muted: rgba(244, 236, 221, 0.92);
       --accent: #f4b68c;
+      --surface: rgba(14, 17, 24, 0.78);
+      --primary: #7dd3fc;
+      --primary-text: #7dd3fc;
+      --tone-ok: #4ade80;
+      --tone-warn: #facc15;
+      --tone-risk: #f87171;
       color: #faf5ea;
+    }
+    .slide.has-dark-backdrop:not([data-layout="story"]) .card,
+    .slide.has-dark-backdrop:not([data-layout="story"]) .pill {
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
     }
 
     .parallax-orb {
@@ -146,18 +163,21 @@ export function buildDeckCss(opts: HtmlStyleOptions): string {
       font-weight: 800;
       line-height: 1.12;
       letter-spacing: -0.02em;
+      text-wrap: balance;
     }
 
     .hero-title { font-size: clamp(32px, 4.8vw, 60px); }
     .slide-title { font-size: clamp(24px, 3vw, 40px); }
-    .hero-subtitle { font-size: clamp(16px, 1.8vw, 22px); color: var(--muted); max-width: 780px; line-height: 1.45; }
-    .slide-subtitle { font-size: clamp(14px, 1.35vw, 18px); color: var(--muted); margin-top: 5px; line-height: 1.4; }
+    .hero-subtitle { font-size: clamp(16px, 1.8vw, 22px); color: var(--muted); max-width: 780px; line-height: 1.45; text-wrap: pretty; }
+    .slide-subtitle { font-size: clamp(14px, 1.35vw, 18px); color: var(--muted); margin-top: 5px; line-height: 1.4; text-wrap: pretty; }
 
     .inline-code {
       font-family: Consolas, "Cascadia Mono", ui-monospace, monospace;
       font-size: 0.9em;
       padding: 1px 6px;
       border-radius: 5px;
+      -webkit-box-decoration-break: clone;
+      box-decoration-break: clone;
       background: color-mix(in srgb, var(--primary) 13%, var(--surface));
       border: 1px solid color-mix(in srgb, var(--muted) 24%, transparent);
     }
@@ -193,12 +213,14 @@ export function buildDeckCss(opts: HtmlStyleOptions): string {
       font-size: clamp(30px, 4.2vw, 54px);
       line-height: 1.14;
       letter-spacing: -0.02em;
+      text-wrap: balance;
     }
     .section-subtitle {
       font-size: clamp(16px, 1.7vw, 22px);
       color: var(--muted);
       line-height: 1.45;
       max-width: 760px;
+      text-wrap: pretty;
     }
 
     .hero-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 8px; }
@@ -301,7 +323,7 @@ export function buildDeckCss(opts: HtmlStyleOptions): string {
       padding: 2px 7px;
       border-radius: 6px;
       background: color-mix(in srgb, var(--primary) 16%, transparent);
-      color: var(--primary);
+      color: var(--primary-text);
       font-family: Consolas, ui-monospace, monospace;
       font-size: 12px;
       font-weight: 800;
@@ -371,13 +393,13 @@ export function buildDeckCss(opts: HtmlStyleOptions): string {
       flex-direction: column;
       gap: 10px;
     }
-    .callout-box.tone-ok { border-left-color: #15803d; }
-    .callout-box.tone-warn { border-left-color: #b45309; }
-    .callout-box.tone-risk { border-left-color: #dc2626; }
-    .callout-heading { font-family: var(--font-heading); font-size: 16px; font-weight: 800; color: var(--primary); text-transform: uppercase; letter-spacing: 0.06em; }
-    .callout-box.tone-ok .callout-heading { color: #15803d; }
-    .callout-box.tone-warn .callout-heading { color: #b45309; }
-    .callout-box.tone-risk .callout-heading { color: #dc2626; }
+    .callout-box.tone-ok { border-left-color: var(--tone-ok); }
+    .callout-box.tone-warn { border-left-color: var(--tone-warn); }
+    .callout-box.tone-risk { border-left-color: var(--tone-risk); }
+    .callout-heading { font-family: var(--font-heading); font-size: 16px; font-weight: 800; color: var(--primary-text); text-transform: uppercase; letter-spacing: 0.06em; }
+    .callout-box.tone-ok .callout-heading { color: var(--tone-ok); }
+    .callout-box.tone-warn .callout-heading { color: var(--tone-warn); }
+    .callout-box.tone-risk .callout-heading { color: var(--tone-risk); }
     .callout-body { font-size: 16px; line-height: 1.5; color: var(--text); }
     .callout-points { list-style: disc; padding-left: 18px; display: grid; gap: 6px; font-size: 14.5px; color: var(--muted); }
 
@@ -394,10 +416,10 @@ export function buildDeckCss(opts: HtmlStyleOptions): string {
     .chart-legend-item i { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
 
     /* Tables & Semantic Status Pills */
-    .table-wrap { overflow: auto; flex: 1; min-height: 0; }
+    .table-wrap { overflow: auto; min-height: 0; }
     .data-table { width: 100%; border-collapse: collapse; font-size: clamp(14px, 1.3vw, 16px); }
     .data-table th, .data-table td { text-align: left; padding: 10px 14px; border-bottom: 1px solid color-mix(in srgb, var(--muted) 22%, transparent); }
-    .data-table th { color: var(--primary); font-weight: 700; }
+    .data-table th { color: var(--primary-text); font-weight: 700; }
     .data-table td.cell-bold { font-weight: 700; }
     .data-table td.cell-tone-muted { color: var(--muted); }
     .status-pill {
@@ -502,7 +524,9 @@ export function buildDeckCss(opts: HtmlStyleOptions): string {
       font-weight: 800;
       font-size: 18px;
       box-shadow: var(--card-shadow);
+      text-decoration: none;
     }
+    a.cta-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
     .cta-url { font-family: Consolas, ui-monospace, monospace; font-size: 15px; color: var(--accent); }
     .cta-note { font-size: 14px; color: var(--muted); }
 
@@ -540,8 +564,10 @@ export function buildDeckCss(opts: HtmlStyleOptions): string {
     }
     .slide[data-layout="story"] .slide-inner {
       z-index: 4;
-      justify-content: flex-end;
       padding-bottom: 10px;
+    }
+    .slide[data-layout="story"][data-has-story-backdrop="true"] .slide-inner {
+      justify-content: flex-end;
     }
     .slide[data-layout="story"][data-has-story-backdrop="true"] .slide-footer {
       z-index: 4;
@@ -579,8 +605,8 @@ export function buildDeckCss(opts: HtmlStyleOptions): string {
       text-transform: uppercase;
       backdrop-filter: blur(6px);
     }
-    .story-title { font-family: var(--font-heading); font-weight: 800; font-size: clamp(28px, 3.8vw, 50px); line-height: 1.12; letter-spacing: -0.02em; color: var(--text); }
-    .story-subtitle { font-size: clamp(15px, 1.55vw, 20px); line-height: 1.48; color: var(--muted); max-width: 820px; }
+    .story-title { font-family: var(--font-heading); font-weight: 800; font-size: clamp(28px, 3.8vw, 50px); line-height: 1.12; letter-spacing: -0.02em; color: var(--text); text-wrap: balance; }
+    .story-subtitle { font-size: clamp(15px, 1.55vw, 20px); line-height: 1.48; color: var(--muted); max-width: 820px; text-wrap: pretty; }
     .story-quote { font-family: var(--font-heading); font-style: italic; font-size: clamp(16px, 1.6vw, 21px); color: var(--text); border-left: 3px solid var(--primary); padding-left: 14px; }
     .story-quote span { font-family: var(--font-body); font-style: normal; font-size: 14px; color: var(--muted); }
 
@@ -663,13 +689,33 @@ export function buildDeckCss(opts: HtmlStyleOptions): string {
       font-weight: 600;
     }
     .hud-bar button:hover { background: rgba(255, 255, 255, 0.26); }
+    .hud-bar button:focus-visible,
+    .overview-item:focus-visible,
+    .overview-modal button:focus-visible {
+      outline: 2px solid #7dd3fc;
+      outline-offset: 2px;
+    }
     .hud-badge { opacity: 0.88; padding: 0 6px; }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+      border: 0;
+    }
 
     .notes-drawer {
       position: fixed;
       left: 18px;
       bottom: 14px;
       max-width: min(520px, 78vw);
+      max-height: min(42vh, 320px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
       z-index: 40;
       background: rgba(10, 14, 24, 0.92);
       color: #f8fafc;
@@ -741,6 +787,10 @@ export function buildDeckCss(opts: HtmlStyleOptions): string {
         opacity: 1 !important;
         visibility: visible !important;
         transform: none !important;
+        clip-path: none !important;
+        filter: none !important;
+        transition: none !important;
+        animation: none !important;
         width: 100% !important;
         height: calc(100vh - 1px) !important;
         overflow: hidden !important;
