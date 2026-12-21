@@ -56,6 +56,7 @@ const viSidebar: DefaultTheme.SidebarItem[] = [
     items: [
       { text: 'Banana Slides', link: '/vi/' },
       { text: 'Bắt đầu nhanh', link: '/vi/quickstart' },
+      { text: 'So sánh với Gamma AI, Canva & Tome', link: '/vi/comparison' },
       { text: 'Triển khai Cloud (Cloudflare + Supabase)', link: '/vi/deployment' },
       { text: 'Cấu hình', link: '/vi/configuration' },
       { text: 'Ứng dụng Desktop', link: '/vi/features/desktop' },
@@ -194,6 +195,7 @@ export default defineConfig({
       themeConfig: {
         nav: [
           { text: 'Bắt đầu nhanh', link: '/vi/quickstart' },
+          { text: 'So sánh', link: '/vi/comparison' },
           { text: 'Triển khai Cloud', link: '/vi/deployment' },
           { text: 'npm CLI & Skills', link: '/vi/npm-cli' },
           { text: 'CLI', link: '/vi/cli' },

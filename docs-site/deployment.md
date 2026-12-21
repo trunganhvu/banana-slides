@@ -64,7 +64,7 @@ npx wrangler deploy
 ```
 
 ::: info Note
-`cloudflare-backend/package.json` pins `wrangler@4.85.0` so it works on Node.js 20.18+. If your machine runs Node.js 22.12+, you may use newer Wrangler 4 releases.
+`cloudflare-backend/package.json` pins `wrangler` (version `4.85.0`) so it works on Node.js 20.18+. If your machine runs Node.js 22.12+, you may use newer Wrangler 4 releases.
 :::
 
 Upload runtime secrets to the Worker (pass the variable **name** in the command, and paste the **value** at the prompt):

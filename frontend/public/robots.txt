@@ -8,6 +8,7 @@ Disallow: /admin
 Disallow: /project/
 Disallow: /settings
 Disallow: /history
+Disallow: /cdn-cgi/
 
 User-agent: Mediapartners-Google
 Allow: /
@@ -22,6 +23,7 @@ Disallow: /admin
 Disallow: /project/
 Disallow: /settings
 Disallow: /history
+Disallow: /cdn-cgi/
 
 # AI Search & Generative Answer Engines (GEO)
 User-agent: OAI-SearchBot
@@ -31,6 +33,7 @@ Disallow: /admin
 Disallow: /project/
 Disallow: /settings
 Disallow: /history
+Disallow: /cdn-cgi/
 
 User-agent: ChatGPT-User
 Allow: /
@@ -39,6 +42,7 @@ Disallow: /admin
 Disallow: /project/
 Disallow: /settings
 Disallow: /history
+Disallow: /cdn-cgi/
 
 User-agent: GPTBot
 Allow: /
@@ -47,6 +51,7 @@ Disallow: /admin
 Disallow: /project/
 Disallow: /settings
 Disallow: /history
+Disallow: /cdn-cgi/
 
 User-agent: PerplexityBot
 Allow: /
@@ -55,6 +60,7 @@ Disallow: /admin
 Disallow: /project/
 Disallow: /settings
 Disallow: /history
+Disallow: /cdn-cgi/
 
 User-agent: ClaudeBot
 Allow: /
@@ -63,6 +69,7 @@ Disallow: /admin
 Disallow: /project/
 Disallow: /settings
 Disallow: /history
+Disallow: /cdn-cgi/
 
 User-agent: Claude-Web
 Allow: /
@@ -71,6 +78,7 @@ Disallow: /admin
 Disallow: /project/
 Disallow: /settings
 Disallow: /history
+Disallow: /cdn-cgi/
 
 User-agent: Google-Extended
 Allow: /
@@ -79,6 +87,7 @@ Disallow: /admin
 Disallow: /project/
 Disallow: /settings
 Disallow: /history
+Disallow: /cdn-cgi/
 
 User-agent: Applebot-Extended
 Allow: /
@@ -87,6 +96,7 @@ Disallow: /admin
 Disallow: /project/
 Disallow: /settings
 Disallow: /history
+Disallow: /cdn-cgi/
 
 User-agent: Meta-ExternalAgent
 Allow: /
@@ -95,6 +105,7 @@ Disallow: /admin
 Disallow: /project/
 Disallow: /settings
 Disallow: /history
+Disallow: /cdn-cgi/
 
 User-agent: *
 Allow: /
@@ -103,5 +114,6 @@ Disallow: /admin
 Disallow: /project/
 Disallow: /settings
 Disallow: /history
+Disallow: /cdn-cgi/
 
 Sitemap: https://bananaslides.app/sitemap.xml

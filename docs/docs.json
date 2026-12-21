@@ -76,6 +76,7 @@
             "pages": [
               "vi/index",
               "vi/quickstart",
+              "vi/comparison",
               "vi/deployment",
               "vi/configuration",
               "vi/features/desktop"

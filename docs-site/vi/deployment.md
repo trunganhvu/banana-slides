@@ -64,7 +64,7 @@ npx wrangler deploy
 ```
 
 ::: info Ghi chú
-Tệp `cloudflare-backend/package.json` ghim `wrangler@4.85.0` để tương thích với Node.js `v20.18+`. Nếu máy sử dụng Node.js `>= 22.12`, bạn có thể nâng cấp Wrangler lên phiên bản mới hơn.
+Tệp `cloudflare-backend/package.json` ghim `wrangler` (phiên bản `4.85.0`) để tương thích với Node.js `v20.18+`. Nếu máy sử dụng Node.js `>= 22.12`, bạn có thể nâng cấp Wrangler lên phiên bản mới hơn.
 :::
 
 Nạp lần lượt các biến bí mật lên Worker (truyền **tên biến** ở dòng lệnh, dán **giá trị** khi được hỏi):

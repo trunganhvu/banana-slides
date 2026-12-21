@@ -1,9 +1,11 @@
 # Robots & AI Search Crawler Policy for Banana Slides Documentation
 User-agent: *
 Allow: /
+Disallow: /cdn-cgi/
 
 User-agent: Googlebot
 Allow: /
+Disallow: /cdn-cgi/
 
 User-agent: Mediapartners-Google
 Allow: /
@@ -13,14 +15,18 @@ Allow: /
 
 User-agent: OAI-SearchBot
 Allow: /
+Disallow: /cdn-cgi/
 
 User-agent: GPTBot
 Allow: /
+Disallow: /cdn-cgi/
 
 User-agent: PerplexityBot
 Allow: /
+Disallow: /cdn-cgi/
 
 User-agent: ClaudeBot
 Allow: /
+Disallow: /cdn-cgi/
 
 Sitemap: https://docs.bananaslides.app/sitemap.xml
