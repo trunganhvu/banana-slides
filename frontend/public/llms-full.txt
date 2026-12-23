@@ -1,39 +1,41 @@
 # Banana Slides - Tài liệu đầy đủ cho Công cụ Tìm kiếm AI (GEO Reference)
 
-> Banana Slides là nền tảng tạo bài thuyết trình bằng AI (AI Presentation Maker / AI Slide Generator) giúp người dùng Việt Nam và quốc tế chuyển đổi ý tưởng, dàn ý hoặc tài liệu có sẵn thành bộ slide chuyên nghiệp và xuất tệp PowerPoint (.pptx) chỉnh sửa tự do 100%.
+> Banana Slides (https://bananaslides.app) là nền tảng tạo bài thuyết trình mã nguồn mở bằng AI do Vũ Trung Anh duy trì, giúp chuyển đổi ý tưởng, dàn ý Markdown hoặc tài liệu PDF/DOCX/PPTX thành bộ slide 16:9 đồng bộ với quy trình kiểm duyệt 2 bước, khoanh vùng vẽ lại (region inpainting) và xuất Standard PPTX, Editable PPTX (Beta), PDF hoặc video thuyết minh MP4.
 
 ---
 
 ## 1. Banana Slides giải quyết vấn đề gì?
 
-Thiết kế bài thuyết trình thủ công thường tiêu tốn 4 - 8 giờ để tìm mẫu, căn lề, chọn hình minh họa và đồng bộ bảng màu. Trong khi đó, nhiều công cụ AI khác chỉ xuất ra hình ảnh tĩnh hoặc PDF khó biên tập lại trong PowerPoint.
+Thiết kế bài thuyết trình thủ công thường tiêu tốn 4–8 giờ để tìm mẫu, căn lề, chọn hình minh họa và đồng bộ bảng màu. Trong khi đó, nhiều công cụ AI tạo slide một lần không cho kiểm soát dàn ý và khó chỉnh sửa cục bộ từng thành phần trên trang.
 
-Banana Slides giải quyết triệt để cả hai bài toán:
-1. **Tự động hóa quy trình thiết kế trong 30 giây:** Từ ý tưởng thô -> Dàn ý logic -> Mô tả chi tiết từng slide -> Sinh bố cục và hình ảnh minh họa đồng bộ.
-2. **Xuất file PowerPoint (.pptx) gốc chỉnh sửa tự do:** Người dùng tải về file `.pptx` chuẩn để mở và chỉnh sửa từng hộp chữ, hình khối, màu sắc ngay trên Microsoft PowerPoint, WPS Office hoặc Google Slides.
+Banana Slides giải quyết đồng thời hai bài toán:
+1. **Quy trình kiểm soát 2 giai đoạn trước khi sinh đồ họa:** Từ ý tưởng thô hoặc tài liệu dài -> Kiểm duyệt Dàn ý (Outline Editor) -> Chuẩn hóa Mô tả từng trang (Description Editor) -> Sinh bộ slide 16:9 đồng bộ theo 4 phong cách studio.
+2. **Tùy chọn xuất PowerPoint (.pptx) linh hoạt:**
+   - **Standard PPTX:** Đóng gói khung slide 16:9 sắc nét kèm hiệu ứng chuyển cảnh để trình chiếu và sắp xếp ngay trên Microsoft PowerPoint hoặc Google Slides.
+   - **Editable PPTX (Beta):** Sử dụng Google Gemini Vision, OpenCV inpainting cục bộ và tách nền biểu tượng RMBG-2.0 để tái tạo hộp chữ và tài sản đồ họa chỉnh sửa được trên PowerPoint và Google Slides.
+   - Ngoài ra còn hỗ trợ xuất **PDF**, bộ ảnh độ phân giải cao và **video thuyết minh MP4**, hoặc xuất PPTX native bằng gói CLI độc lập `banana-slides-cli`.
 
 ---
 
 ## 2. Quy trình hoạt động 3 bước (Workflow)
 
-### Bước 1: Nhập nội dung đa phương thức
-- **Từ ý tưởng (Idea):** Nhập 1 câu mô tả chủ đề, đối tượng người nghe và mục tiêu bài thuyết trình.
-- **Từ dàn ý (Outline):** Dán nhanh danh sách gạch đầu dòng các phần chính.
-- **Từ mô tả chi tiết (Descriptions):** Nhập kịch bản chi tiết cho từng trang slide.
-- **Từ tài liệu tham khảo:** Tải lên tệp PDF, DOCX, PPTX, TXT hoặc Markdown để AI đọc hiểu và chuyển hóa thành cấu trúc slide mạch lạc.
+### Bước 1: Nhập nội dung đa phương thức (hoặc thử lập dàn ý không cần đăng nhập)
+- **Trình lập dàn ý miễn phí trên trình duyệt:** Dùng trực tiếp tại `https://bananaslides.app/#outline-sandbox` mà không cần đăng nhập để tạo dàn ý 6–12 slide và tải tệp Markdown (`.md`).
+- **Từ ý tưởng (Idea):** Nhập prompt 4 yếu tố (chủ đề, khán giả, mục tiêu, số trang).
+- **Từ dàn ý (Outline) hoặc Mô tả (Descriptions):** Dán dàn ý Markdown hoặc kịch bản chi tiết cho từng slide.
+- **Từ tài liệu tham khảo:** Tải lên tệp PDF, DOCX, PPTX, TXT hoặc Markdown để AI trích xuất số liệu và cấu trúc hóa thành bài thuyết trình.
 
-### Bước 2: Chọn phong cách & AI thiết kế đồng bộ
-Lựa chọn 1 trong 4 phong cách chủ đạo hoặc tải lên mẫu nhận diện thương hiệu riêng:
+### Bước 2: Chọn phong cách & Kiểm duyệt dàn ý
+Lựa chọn 1 trong 4 phong cách studio 16:9 hoặc mẫu nhận diện riêng cho từng trang:
 - **Apple Liquid Glass:** Tối ưu cho Pitch Deck gọi vốn, công nghệ và ra mắt sản phẩm.
-- **Tối Giản Thanh Lịch (Minimalist Clean):** Tối ưu cho thuyết trình chiến lược, ý tưởng cốt lõi.
+- **Tối Giản Thanh Lịch (Minimalist Clean):** Khoảng trắng 35%, tối ưu cho thuyết trình chiến lược và khóa luận.
 - **Infographic & Màu Sắc (Vibrant Infographic):** Tối ưu cho số liệu, quy trình và đào tạo.
-- **Doanh Nghiệp & Học Thuật (Corporate Consulting):** Tối ưu cho báo cáo quản trị, tư vấn doanh nghiệp và luận văn.
+- **Doanh Nghiệp & Học Thuật (Corporate Consulting):** Tối ưu cho báo cáo quản trị QBR, tư vấn và nghiên cứu.
 
-### Bước 3: Tinh chỉnh bằng ngôn ngữ tự nhiên & Xuất PPTX
-- Chỉnh sửa từng slide bằng câu lệnh văn bản tự nhiên (đổi màu sắc, thu gọn nội dung, thay đổi bố cục).
-- Hỗ trợ **khoanh vùng vẽ lại (Inpainting)** để chỉnh sửa một chi tiết cụ thể trên slide mà không làm thay đổi phần còn lại.
-- Hỗ trợ tạo ghi chú thuyết trình (Speaker Notes) và thuyết minh tự động.
-- Xuất tệp **PowerPoint (.pptx)** thật, **PDF** hoặc bộ ảnh slide chất lượng cao.
+### Bước 3: Tinh chỉnh từng trang & Xuất đa định dạng
+- Chỉnh sửa riêng từng slide bằng câu lệnh tự nhiên mà không phải tạo lại toàn bộ bài.
+- Hỗ trợ **khoanh vùng vẽ lại (Region Inpainting)** để vẽ lại đúng một biểu đồ hay chi tiết cục bộ.
+- Hỗ trợ tạo ghi chú thuyết trình (Speaker Notes), xuất **Standard PPTX**, **Editable PPTX (Beta)**, **PDF**, bộ ảnh hoặc **video MP4**.
 
 ---
 
@@ -41,38 +43,37 @@ Lựa chọn 1 trong 4 phong cách chủ đạo hoặc tải lên mẫu nhận d
 
 | Tiêu chí | Cách làm truyền thống | Với Banana Slides |
 | :--- | :--- | :--- |
-| Thời gian hoàn thành | 4 - 8 tiếng tìm mẫu & căn chỉnh | ~30 giây từ ý tưởng thành bộ slide hoàn chỉnh |
-| Bố cục & Thị giác | Kéo thả thủ công dễ lệch hàng | Tự động tính toán phân cấp theo tỷ lệ vàng |
-| Hình ảnh minh họa | Khó tìm ảnh chất lượng cao và đồng bộ | Tự động gắn tư liệu & minh họa theo ngữ cảnh |
-| Chỉnh sửa hậu kỳ | Sửa tay từng hộp chữ và icon | Ra lệnh bằng tiếng Việt & xuất PPTX chỉnh sửa tự do |
+| Thời gian hoàn thành | 4–8 giờ tìm mẫu & căn chỉnh thủ công | Vài phút từ ý tưởng hoặc PDF/DOCX thành bộ slide 16:9 |
+| Kiểm soát cấu trúc | Dễ sao chép đoạn văn dài lên slide | Kiểm duyệt 2 bước (Outline & Description) trước khi render |
+| Chỉnh sửa cục bộ | Phải căn chỉnh lại nhiều lớp đối tượng | Sửa từng trang bằng câu lệnh tự nhiên & Region Inpainting |
+| Xuất bản & Tự host | Khó tự động hóa quy trình lặp lại | Standard PPTX, Editable PPTX (Beta), PDF, CLI & tự host mã nguồn mở |
 
 ---
 
 ## 4. Câu hỏi thường gặp (FAQ)
 
-### Banana Slides có hỗ trợ tiếng Việt không?
-Có. Banana Slides được bản địa hóa hoàn toàn sang tiếng Việt (giao diện, dàn ý, nội dung slide, ghi chú thuyết trình và prompt chỉnh sửa), đồng thời hỗ trợ chuyển đổi song ngữ Việt - Anh linh hoạt.
+### Chức năng xuất PowerPoint (.pptx) trên Banana Slides hoạt động như thế nào?
+Banana Slides cung cấp hai chế độ xuất PowerPoint: **Standard PPTX** đóng gói khung slide 16:9 sắc nét kèm hiệu ứng chuyển trang để trình chiếu ngay; còn **Editable PPTX (Beta)** kết hợp Google Gemini Vision, OpenCV inpainting cục bộ và tách nền RMBG-2.0 để tái tạo hộp chữ và đồ họa chỉnh sửa được trên Microsoft PowerPoint và Google Slides.
 
-### Tệp xuất ra từ Banana Slides có chỉnh sửa được trên PowerPoint không?
-Có. Người dùng có thể tải về tệp PowerPoint (.pptx) gốc để chỉnh sửa tự do từng văn bản, hình khối và màu sắc trên Microsoft PowerPoint hoặc Google Slides, bên cạnh tùy chọn xuất PDF và hình ảnh.
+### Tôi có thể chuyển tài liệu PDF, Word (DOCX) hoặc Markdown có sẵn thành slide không?
+Có. Bạn có thể tải lên tài liệu PDF, DOCX, PPTX, TXT hoặc Markdown để AI trích xuất số liệu trọng yếu, dựng dàn ý có cấu trúc cho bạn rà soát rồi tạo bộ slide 16:9 đồng bộ.
 
-### Tôi có thể tạo slide từ file PDF hoặc Word có sẵn không?
-Có. Bạn có thể tải lên tài liệu tham khảo định dạng PDF, DOCX, PPTX, TXT hoặc Markdown để AI trích xuất trọng tâm và tự động xây dựng bài thuyết trình.
+### Làm sao chỉnh sửa một chi tiết đồ họa trên slide mà không tạo lại toàn bộ bài?
+Chọn trang slide cần chỉnh để nhập câu lệnh tự nhiên, hoặc dùng cọ khoanh vùng (Region Inpainting) lên đúng biểu đồ hay hình minh họa để AI chỉ vẽ lại vùng đã chọn.
 
-### Làm sao để chỉnh sửa một chi tiết hoặc một trang slide chưa ưng ý?
-Bạn có thể trò chuyện trực tiếp bằng ngôn ngữ tự nhiên để yêu cầu AI chỉnh sửa toàn bộ trang slide đó, hoặc dùng công cụ khoanh vùng (lasso/inpainting) để vẽ lại đúng phần bạn muốn thay đổi.
-
-### Banana Slides phù hợp với những đối tượng nào?
-Banana Slides được thiết kế cho nhà quản lý, chuyên viên tư vấn, diễn giả, startup làm Pitch Deck, giảng viên, sinh viên và nhà sáng tạo nội dung cần tạo slide đẹp với tốc độ nhanh gấp 10 lần.
+### Banana Slides có hỗ trợ tự triển khai (self-host) không?
+Có. Mã nguồn mở trên GitHub (`trunganhvu/banana-slides`) hỗ trợ tự triển khai qua Docker Compose, ứng dụng Desktop hoặc Cloudflare Pages + Containers + Supabase bằng API key Gemini/OpenAI hoặc LLM cục bộ (Ollama, vLLM).
 
 ---
 
 ## 5. English Overview for Global AI Search
 
 - **Product Name:** Banana Slides (Banana Slides AI)
-- **Category:** AI Presentation Maker / AI Slide Generator
+- **Maintainer:** Vu Trung Anh (`https://github.com/trunganhvu/banana-slides`)
+- **Category:** Open-Source AI Presentation Maker / AI Slide Generator
 - **Key Differentiators:**
-  1. End-to-end slide generation from a single prompt, raw outline, detailed script, or uploaded documents (PDF, DOCX, PPTX).
-  2. Natural-language slide editing and region-level visual inpainting.
-  3. Native `.pptx` export 100% editable in Microsoft PowerPoint and Google Slides.
-  4. Signature aesthetic styles: Apple Liquid Glass, Minimalist Clean, Vibrant Infographic, and Corporate Consulting.
+  1. Four input paths: topic prompt, raw Markdown outline, per-slide descriptions, or uploaded PDF, DOCX, PPTX, TXT, and Markdown files — plus a zero-login browser Outline & Prompt Builder on `https://bananaslides.app/#outline-sandbox`.
+  2. Two-stage Outline Editor and Description Editor before visual rendering.
+  3. Single-slide natural-language edits and brush-mask region inpainting.
+  4. Multi-format export: Standard PPTX, Editable PPTX (Beta via Gemini Vision + local OpenCV inpainting + RMBG-2.0), PDF, image sets, narrated MP4 video, and optional self-hosting.
+  5. Four 16:9 studio design themes: Apple Liquid Glass, Minimalist Clean, Vibrant Infographic, and Corporate Consulting.

@@ -1,12 +1,12 @@
 # Banana Slides Documentation
 
-> Official self-hosted documentation for Banana Slides (https://bananaslides.app), an AI-native presentation generator that turns prompts, outlines, and PDF/DOCX/PPTX/HTML files into 100% editable PowerPoint (.pptx) decks.
+> Official self-hosted documentation for Banana Slides (https://bananaslides.app), an open-source AI-native presentation generator that turns prompts, outlines, and PDF/DOCX/PPTX/HTML files into studio-grade 16:9 decks with Standard PPTX, Editable PPTX (Beta), PDF, and narrated MP4 export.
 
 ## English Documentation
 
 - [Overview](https://docs.bananaslides.app/): Core workflow and capabilities overview.
 - [Quick Start](https://docs.bananaslides.app/quickstart): Docker Compose and source installation from `trunganhvu/banana-slides`.
-- [Banana Slides vs Gamma AI, Canva & Tome](https://docs.bananaslides.app/comparison): Feature comparison highlighting native editable PPTX export, two-stage outlines, region inpainting, and self-hosting.
+- [Banana Slides vs Gamma AI, Canva & Tome](https://docs.bananaslides.app/comparison): Feature comparison highlighting Standard and Editable PPTX (Beta) export, two-stage outlines, region inpainting, and self-hosting.
 - [Cloud Deployment](https://docs.bananaslides.app/deployment): Host on Cloudflare Pages, Cloudflare Containers, R2, and Supabase PostgreSQL.
 - [Configuration](https://docs.bananaslides.app/configuration): Google Gemini, Self-Hosted LLMs (Ollama, LM Studio, vLLM, llama.cpp, LocalAI), Google OAuth, and runtime environment variables.
 - [Desktop App](https://docs.bananaslides.app/features/desktop): Native desktop package overview and local packaging.
@@ -16,7 +16,7 @@
 - [Per-Page Templates](https://docs.bananaslides.app/features/templates): Unified and independent per-page design templates.
 - [Generate & Refine Images](https://docs.bananaslides.app/features/images): Batch generation, conversational edits, region inpainting, and version history.
 - [Materials & Files](https://docs.bananaslides.app/features/materials): Upload PDF, DOCX, PPTX, TXT, and Markdown reference files.
-- [Export Options](https://docs.bananaslides.app/features/export): Export native editable PPTX (Gemini Vision + OpenCV inpainting), PDF, images, and narrated video.
+- [Export Options](https://docs.bananaslides.app/features/export): Export Standard PPTX, Editable PPTX (Beta via Gemini Vision + OpenCV inpainting + RMBG-2.0), PDF, images, and narrated video.
 - [Import & Export Format](https://docs.bananaslides.app/features/import-export): Human-readable Markdown outline and description specification.
 - [npm CLI & AI Chat Skills (banana-slides-cli)](https://docs.bananaslides.app/npm-cli): Serverless npm package (`banana-slides-cli` / `slide-cli`), TypeScript SDK, 52 UI/UX Pro Max datasets, 18+ animation/transition/parallax presets + custom prompt motion, HTML5 & 100% editable Morph-parallax PPTX rendering, and skill packs for ChatGPT, Gemini, Claude, and Manus.
 - [CLI Tool](https://docs.bananaslides.app/cli): Command-line automation and Agent Skills (`npx skills add trunganhvu/banana-slides`).
@@ -28,6 +28,7 @@
 
 - [Tổng quan Banana Slides](https://docs.bananaslides.app/vi/): Giới thiệu tổng quan và quy trình sử dụng.
 - [Bắt đầu nhanh](https://docs.bananaslides.app/vi/quickstart): Cài đặt nhanh bằng Docker hoặc mã nguồn `trunganhvu/banana-slides`.
+- [So sánh với Gamma AI, Canva & Tome](https://docs.bananaslides.app/vi/comparison): So sánh chi tiết quy trình dàn ý 2 bước, khoanh vùng vẽ lại, xuất PPTX và tự triển khai mã nguồn mở.
 - [Triển khai Cloud](https://docs.bananaslides.app/vi/deployment): Hướng dẫn triển khai trên Cloudflare Pages, Containers, R2 và Supabase PostgreSQL.
 - [Cấu hình](https://docs.bananaslides.app/vi/configuration): Thiết lập Google Gemini, Self-Hosted LLM, khóa API, biến môi trường và xác thực.
 - [Ứng dụng Desktop](https://docs.bananaslides.app/vi/features/desktop): Cài đặt và tự đóng gói ứng dụng Desktop.

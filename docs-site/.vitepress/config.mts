@@ -166,7 +166,15 @@ export default defineConfig({
       ['meta', { property: 'og:url', content: canonicalUrl }],
     ]
 
-    // Bidirectional hreflang alternates between root (en) and /vi/ pages
+    // Bidirectional hreflang alternates between root (en) and /vi/ pages (skip if already in frontmatter)
+    const existingHead = Array.isArray(pageData.frontmatter?.head) ? pageData.frontmatter.head : []
+    const existingHreflangs = new Set<string>()
+    for (const item of existingHead) {
+      if (Array.isArray(item) && item[0] === 'link' && item[1]?.hreflang) {
+        existingHreflangs.add(String(item[1].hreflang))
+      }
+    }
+
     const isVi = relPath.startsWith('vi/')
     const enRel = isVi ? relPath.slice(3) : relPath
     const viRel = isVi ? relPath : `vi/${relPath}`
@@ -176,12 +184,14 @@ export default defineConfig({
 
     if (enExists) {
       const enUrl = `${HOSTNAME}/${toCanonicalPath(enRel)}`
-      extraHead.push(
-        ['link', { rel: 'alternate', hreflang: 'en', href: enUrl }],
-        ['link', { rel: 'alternate', hreflang: 'x-default', href: enUrl }],
-      )
+      if (!existingHreflangs.has('en')) {
+        extraHead.push(['link', { rel: 'alternate', hreflang: 'en', href: enUrl }])
+      }
+      if (!existingHreflangs.has('x-default')) {
+        extraHead.push(['link', { rel: 'alternate', hreflang: 'x-default', href: enUrl }])
+      }
     }
-    if (viExists) {
+    if (viExists && !existingHreflangs.has('vi')) {
       const viUrl = `${HOSTNAME}/${toCanonicalPath(viRel)}`
       extraHead.push(['link', { rel: 'alternate', hreflang: 'vi', href: viUrl }])
     }

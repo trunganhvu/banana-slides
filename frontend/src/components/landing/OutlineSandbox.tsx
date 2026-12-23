@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Check, Copy, Download, FileText, Sparkles, SlidersHorizontal, ArrowRight } from 'lucide-react';
 
 type StyleKey = 'liquid_glass' | 'minimalist' | 'infographic' | 'corporate';
@@ -378,14 +378,24 @@ function buildOutlineSlides(
 
 export const OutlineSandbox: React.FC<OutlineSandboxProps> = ({ isVi, onLaunchWorkspace }) => {
   const [presetKey, setPresetKey] = useState<PresetKey>('pitch');
-  const [topic, setTopic] = useState<string>(PRESETS.pitch.topic.en);
-  const [audience, setAudience] = useState<string>(PRESETS.pitch.audience.en);
-  const [goal, setGoal] = useState<string>(PRESETS.pitch.goal.en);
+  const [topic, setTopic] = useState<string>(() => (isVi ? PRESETS.pitch.topic.vi : PRESETS.pitch.topic.en));
+  const [audience, setAudience] = useState<string>(() => (isVi ? PRESETS.pitch.audience.vi : PRESETS.pitch.audience.en));
+  const [goal, setGoal] = useState<string>(() => (isVi ? PRESETS.pitch.goal.vi : PRESETS.pitch.goal.en));
   const [slideCount, setSlideCount] = useState<number>(PRESETS.pitch.slides);
   const [style, setStyle] = useState<StyleKey>(PRESETS.pitch.style);
   const [selectedSlideIdx, setSelectedSlideIdx] = useState<number>(0);
   const [copiedType, setCopiedType] = useState<'markdown' | 'prompt' | null>(null);
   const [customTitles, setCustomTitles] = useState<Record<number, string>>({});
+
+  // Sync untouched preset values whenever the user toggles EN <-> VI
+  useEffect(() => {
+    const preset = PRESETS[presetKey];
+    const fromLang = isVi ? 'en' : 'vi';
+    const toLang = isVi ? 'vi' : 'en';
+    setTopic((prev) => (prev === preset.topic[fromLang] ? preset.topic[toLang] : prev));
+    setAudience((prev) => (prev === preset.audience[fromLang] ? preset.audience[toLang] : prev));
+    setGoal((prev) => (prev === preset.goal[fromLang] ? preset.goal[toLang] : prev));
+  }, [isVi, presetKey]);
 
   const applyPreset = (key: PresetKey) => {
     const p = PRESETS[key];

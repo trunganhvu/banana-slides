@@ -2,18 +2,6 @@
 title: "banana-slides-cli (npm Package, CLI & AI Chat Skills)"
 description: "Install banana-slides-cli from npm to build animated, parallax-rich HTML5 & 100% editable native PowerPoint (.pptx) presentations with full UI/UX Pro Max design intelligence across CLI, TypeScript SDK, ChatGPT, Gemini, Claude, and Manus."
 head:
-  - - link
-    - rel: alternate
-      hreflang: en
-      href: https://docs.bananaslides.app/npm-cli
-  - - link
-    - rel: alternate
-      hreflang: vi
-      href: https://docs.bananaslides.app/vi/npm-cli
-  - - link
-    - rel: alternate
-      hreflang: x-default
-      href: https://docs.bananaslides.app/npm-cli
   - - script
     - type: application/ld+json
     - '{"@context":"https://schema.org","@type":"SoftwareApplication","name":"banana-slides-cli","applicationCategory":"DeveloperApplication","operatingSystem":"Windows, macOS, Linux","softwareVersion":"1.3.0","license":"https://opensource.org/licenses/MIT","url":"https://docs.bananaslides.app/npm-cli","codeRepository":"https://github.com/trunganhvu/banana-slides","description":"Serverless CLI, TypeScript SDK, and AI-chat skill toolkit for animated, parallax-rich HTML5 and 100% editable native PowerPoint (.pptx) decks powered by UI/UX Pro Max design intelligence.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}'

@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
-import i18n from '@/i18n';
+import i18n, { normalizeDetectedLocale } from '@/i18n';
 import { Landing } from '@/pages/Landing';
 import { Footer } from '@/components/shared/Footer';
 import { LoginModal } from '@/components/shared/LoginModal';
@@ -68,11 +68,22 @@ describe('Landing, i18n fallback & trust navigation', () => {
     expect(openLoginModal).not.toHaveBeenCalled();
   });
 
-  it('switches cleanly to Vietnamese and updates html[lang]', async () => {
+  it('switches cleanly to Vietnamese, updates html[lang], and initializes OutlineSandbox in Vietnamese', async () => {
     await i18n.changeLanguage('vi');
     render(<Landing />);
     expect(document.documentElement.lang).toBe('vi');
     expect(screen.getByRole('heading', { level: 1 }).textContent).toMatch(/Biến Ý Tưởng/i);
+    const topicInput = screen.getByLabelText('1. Chủ đề bài thuyết trình') as HTMLInputElement;
+    expect(topicInput.value).toMatch(/Nền tảng Tự động hóa Quy trình Tài chính/i);
+  });
+
+  it('maps unsupported browser locales including zh-CN and fr-FR to English during detection', () => {
+    expect(normalizeDetectedLocale('zh-CN')).toBe('en');
+    expect(normalizeDetectedLocale('zh-TW')).toBe('en');
+    expect(normalizeDetectedLocale('fr-FR')).toBe('en');
+    expect(normalizeDetectedLocale('vi-VN')).toBe('vi');
+    expect(normalizeDetectedLocale('vi')).toBe('vi');
+    expect(normalizeDetectedLocale('en-US')).toBe('en');
   });
 
   it('localizes LoginModal in English with zero Vietnamese leaks', async () => {

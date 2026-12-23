@@ -2,18 +2,6 @@
 title: "banana-slides-cli (Gói npm, CLI & AI Chat Skills)"
 description: "Cài đặt banana-slides-cli từ npm để tạo slide HTML5 và PowerPoint (.pptx) gốc chỉnh sửa 100% giàu hiệu ứng hoạt ảnh, đổi cảnh, parallax với trọn bộ tri thức UI/UX Pro Max cho CLI, TypeScript SDK, ChatGPT, Gemini, Claude và Manus."
 head:
-  - - link
-    - rel: alternate
-      hreflang: vi
-      href: https://docs.bananaslides.app/vi/npm-cli
-  - - link
-    - rel: alternate
-      hreflang: en
-      href: https://docs.bananaslides.app/npm-cli
-  - - link
-    - rel: alternate
-      hreflang: x-default
-      href: https://docs.bananaslides.app/npm-cli
   - - script
     - type: application/ld+json
     - '{"@context":"https://schema.org","@type":"SoftwareApplication","name":"banana-slides-cli","inLanguage":"vi","applicationCategory":"DeveloperApplication","operatingSystem":"Windows, macOS, Linux","softwareVersion":"1.3.0","license":"https://opensource.org/licenses/MIT","url":"https://docs.bananaslides.app/vi/npm-cli","codeRepository":"https://github.com/trunganhvu/banana-slides","description":"Bộ công cụ CLI, thư viện TypeScript SDK và AI Chat Skill tạo slide HTML5 và PowerPoint (.pptx) gốc giàu hiệu ứng hoạt ảnh, chuyển cảnh và parallax với trọn bộ tri thức UI/UX Pro Max.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}'
