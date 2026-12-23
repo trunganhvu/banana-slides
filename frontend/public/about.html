@@ -1,19 +1,60 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="google-adsense-account" content="ca-pub-6502646030432677" />
-  <title>Giới Thiệu Banana Slides (bananaslides.app) - Trình Tạo Slide AI Thế Hệ Mới</title>
-  <meta name="description" content="Giới thiệu sứ mệnh, tính năng cốt lõi và đội ngũ phát triển nền tảng tạo bài thuyết trình AI Banana Slides (bananaslides.app)." />
+  <title>About Banana Slides (bananaslides.app) — Mission, Architecture &amp; Maintainer</title>
+  <meta name="description" content="Learn about Banana Slides (bananaslides.app), its engineering architecture, editorial review standards, open-source repository, and maintainer Vu Trung Anh." />
   <link rel="canonical" href="https://bananaslides.app/about" />
   <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Newsreader:opsz,wght@6..72,600;6..72,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/editorial.css?v=20261202" />
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6502646030432677" crossorigin="anonymous"></script>
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Banana Slides" />
+  <meta property="og:url" content="https://bananaslides.app/about" />
+  <meta property="og:title" content="About Banana Slides — Mission, Architecture &amp; Maintainer" />
+  <meta property="og:description" content="Meet the engineering behind Banana Slides: two-stage outline control, fixed 16:9 studio layouts, Standard and Editable PPTX (Beta) export, and open-source self-hosting." />
+  <meta property="og:image" content="https://bananaslides.app/banner.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="About Banana Slides (bananaslides.app)" />
+  <meta name="twitter:description" content="Mission, open-source engineering architecture, editorial standards, and maintainer details for Banana Slides." />
+  <meta name="twitter:image" content="https://bananaslides.app/banner.png" />
+  <link rel="stylesheet" href="/editorial.css?v=20261223" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "AboutPage",
+        "name": "About Banana Slides",
+        "url": "https://bananaslides.app/about",
+        "description": "Mission, architecture, editorial standards, and maintainer information for Banana Slides.",
+        "inLanguage": ["en", "vi"]
+      },
+      {
+        "@type": "Organization",
+        "name": "Banana Slides",
+        "url": "https://bananaslides.app/",
+        "logo": "https://bananaslides.app/logo.png",
+        "founder": {
+          "@type": "Person",
+          "name": "Vu Trung Anh",
+          "jobTitle": "Software Engineer & Project Maintainer",
+          "url": "https://github.com/trunganhvu",
+          "email": "mailto:vutrunganh.workit@gmail.com"
+        },
+        "sameAs": [
+          "https://github.com/trunganhvu/banana-slides",
+          "https://docs.bananaslides.app/"
+        ]
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
   <header class="navbar">
@@ -22,33 +63,48 @@
         <img src="/favicon.png" alt="Banana Slides" width="28" height="28" style="border-radius:6px;" />
         <span class="brand-name">Banana Slides</span>
       </a>
-      <nav class="top-nav" aria-label="Điều hướng chính">
-        <a href="/">Ứng dụng AI</a>
-        <a href="/guide">Cẩm nang</a>
-        <a href="/faq">FAQ</a>
-        <a href="/about" class="active">Giới thiệu</a>
-        <a href="/contact">Liên hệ</a>
+      <nav class="top-nav" aria-label="Main navigation">
+        <a href="/">App</a>
+        <a href="/en/banana-slides-vs-gamma">vs Gamma</a>
+        <a href="/guide">Guides (VI)</a>
+        <a href="https://docs.bananaslides.app/">Docs</a>
+        <a href="/about" class="active">About</a>
+        <a href="/contact">Contact</a>
       </nav>
     </div>
   </header>
 
-  <div class="editorial-shell" style="grid-template-columns: minmax(0, 1fr); max-width: 860px;">
+  <div class="editorial-shell" style="grid-template-columns: minmax(0, 1fr); max-width: 880px;">
     <main class="editorial-main">
       <article class="paper-card">
-        <h1>Về Banana Slides</h1>
-        <p><strong>Banana Slides (bananaslides.app)</strong> là nền tảng hỗ trợ tạo bài thuyết trình bằng AI giúp chuyển hóa ý tưởng thô, dàn ý hoặc tài liệu tham khảo (PDF, DOCX, PPTX, Markdown) thành các bộ slide trình bày đồng bộ, trực quan và sẵn sàng xuất bản sang định dạng PowerPoint (<code>.pptx</code>) chỉnh sửa được.</p>
+        <h1>About Banana Slides (bananaslides.app)</h1>
+        <div class="lead-meta">Maintainer: Vu Trung Anh &bull; Open-Source Repository: <a href="https://github.com/trunganhvu/banana-slides" target="_blank" rel="noopener" style="color:var(--accent-dark);">github.com/trunganhvu/banana-slides</a> &bull; Updated: December 2026</div>
 
-        <h2>Sứ mệnh của chúng tôi</h2>
-        <p>Mỗi năm, hàng triệu giờ lao động trí tuệ của giảng viên, sinh viên, nhân viên văn phòng và nhà sáng lập bị tiêu tốn cho việc căn lề từng hộp văn bản và tìm bố cục lặp đi lặp lại. Chúng tôi xây dựng Banana Slides với mục tiêu rút ngắn công đoạn thiết kế thủ công từ nhiều giờ xuống còn vài chục giây — trả lại thời gian quý giá cho việc nghiên cứu chiều sâu nội dung và luyện tập thuyết trình.</p>
+        <p><strong>Banana Slides (bananaslides.app)</strong> is an AI-native presentation platform and open-source software project created to remove the repetitive layout work between raw research and executive-ready 16:9 slide decks. Whether you start from a single prompt, a Markdown outline, or a 40-page PDF/DOCX/PPTX document, Banana Slides guides you through transparent outline review, per-page visual descriptions, single-slide refinement, and multi-format export.</p>
 
-        <h2>Giá trị cốt lõi</h2>
+        <h2>1. Why We Built Banana Slides</h2>
+        <p>Founders, management consultants, university lecturers, and engineering leads routinely spend 4 to 8 hours nudging text boxes, harmonizing color contrast, and reformatting dense PDF reports into readable slides. Most browser-first AI slide builders optimize for scrollable web cards that lose geometry when exported to PowerPoint. Banana Slides was engineered around fixed 16:9 presentation aspect ratios from step one—giving authors direct control over every slide heading and metric before visual rendering runs.</p>
+
+        <h2>2. Engineering &amp; Export Architecture</h2>
+        <p>We publish our source code and technical documentation openly at <a href="https://docs.bananaslides.app/" style="color:var(--accent-dark);">docs.bananaslides.app</a> so teams can inspect how their documents and exports are processed:</p>
         <ul>
-          <li><strong>Thẩm mỹ chuẩn Studio:</strong> Cung cấp sẵn các bộ phong cách được cân chỉnh chặt chẽ về khoảng trắng, tỷ lệ chữ và độ tương phản.</li>
-          <li><strong>Chỉnh sửa tự do, không khóa định dạng:</strong> Xuất file PPTX thực thụ để người dùng mở lại trên PowerPoint hoặc Google Slides bất cứ lúc nào.</li>
-          <li><strong>Hỗ trợ song ngữ Việt - Anh:</strong> Tối ưu hóa cho cả môi trường học thuật, doanh nghiệp Việt Nam lẫn các dự án toàn cầu.</li>
+          <li><strong>Web Frontend &amp; Edge Delivery:</strong> React, TypeScript, Tailwind CSS, and Vite deployed on Cloudflare Pages, with bilingual English and Vietnamese UTF-8 typography support.</li>
+          <li><strong>Document Ingestion &amp; Two-Stage Synthesis:</strong> Python FastAPI backend supporting PDF, DOCX, PPTX, TXT, and Markdown parsing, paired with configurable Google Gemini or OpenAI-compatible language and image models.</li>
+          <li><strong>Transparent Multi-Format Export:</strong> Choose <strong>Standard PPTX</strong> for instant 16:9 slides with transitions, <strong>Editable PPTX (Beta)</strong> combining Google Gemini Vision, local OpenCV background inpainting, and RMBG-2.0 icon extraction to rebuild native editable PowerPoint text boxes, or crisp <strong>PDF</strong>, image archives, and narrated <strong>MP4 video</strong>.</li>
+          <li><strong>Self-Hosting &amp; CLI Automation:</strong> Organizations with strict data-residency requirements can deploy the complete stack on Docker, Desktop, or Cloudflare Containers + R2 + Supabase Postgres, or automate slide builds with <code>banana-slides-cli</code>.</li>
         </ul>
 
-        <p><a href="/" class="cta-btn">Trải Nghiệm Banana Slides Ngay &rarr;</a></p>
+        <h2>3. Project Maintainer &amp; Editorial Standards</h2>
+        <p>Banana Slides is maintained by <strong>Vu Trung Anh</strong>, a software engineer focused on developer tooling, document automation, and practical AI web applications based in Vietnam (GMT+7).</p>
+        <p>Every guide and comparison published on <code>bananaslides.app</code> and <code>docs.bananaslides.app</code> follows strict technical verification standards: features are documented against the actual production codebase, experimental capabilities such as <em>Editable PPTX (Beta)</em> are labeled transparently with known limitations, and comparative analyses explicitly note when competing tools such as Gamma AI or Canva are a better fit.</p>
+
+        <h2>4. Giới Thiệu Tóm Tắt (Tiếng Việt)</h2>
+        <p><strong>Banana Slides (bananaslides.app)</strong> do kỹ sư phần mềm <strong>Vũ Trung Anh</strong> phát triển và duy trì nhằm giúp giảng viên, sinh viên, chuyên viên tư vấn và nhà sáng lập rút ngắn quy trình làm bài thuyết trình từ nhiều giờ xuống còn vài phút. Nền tảng hỗ trợ đầy đủ tiếng Việt có dấu và tiếng Anh, kiểm soát dàn ý 2 bước trước khi vẽ slide 16:9, khoanh vùng vẽ lại chi tiết (Region Inpainting) và xuất linh hoạt PPTX chuẩn, Editable PPTX (Beta), PDF hoặc tự triển khai mã nguồn mở.</p>
+
+        <div class="callout">
+          <strong>Explore &amp; Verify:</strong> Read the source code on <a href="https://github.com/trunganhvu/banana-slides" target="_blank" rel="noopener" style="color:var(--accent-dark);font-weight:600;">GitHub</a>, review our <a href="/privacy" style="color:var(--accent-dark);font-weight:600;">Privacy Policy</a> and <a href="/terms" style="color:var(--accent-dark);font-weight:600;">Terms of Service</a>, or <a href="/contact" style="color:var(--accent-dark);font-weight:600;">contact the maintainer</a> directly.
+          <br /><a href="/" class="cta-btn">Open Banana Slides &rarr;</a>
+        </div>
       </article>
     </main>
   </div>
@@ -56,15 +112,17 @@
   <footer class="site-footer">
     <div class="footer-inner">
       <div class="footer-links">
-        <a href="/">Trang chủ</a>
-        <a href="/guide">Cẩm nang</a>
+        <a href="/">Home</a>
+        <a href="/en/banana-slides-vs-gamma">vs Gamma AI</a>
+        <a href="/guide">Guides (VI)</a>
+        <a href="https://docs.bananaslides.app/">Docs</a>
         <a href="/faq">FAQ</a>
-        <a href="/about">Giới thiệu</a>
-        <a href="/contact">Liên hệ</a>
-        <a href="/privacy">Chính sách Bảo mật</a>
-        <a href="/terms">Điều khoản</a>
+        <a href="/about">About</a>
+        <a href="/contact">Contact</a>
+        <a href="/privacy">Privacy Policy</a>
+        <a href="/terms">Terms of Service</a>
       </div>
-      <div class="footer-copy">&copy; 2026 Banana Slides (bananaslides.app). Bảo lưu mọi quyền.</div>
+      <div class="footer-copy">&copy; 2026 Banana Slides (bananaslides.app) — Maintained by Vu Trung Anh.</div>
     </div>
   </footer>
 </body>

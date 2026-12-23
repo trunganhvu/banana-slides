@@ -4,6 +4,13 @@ import LanguageDetector from 'i18next-browser-languagedetector';
 import vi from './locales/vi.json';
 import en from './locales/en.json';
 
+function syncDocumentLang(lang?: string) {
+  if (typeof document === 'undefined') return;
+  const resolved = (lang || i18n.resolvedLanguage || i18n.language || 'en').toLowerCase();
+  const isVi = resolved.startsWith('vi') || resolved.startsWith('zh');
+  document.documentElement.lang = isVi ? 'vi' : 'en';
+}
+
 i18n
   .use(LanguageDetector)
   .use(initReactI18next)
@@ -13,6 +20,9 @@ i18n
       zh: { translation: vi },
       en: { translation: en },
     },
+    supportedLngs: ['en', 'vi', 'zh'],
+    nonExplicitSupportedLngs: true,
+    load: 'languageOnly',
     fallbackLng: 'en',
     interpolation: {
       escapeValue: false,
@@ -24,5 +34,16 @@ i18n
       caches: ['localStorage'],
     },
   });
+
+// Normalize unsupported locales (e.g., fr-FR, de-DE) to English cleanly
+const initialResolved = (i18n.resolvedLanguage || i18n.language || 'en').toLowerCase();
+if (!initialResolved.startsWith('vi') && !initialResolved.startsWith('zh') && !initialResolved.startsWith('en')) {
+  void i18n.changeLanguage('en');
+}
+syncDocumentLang(initialResolved);
+
+i18n.on('languageChanged', (lng) => {
+  syncDocumentLang(lng);
+});
 
 export default i18n;

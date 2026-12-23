@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="google-adsense-account" content="ca-pub-6502646030432677" />
   <title>Câu Hỏi Thường Gặp (FAQ) Về Banana Slides AI &amp; Xuất File PPTX</title>
-  <meta name="description" content="Giải đáp các câu hỏi thường gặp về Banana Slides: hỗ trợ tiếng Việt, xuất file PowerPoint (PPTX) chỉnh sửa được từng đối tượng, tải PDF/DOCX và quyền riêng tư dữ liệu." />
+  <meta name="description" content="Giải đáp chi tiết các câu hỏi thường gặp về Banana Slides: hỗ trợ tiếng Việt có dấu, PPTX chuẩn và Editable PPTX (Beta), tải PDF/DOCX, khoanh vùng vẽ lại và bảo mật dữ liệu." />
   <link rel="canonical" href="https://bananaslides.app/faq" />
   <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
@@ -15,12 +15,16 @@
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Banana Slides" />
   <meta property="og:url" content="https://bananaslides.app/faq" />
-  <meta property="og:title" content="Câu Hỏi Thường Gặp (FAQ) - Banana Slides" />
-  <meta property="og:description" content="Mọi thông tin về cách tạo slide tiếng Việt, xuất PPTX chỉnh sửa, khoanh vùng vẽ lại và bảo mật tài liệu." />
+  <meta property="og:title" content="Câu Hỏi Thường Gặp (FAQ) — Banana Slides" />
+  <meta property="og:description" content="Mọi thông tin về cách tạo slide tiếng Việt, PPTX chuẩn vs Editable PPTX (Beta), khoanh vùng vẽ lại và bảo mật tài liệu." />
   <meta property="og:image" content="https://bananaslides.app/banner.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <link rel="stylesheet" href="/editorial.css?v=20261202" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Câu Hỏi Thường Gặp (FAQ) — Banana Slides" />
+  <meta name="twitter:description" content="Giải đáp minh bạch về xuất PowerPoint, tải tài liệu PDF/DOCX và bảo mật dữ liệu trên Banana Slides." />
+  <meta name="twitter:image" content="https://bananaslides.app/banner.png" />
+  <link rel="stylesheet" href="/editorial.css?v=20261223" />
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6502646030432677" crossorigin="anonymous"></script>
   <script type="application/ld+json">
   {
@@ -29,28 +33,43 @@
     "mainEntity": [
       {
         "@type": "Question",
-        "name": "File PowerPoint (PPTX) tải từ Banana Slides có chỉnh sửa được chữ không?",
-        "acceptedAnswer": { "@type": "Answer", "text": "Có. Banana Slides hỗ trợ xuất tệp PowerPoint (.pptx) tách lớp giúp bạn chỉnh sửa tự do văn bản, màu sắc và đối tượng trên Microsoft PowerPoint hoặc Google Slides." }
+        "name": "Banana Slides có hỗ trợ tạo slide hoàn toàn bằng tiếng Việt không?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Có. Từ giao diện điều khiển, dàn ý chi tiết, nội dung từng trang slide cho tới câu lệnh chỉnh sửa (prompt) đều hỗ trợ tiếng Việt có dấu chuẩn xác. Bạn cũng có thể chuyển đổi giao diện sang tiếng Anh bằng nút ngôn ngữ ở góc trên bên phải."
+        }
       },
       {
         "@type": "Question",
-        "name": "Banana Slides hỗ trợ những ngôn ngữ và định dạng tài liệu nào?",
-        "acceptedAnswer": { "@type": "Answer", "text": "Hệ thống hỗ trợ tiếng Việt và tiếng Anh đầy đủ, cùng khả năng đọc tài liệu nguồn PDF, DOCX, PPTX, TXT và Markdown." }
+        "name": "Chế độ xuất PPTX chuẩn và Editable PPTX (Beta) khác nhau như thế nào?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "PPTX chuẩn đóng gói các khung slide 16:9 sắc nét kèm hiệu ứng chuyển trang để bạn trình chiếu và sắp xếp ngay trên PowerPoint mà không lo lỗi phông chữ. Editable PPTX (Beta) dùng Google Gemini Vision, OpenCV inpainting cục bộ và tách nền icon RMBG-2.0 để tái tạo các hộp văn bản thật cho phép chỉnh sửa trực tiếp trên Microsoft PowerPoint và Google Slides."
+        }
       },
       {
         "@type": "Question",
-        "name": "Tôi có thể sửa riêng 1 slide bị lệch ý mà không tạo lại từ đầu không?",
-        "acceptedAnswer": { "@type": "Answer", "text": "Có. Bạn có thể nhập lệnh chỉnh sửa trực tiếp cho trang slide cụ thể hoặc dùng tính năng khoanh vùng vẽ lại vùng cần thay đổi." }
+        "name": "Tôi có thể tải lên tài liệu PDF, Word hoặc PowerPoint cũ để làm lại không?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Hoàn toàn được. Bạn có thể nạp ý tưởng từ 1 câu mô tả, dán dàn ý Markdown hoặc tải lên tệp PDF, DOCX, PPTX, TXT có sẵn để hệ thống tổng hợp dàn ý và tạo bộ slide 16:9 đồng bộ."
+        }
       },
       {
         "@type": "Question",
-        "name": "Dữ liệu tài liệu và đăng nhập Google SSO được bảo mật như thế nào?",
-        "acceptedAnswer": { "@type": "Answer", "text": "Google SSO chỉ xác thực phiên người dùng để lưu dự án cá nhân; dàn ý và tệp tải lên chỉ được xử lý phục vụ tạo và xuất slide của riêng bạn." }
+        "name": "Làm sao để sửa lại duy nhất 1 trang slide hoặc 1 vùng đồ họa trên trang?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Mỗi trang slide đều hỗ trợ trò chuyện chỉnh sửa riêng bằng ngôn ngữ tự nhiên (ví dụ: Thu gọn còn 3 gạch đầu dòng ngắn) và công cụ khoanh vùng vẽ lại chi tiết (Region Inpainting) mà không làm xáo trộn các trang khác."
+        }
       },
       {
         "@type": "Question",
         "name": "Banana Slides khác gì so với Gamma AI hay Canva khi xuất sang PowerPoint?",
-        "acceptedAnswer": { "@type": "Answer", "text": "Banana Slides kiểm soát cấu trúc 2 bước qua trình biên tập dàn ý trước khi render và ưu tiên xuất tệp .pptx tách lớp chỉnh sửa được chữ thay vì kẹt ở thẻ web hay ảnh tĩnh." }
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Gamma và các công cụ thiết kế dạng thẻ web thường tối ưu việc chia sẻ đường link xem trên trình duyệt nhưng dễ bị xô lệch khung chữ khi chuyển sang PowerPoint. Banana Slides tập trung vào khung hình 16:9 cố định, kiểm soát dàn ý và mô tả 2 bước, chỉnh sửa cục bộ từng slide, hỗ trợ cả PPTX chuẩn lẫn Editable PPTX (Beta) và cho phép tự triển khai mã nguồn mở."
+        }
       }
     ]
   }
@@ -77,46 +96,54 @@
     <main class="editorial-main">
       <article class="paper-card">
         <h1>Câu Hỏi Thường Gặp (FAQ) Về Banana Slides</h1>
-        <div class="lead-meta">Cập nhật: 12/2026 &bull; Hỗ trợ người dùng Banana Slides</div>
+        <div class="lead-meta">Biên soạn: Vũ Trung Anh (Đội ngũ Kỹ thuật Banana Slides) &bull; Cập nhật: 23/12/2026</div>
 
-        <h2>1. Banana Slides có hỗ trợ tạo slide hoàn toàn bằng tiếng Việt không?</h2>
+        <p>Trang này tổng hợp đầy đủ lời giải đáp thực tế nhất cho người dùng đang sử dụng hoặc đánh giá <strong>Banana Slides</strong> — từ hỗ trợ tiếng Việt có dấu, cơ chế kỹ thuật của hai chế độ xuất PowerPoint cho đến bảo mật tài liệu và tự triển khai mã nguồn mở.</p>
+
+        <figure class="editorial-figure">
+          <img src="/templates/template_liquid_glass-preview.webp" alt="Minh họa mẫu slide 16:9 Apple Liquid Glass của Banana Slides" width="1280" height="720" loading="lazy" />
+          <figcaption>Giao diện mẫu slide 16:9 Apple Liquid Glass — một trong 4 phong cách thiết kế tích hợp sẵn hỗ trợ tiếng Việt có dấu trên Banana Slides.</figcaption>
+        </figure>
+
+        <h2>Banana Slides có hỗ trợ tạo slide hoàn toàn bằng tiếng Việt không?</h2>
         <p>Có. Từ giao diện điều khiển, dàn ý chi tiết, nội dung từng trang slide cho tới câu lệnh chỉnh sửa (prompt) đều hỗ trợ tiếng Việt có dấu chuẩn xác. Bạn cũng có thể chuyển đổi giao diện sang tiếng Anh bằng nút ngôn ngữ ở góc trên bên phải.</p>
 
-        <h2>2. Tệp PowerPoint (.pptx) xuất ra có chỉnh sửa được từng hộp chữ không?</h2>
-        <p>Có. Khác với nhiều công cụ chỉ đóng gói ảnh chụp PNG vào trong file PowerPoint khiến bạn không sửa được lỗi chính tả, Banana Slides xuất file <code>.pptx</code> chỉnh sửa được các thành phần văn bản và bố cục ngay trong Microsoft PowerPoint và Google Slides.</p>
+        <h2>Chế độ xuất PPTX chuẩn và Editable PPTX (Beta) khác nhau như thế nào?</h2>
+        <p>PPTX chuẩn đóng gói các khung slide 16:9 sắc nét kèm hiệu ứng chuyển trang để bạn trình chiếu và sắp xếp ngay trên PowerPoint mà không lo lỗi phông chữ. Editable PPTX (Beta) dùng Google Gemini Vision, OpenCV inpainting cục bộ và tách nền icon RMBG-2.0 để tái tạo các hộp văn bản thật cho phép chỉnh sửa trực tiếp trên Microsoft PowerPoint và Google Slides.</p>
 
-        <h2>3. Tôi có thể tải lên tài liệu PDF, Word hoặc PowerPoint cũ để làm lại không?</h2>
-        <p>Hoàn toàn được. Bạn có thể nạp ý tưởng từ 1 câu mô tả, dán dàn ý Markdown hoặc tải lên tệp PDF, DOCX, PPTX, TXT có sẵn để hệ thống tổng hợp thành bộ slide đồng bộ.</p>
+        <h2>Tôi có thể tải lên tài liệu PDF, Word hoặc PowerPoint cũ để làm lại không?</h2>
+        <p>Hoàn toàn được. Bạn có thể nạp ý tưởng từ 1 câu mô tả, dán dàn ý Markdown hoặc tải lên tệp PDF, DOCX, PPTX, TXT có sẵn để hệ thống tổng hợp dàn ý và tạo bộ slide 16:9 đồng bộ.</p>
 
-        <h2>4. Làm sao để sửa lại duy nhất 1 trang slide hoặc 1 vùng đồ họa trên trang?</h2>
-        <p>Mỗi trang slide đều hỗ trợ trò chuyện chỉnh sửa riêng bằng ngôn ngữ tự nhiên (ví dụ: <em>"Thu gọn còn 3 gạch đầu dòng ngắn"</em>) và công cụ khoanh vùng vẽ lại chi tiết (Inpainting) mà không làm xáo trộn các trang khác.</p>
+        <h2>Làm sao để sửa lại duy nhất 1 trang slide hoặc 1 vùng đồ họa trên trang?</h2>
+        <p>Mỗi trang slide đều hỗ trợ trò chuyện chỉnh sửa riêng bằng ngôn ngữ tự nhiên (ví dụ: Thu gọn còn 3 gạch đầu dòng ngắn) và công cụ khoanh vùng vẽ lại chi tiết (Region Inpainting) mà không làm xáo trộn các trang khác.</p>
 
-        <h2>5. Ngoài PowerPoint, tôi có thể xuất những định dạng nào khác?</h2>
-        <p>Bên cạnh <code>.pptx</code>, Banana Slides hỗ trợ xuất tài liệu <code>.pdf</code> gọn nhẹ phục vụ gửi email, trình chiếu hoặc in ấn chất lượng cao.</p>
+        <h2>Banana Slides khác gì so với Gamma AI hay Canva khi xuất sang PowerPoint?</h2>
+        <p>Gamma và các công cụ thiết kế dạng thẻ web thường tối ưu việc chia sẻ đường link xem trên trình duyệt nhưng dễ bị xô lệch khung chữ khi chuyển sang PowerPoint. Banana Slides tập trung vào khung hình 16:9 cố định, kiểm soát dàn ý và mô tả 2 bước, chỉnh sửa cục bộ từng slide, hỗ trợ cả PPTX chuẩn lẫn Editable PPTX (Beta) và cho phép tự triển khai mã nguồn mở.</p>
 
-        <h2>6. Tôi cần hỗ trợ kỹ thuật hoặc góp ý tính năng thì liên hệ ở đâu?</h2>
-        <p>Vui lòng xem thông tin liên hệ chính thức tại trang <a href="/contact" style="color:var(--accent-dark);font-weight:600;">Liên hệ Banana Slides</a> hoặc đọc tài liệu API / triển khai tại <a href="https://docs.bananaslides.app" style="color:var(--accent-dark);font-weight:600;">docs.bananaslides.app</a>.</p>
+        <h2>Ngoài PowerPoint, tôi có thể xuất những định dạng nào khác?</h2>
+        <p>Bên cạnh PPTX chuẩn và Editable PPTX (Beta), Banana Slides hỗ trợ xuất tài liệu <code>.pdf</code> sắc nét phục vụ gửi email hoặc in ấn, bộ tệp ảnh từng trang độ phân giải cao và <strong>Video thuyết minh (MP4)</strong> tích hợp giọng đọc AI (edge-tts tiếng Việt hoặc ElevenLabs) kèm phụ đề.</p>
 
-        <h2>7. Dữ liệu tài liệu tải lên và thông tin đăng nhập Google SSO được xử lý ra sao?</h2>
-        <p>Khi bạn đăng nhập bằng Google SSO, hệ thống chỉ ghi nhận thông tin định danh cơ bản (email, tên hiển thị, ảnh đại diện) để quản lý dự án slide của bạn. Nội dung dàn ý, câu lệnh (prompt) và tài liệu PDF/DOCX tải lên chỉ được dùng cho yêu cầu dựng và xuất tệp của bạn, chi tiết xem tại <a href="/privacy" style="color:var(--accent-dark);font-weight:600;">Chính sách Bảo mật</a>.</p>
+        <h2>Dữ liệu tài liệu tải lên và thông tin đăng nhập Google SSO được xử lý ra sao?</h2>
+        <p>Khi bạn đăng nhập bằng Google SSO, hệ thống chỉ ghi nhận thông tin định danh cơ bản (email, tên hiển thị, ảnh đại diện) để quản lý dự án slide của bạn trên Cloudflare và Supabase. Nội dung dàn ý, prompt và tài liệu PDF/DOCX tải lên chỉ được xử lý cho yêu cầu tạo và xuất tệp của bạn, và bạn có thể xóa vĩnh viễn dự án bất cứ lúc nào. Xem chi tiết tại <a href="/privacy" style="color:var(--accent-dark);font-weight:600;">Chính sách Bảo mật</a>.</p>
 
-        <h2>8. Làm sao để AI tạo đúng số lượng slide và giữ nguyên số liệu quan trọng?</h2>
-        <p>Ở bước đầu vào, bạn nên dùng công thức 4 thành phần: <em>Chủ đề + Khán giả mục tiêu + Mục tiêu buổi họp + Số trang cố định</em> (ví dụ: "10 slide báo cáo doanh thu Q4 giữ nguyên bảng số liệu Mục 2"). Sau khi AI sinh ra dàn ý ở bước trung gian, hãy rà lại tiêu đề từng trang trước khi bấm render đồ họa hàng loạt.</p>
+        <h2>Làm sao để AI tạo đúng số lượng slide và giữ nguyên số liệu quan trọng?</h2>
+        <p>Ở bước đầu vào, bạn nên dùng công thức 4 thành phần: <em>Chủ đề + Khán giả mục tiêu + Mục tiêu buổi họp + Số trang cố định</em> (ví dụ: "10 slide báo cáo doanh thu Q4 giữ nguyên bảng số liệu Mục 2"). Bạn có thể thử miễn phí ngay tại <a href="/#outline-sandbox" style="color:var(--accent-dark);font-weight:600;">Trình Lập Dàn Ý trực tiếp trên trang chủ</a> mà không cần đăng nhập.</p>
 
-        <h2>9. Công cụ Khoanh vùng vẽ lại (Region Inpainting) dùng khi nào hiệu quả nhất?</h2>
-        <p>Khi bố cục chữ và con số trên một trang slide đã chuẩn nhưng minh họa hoặc biểu đồ minh họa ở một góc chưa hợp mắt, bạn chỉ cần khoanh đúng vùng ảnh đó để AI vẽ lại phần hình ảnh mới mà không làm nhảy cỡ chữ hay mất nội dung phần còn lại.</p>
-
-        <h2>10. Banana Slides có 4 phong cách thiết kế nào sẵn có?</h2>
+        <h2>Banana Slides có 4 phong cách thiết kế nào sẵn có?</h2>
         <p>Ứng dụng tích hợp sẵn 4 bộ chủ đề 16:9 đồng bộ phông chữ tiếng Việt có dấu: <strong>Apple Liquid Glass</strong> (hiện đại cho demo sản phẩm &amp; pitch deck), <strong>Minimalist Clean</strong> (tối giản nhiều khoảng trắng), <strong>Vibrant Infographic</strong> (trực quan biểu đồ/timeline cho bài giảng) và <strong>Corporate Consulting</strong> (lưới chặt chẽ cho báo cáo ban lãnh đạo).</p>
 
-        <h2>11. Điểm khác biệt chính giữa Banana Slides với Gamma AI hoặc Canva?</h2>
-        <p>Gamma và các công cụ thiết kế dạng thẻ web thường tối ưu việc chia sẻ đường link xem trên trình duyệt nhưng dễ bị xô lệch khung chữ khi tải về PowerPoint. Banana Slides tập trung vào quy trình kiểm soát dàn ý 2 bước, chỉnh sửa cục bộ từng slide và xuất tệp <code>.pptx</code> gốc phục vụ làm việc trực tiếp trong Microsoft PowerPoint.</p>
+        <h2>Người mới bắt đầu nên chọn định dạng xuất PPTX hay PDF?</h2>
+        <p>Nếu bạn cần đồng nghiệp chỉnh sửa câu chữ phút chót hoặc thêm logo nội bộ, hãy chọn <strong>Editable PPTX (Beta)</strong> rồi rà soát nhanh lại trên PowerPoint. Nếu slide đã hoàn thiện và bạn muốn gửi qua email/Zalo hoặc trình chiếu trên máy tính lạ mà không lo lệch font, hãy xuất <strong>PPTX chuẩn</strong> hoặc <strong>PDF</strong>.</p>
 
-        <h2>12. Người mới bắt đầu nên chọn định dạng xuất PPTX hay PDF?</h2>
-        <p>Nếu bạn còn cần đồng nghiệp góp ý chỉnh số liệu, thêm logo công ty hoặc trình bày trên máy văn phòng, hãy tải về tệp PowerPoint (<code>.pptx</code>) để chỉnh sửa tự do. Sau khi đã chốt phiên bản cuối cùng và cần gửi qua email hoặc Zalo cho đối tác xem trên điện thoại, bạn có thể xuất thêm một bản <code>.pdf</code> gọn nhẹ nhằm cố định 100% bố cục ở mọi thiết bị.</p>
+        <h2>Tôi cần hỗ trợ kỹ thuật hoặc tự triển khai thì xem ở đâu?</h2>
+        <p>Vui lòng xem thông tin liên hệ chính thức tại trang <a href="/contact" style="color:var(--accent-dark);font-weight:600;">Liên hệ Banana Slides</a> hoặc đọc tài liệu Docker, Cloudflare và CLI tại <a href="https://docs.bananaslides.app/vi/" style="color:var(--accent-dark);font-weight:600;">docs.bananaslides.app/vi/</a>.</p>
+
+        <div class="author-box">
+          <strong>Tác giả &amp; Bảo trì:</strong> Nội dung do kỹ sư <strong>Vũ Trung Anh</strong> biên soạn và đối chiếu trực tiếp với mã nguồn <a href="https://github.com/trunganhvu/banana-slides" target="_blank" rel="noopener" style="color:var(--accent-dark);">Banana Slides</a>.
+        </div>
 
         <div class="callout">
-          <a href="/" class="cta-btn">Quay Lại Banana Slides &rarr;</a>
+          <a href="/#outline-sandbox" class="cta-btn">Thử Lập Dàn Ý Miễn Phí (Không Cần Đăng Nhập) &rarr;</a>
         </div>
       </article>
     </main>
@@ -134,6 +161,15 @@
           <li><a href="/faq">Câu hỏi thường gặp (FAQ)</a></li>
         </ul>
       </div>
+      <div class="sidebar-card">
+        <h3 class="sidebar-title">English Guides</h3>
+        <ul class="sidebar-nav">
+          <li><a href="/en/banana-slides-vs-gamma">Banana Slides vs Gamma AI</a></li>
+          <li><a href="/en/editable-pptx-ai-generator">PPTX &amp; Editable PPTX Guide</a></li>
+          <li><a href="/en/pdf-to-powerpoint-ai">PDF to PowerPoint AI Guide</a></li>
+          <li><a href="/en/self-host-ai-presentation-maker">Self-Hosting Guide</a></li>
+        </ul>
+      </div>
     </aside>
   </div>
 
@@ -142,13 +178,17 @@
       <div class="footer-links">
         <a href="/">Trang chủ</a>
         <a href="/guide">Cẩm nang</a>
+        <a href="/ai-tao-slide-powerpoint">Tạo Slide 30s</a>
+        <a href="/thiet-ke-pitch-deck-goi-von">Pitch Deck</a>
+        <a href="/chuyen-pdf-word-thanh-slide">PDF sang Slide</a>
+        <a href="/quy-tac-thiet-ke-slide-chuyen-nghiep">Quy tắc Thiết kế</a>
         <a href="/faq">FAQ</a>
         <a href="/about">Giới thiệu</a>
         <a href="/contact">Liên hệ</a>
         <a href="/privacy">Chính sách Bảo mật</a>
         <a href="/terms">Điều khoản</a>
       </div>
-      <div class="footer-copy">&copy; 2026 Banana Slides (bananaslides.app). Bảo lưu mọi quyền.</div>
+      <div class="footer-copy">&copy; 2026 Banana Slides (bananaslides.app) — Phát triển bởi Vũ Trung Anh.</div>
     </div>
   </footer>
 </body>

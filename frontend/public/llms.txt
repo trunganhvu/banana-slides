@@ -1,37 +1,44 @@
 # Banana Slides
 
-> Banana Slides là nền tảng tạo bài thuyết trình bằng AI thế hệ mới (AI Native Presentation Generator). Biến một câu ý tưởng, dàn ý thô hoặc tài liệu PDF/Word/PowerPoint thành bộ slide chuẩn studio thiết kế trong 30 giây, cho phép chỉnh sửa từng trang bằng ngôn ngữ tự nhiên và xuất tệp PowerPoint (.pptx) gốc chỉnh sửa tự do 100%.
+> Banana Slides (bananaslides.app) is an open-source, AI-native presentation maker maintained by Vu Trung Anh. Turn a short prompt, raw Markdown outline, or uploaded PDF/DOCX/PPTX document into a cohesive 16:9 studio slide deck with two-stage outline control, single-slide region inpainting, Standard PPTX and Editable PPTX (Beta) export, PDF export, and optional self-hosting.
 
-## Tính năng cốt lõi (Core Capabilities)
+## Core Capabilities
 
-- **Đa dạng phương thức nhập liệu:** Tạo slide từ 1 câu ý tưởng ngắn, dán dàn ý thô, mô tả chi tiết từng trang hoặc tải lên tài liệu tham khảo (PDF, DOCX, PPTX, TXT, Markdown).
-- **Bố cục chuẩn Studio thiết kế:** AI tự động phân bổ tiêu đề, phân cấp ý chính, tỷ lệ vàng và chọn hình minh họa đồng bộ theo ngữ cảnh.
-- **Chỉnh sửa bằng ngôn ngữ tự nhiên & Khoanh vùng vẽ lại (Inpainting):** Trò chuyện trực tiếp với AI để đổi màu, cấu trúc lại bố cục hoặc khoanh vùng một chi tiết trên slide để vẽ lại tức thì.
-- **Xuất file PowerPoint (.pptx) thật:** Tải về tệp PPTX gốc có thể biên tập từng dòng chữ, hình khối và bảng màu trên Microsoft PowerPoint hoặc Google Slides, kèm tùy chọn xuất PDF và bộ ảnh slide độ phân giải cao.
+- **Four Input Paths:** Idea prompt, raw Markdown outline, per-slide descriptions, or uploaded PDF, DOCX, PPTX, TXT, and Markdown files.
+- **Two-Stage Content Control:** Review and edit slide sequence in the Outline Editor and per-slide copy in the Description Editor before rendering visuals.
+- **Single-Slide Prompts & Region Inpainting:** Refine individual slides with natural-language commands or paint a mask over a single chart/graphic to redraw only that region.
+- **Multi-Format Export:** Standard PPTX (16:9 slide frames with transitions), Editable PPTX (Beta via Google Gemini Vision + local OpenCV background inpainting + RMBG-2.0 icon extraction), crisp PDF, image archives, and narrated MP4 video.
+- **Free Browser Sandbox:** Try the interactive Slide Outline & 4-Element Prompt Builder directly on https://bananaslides.app/#outline-sandbox without signing in.
 
-## Bộ sưu tập 4 phong cách slide chủ đạo
+## 4 Built-In 16:9 Studio Styles
 
-- [Apple Liquid Glass](https://bananaslides.app/): Phong cách công nghệ hiện đại với hiệu ứng kính mờ cao cấp, tối ưu cho Pitch Deck và ra mắt sản phẩm.
-- [Tối Giản Thanh Lịch (Minimalist Clean)](https://bananaslides.app/): Bố cục tinh gọn, tập trung vào ý tưởng cốt lõi và thông điệp chiến lược.
-- [Infographic & Màu Sắc (Vibrant Infographic)](https://bananaslides.app/): Tối ưu cho số liệu, biểu đồ, quy trình và bài giảng trực quan.
-- [Doanh Nghiệp & Học Thuật (Corporate Consulting)](https://bananaslides.app/): Chuẩn mực cho báo cáo quản trị, hồ sơ tư vấn và nghiên cứu học thuật.
+- [Apple Liquid Glass](https://bananaslides.app/): Frosted translucent panels ideal for SaaS demos, product launches, and startup pitch decks.
+- [Minimalist Clean](https://bananaslides.app/): Generous 35% whitespace and high-contrast typography for executive reviews and thesis defenses.
+- [Vibrant Infographic](https://bananaslides.app/): Structured timelines, diagrams, and KPI highlights for reports and lectures.
+- [Corporate Consulting](https://bananaslides.app/): Strict grid discipline and executive palettes for board decks and QBRs.
 
-## Liên kết công khai (Public Pages & Guides)
+## English Guides & Technical Documentation
 
-- [Trang chủ Banana Slides](https://bananaslides.app/): Ứng dụng tạo slide AI và trang giới thiệu cho người dùng mới.
-- [Cẩm nang Toàn tập Banana Slides](https://bananaslides.app/guide): Hướng dẫn quy trình tạo slide AI, chọn 4 phong cách và xuất file PowerPoint (PPTX) chỉnh sửa 100%.
-- [Tạo Slide PowerPoint trong 30 giây](https://bananaslides.app/ai-tao-slide-powerpoint): Công thức viết prompt 4 yếu tố cho bài thuyết trình chuyên nghiệp.
-- [Thiết kế Pitch Deck 10 Slide](https://bananaslides.app/thiet-ke-pitch-deck-goi-von): Cấu trúc Pitch Deck chuẩn quỹ đầu tư với phong cách Apple Liquid Glass.
-- [Chuyển PDF & DOCX thành Slide](https://bananaslides.app/chuyen-pdf-word-thanh-slide): Cô đọng tài liệu dài, luận văn và báo cáo thành bộ slide trực quan.
-- [7 Quy tắc Thiết kế Slide](https://bananaslides.app/quy-tac-thiet-ke-slide-chuyen-nghiep): Nguyên tắc khoảng trắng 35%, phối màu 60-30-10 và tỷ lệ 16:9.
-- [Câu hỏi thường gặp (FAQ)](https://bananaslides.app/faq): Giải đáp chi tiết về tiếng Việt, PPTX gốc, khoanh vùng vẽ lại và bảo mật.
-- [Tài liệu đầy đủ dành cho AI](https://bananaslides.app/llms-full.txt): Mô tả chi tiết quy trình hoạt động, bảng so sánh hiệu quả và FAQ song ngữ Việt - Anh.
+- [Banana Slides vs Gamma AI vs Tome & Canva (2026 Comparison)](https://bananaslides.app/en/banana-slides-vs-gamma)
+- [AI Presentation Maker With Standard & Editable PPTX Export](https://bananaslides.app/en/editable-pptx-ai-generator)
+- [Convert PDF, Word (DOCX) & Markdown to PowerPoint Slides With AI](https://bananaslides.app/en/pdf-to-powerpoint-ai)
+- [10-Slide Startup Pitch Deck Blueprint (Seed & Series A)](https://bananaslides.app/en/pitch-deck-template-guide)
+- [7 Studio Slide Design Rules: 35% Whitespace & 60-30-10 Color](https://bananaslides.app/en/presentation-design-rules)
+- [Self-Host an Open-Source AI Presentation Maker (Docker, Cloudflare & CLI)](https://bananaslides.app/en/self-host-ai-presentation-maker)
+- [Official Technical Documentation](https://docs.bananaslides.app/) (`https://docs.bananaslides.app/llms.txt`)
 
-## English Summary & Tier-1 Guides
+## Vietnamese Guides (Tiếng Việt)
 
-Banana Slides is a next-generation AI presentation generator for founders, consultants, educators, and analysts. Turn a short prompt, raw outline, or uploaded reference file (PDF, DOCX, PPTX, Markdown) into a studio-grade slide deck in 30 seconds, refine individual slides or masked regions in natural language, and download 100% editable native PowerPoint (.pptx) files.
+- [Cẩm nang Toàn tập Banana Slides](https://bananaslides.app/guide)
+- [Hướng dẫn Biến Ý tưởng thành Slide PowerPoint trong 30s](https://bananaslides.app/ai-tao-slide-powerpoint)
+- [Cấu trúc 10 Slide Pitch Deck Gọi vốn chuẩn Apple Liquid Glass](https://bananaslides.app/thiet-ke-pitch-deck-goi-von)
+- [Chuyển PDF, Word (DOCX) & Báo cáo dài thành Slide](https://bananaslides.app/chuyen-pdf-word-thanh-slide)
+- [7 Quy tắc Thiết kế Slide, Khoảng trắng 35% & Phối màu 60-30-10](https://bananaslides.app/quy-tac-thiet-ke-slide-chuyen-nghiep)
+- [Câu hỏi thường gặp (FAQ)](https://bananaslides.app/faq)
 
-- [Banana Slides vs Gamma AI vs Tome (2026 Comparison)](https://bananaslides.app/en/banana-slides-vs-gamma): Why native PPTX export, two-stage outline control, region inpainting, and optional self-hosting set Banana Slides apart.
-- [Free AI Presentation Maker With Native Editable PPTX Export](https://bananaslides.app/en/editable-pptx-ai-generator): 4-element prompt formula and 4 built-in studio templates.
-- [Convert PDF, Word (DOCX) & Markdown to PowerPoint AI](https://bananaslides.app/en/pdf-to-powerpoint-ai): How to summarize long reports into structured slides while keeping metrics intact.
-- [Official English Documentation & Comparison](https://docs.bananaslides.app/comparison): Self-hosted VitePress technical docs, Docker/Cloudflare deployment, and AI index (`https://docs.bananaslides.app/llms.txt`).
+## Trust & Maintainer Pages
+
+- [About Banana Slides](https://bananaslides.app/about)
+- [Contact Support & Maintainer](https://bananaslides.app/contact)
+- [Privacy Policy](https://bananaslides.app/privacy)
+- [Terms of Service](https://bananaslides.app/terms)

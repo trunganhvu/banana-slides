@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="google-adsense-account" content="ca-pub-6502646030432677" />
+  <title>Self-Host an Open-Source AI Presentation Maker (Docker, Cloudflare &amp; CLI) — Banana Slides</title>
+  <meta name="description" content="Complete engineering guide to self-hosting Banana Slides with Docker, Desktop, or Cloudflare Pages + Containers + R2 + Supabase using your own Gemini or OpenAI-compatible API keys." />
+  <link rel="canonical" href="https://bananaslides.app/en/self-host-ai-presentation-maker" />
+  <link rel="alternate" hreflang="en" href="https://bananaslides.app/en/self-host-ai-presentation-maker" />
+  <link rel="alternate" hreflang="x-default" href="https://bananaslides.app/en/self-host-ai-presentation-maker" />
+  <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Newsreader:opsz,wght@6..72,600;6..72,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Banana Slides" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:url" content="https://bananaslides.app/en/self-host-ai-presentation-maker" />
+  <meta property="og:title" content="Self-Host an Open-Source AI Presentation Maker (Docker &amp; Cloudflare)" />
+  <meta property="og:description" content="Deploy Banana Slides privately with your own Gemini or OpenAI-compatible API keys, R2 storage, and CLI automation." />
+  <meta property="og:image" content="https://bananaslides.app/banner.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Self-Host an Open-Source AI Presentation Maker — Banana Slides" />
+  <meta name="twitter:description" content="Run Banana Slides locally with Docker or on Cloudflare + Supabase with full data control and BYO AI API keys." />
+  <meta name="twitter:image" content="https://bananaslides.app/banner.png" />
+  <link rel="stylesheet" href="/editorial.css?v=20261223" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6502646030432677" crossorigin="anonymous"></script>
+  <script type="application/ld+json">
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Self-Host an Open-Source AI Presentation Maker With Docker, Cloudflare & CLI",
+    "image": "https://bananaslides.app/banner.png",
+    "author": {
+      "@type": "Person",
+      "name": "Vu Trung Anh",
+      "url": "https://github.com/trunganhvu"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Banana Slides",
+      "url": "https://bananaslides.app/"
+    },
+    "datePublished": "2026-12-23",
+    "dateModified": "2026-12-23",
+    "inLanguage": "en",
+    "mainEntityOfPage": "https://bananaslides.app/en/self-host-ai-presentation-maker",
+    "speakable": {
+      "@type": "SpeakableSpecification",
+      "cssSelector": ["h1", ".tldr-box"]
+    }
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://bananaslides.app/" },
+      { "@type": "ListItem", "position": 2, "name": "Self-Hosting Guide", "item": "https://bananaslides.app/en/self-host-ai-presentation-maker" }
+    ]
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Which AI API providers work with a self-hosted Banana Slides instance?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Self-hosted Banana Slides supports both native Google Gemini APIs and OpenAI-compatible text and image endpoints, configured either via environment variables in .env or directly inside the in-app Settings screen."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How much does it cost to host a private cloud instance of Banana Slides?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Running locally via Docker Compose or Desktop costs zero hosting fees beyond your direct AI API usage. Hosting a public or team cloud stack on Cloudflare Pages, Cloudflare Containers, R2 object storage, and Supabase Postgres typically starts around $5 per month plus AI token costs."
+        }
+      }
+    ]
+  }
+]
+  </script>
+  <style id="geo-tldr-style">.tldr-box{margin:14px 0 22px;padding:14px 18px;border-left:4px solid #D97706;background:rgba(248, 250, 252, 0.96);border-radius:0 10px 10px 0;font-size:0.95rem;line-height:1.65;color:#1E293B;}.tldr-label{display:block;font-size:0.74rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#D97706;margin-bottom:4px;}</style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="navbar-inner">
+      <a href="/" class="brand-logo">
+        <img src="/favicon.png" alt="Banana Slides" width="28" height="28" style="border-radius:6px;" />
+        <span class="brand-name">Banana Slides</span>
+      </a>
+      <nav class="top-nav" aria-label="Main navigation">
+        <a href="/">Open App</a>
+        <a href="/en/banana-slides-vs-gamma">vs Gamma AI</a>
+        <a href="/en/editable-pptx-ai-generator">Editable PPTX</a>
+        <a href="/en/pdf-to-powerpoint-ai">PDF to PPTX</a>
+        <a href="/en/self-host-ai-presentation-maker" class="active">Self-Host</a>
+        <a href="https://docs.bananaslides.app/deployment">Docs</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="editorial-shell">
+    <main class="editorial-main">
+      <article class="paper-card">
+        <h1>Self-Host an Open-Source AI Presentation Maker (Docker, Cloudflare &amp; CLI)</h1>
+        <div class="lead-meta">By Vu Trung Anh (Banana Slides Engineering) &bull; Category: Open-Source &amp; Cloud Architecture &bull; Updated: December 23, 2026</div>
+        <div class="tldr-box"><span class="tldr-label">Quick Summary</span>When internal PDFs, board financials, or engineering RFCs cannot leave your infrastructure, Banana Slides lets you self-host the entire AI presentation stack via Docker Compose, Desktop App, or Cloudflare Pages + Containers + R2 + Supabase with your own Gemini or OpenAI-compatible API keys and CLI automation.</div>
+
+        <h2>Why Engineering &amp; Consulting Teams Self-Host Slide Generators</h2>
+        <p>Closed SaaS slide tools charge per-seat monthly subscriptions while storing confidential client memos and revenue tables on vendor-controlled servers. Self-hosting Banana Slides gives technical teams three direct advantages:</p>
+        <ul>
+          <li><strong>Zero per-seat markup:</strong> Pay only raw wholesale API token rates to your chosen Gemini or OpenAI-compatible provider.</li>
+          <li><strong>Full data residency &amp; storage control:</strong> Keep uploaded PDFs, generated slide images, and SQLite/PostgreSQL metadata inside your own Docker volume, private VPC, or Cloudflare R2 + Supabase project.</li>
+          <li><strong>Reproducible pipeline automation:</strong> Generate weekly QBRs or engineering sprint decks from Markdown files in CI/CD using the <code>banana-slides-cli</code> or backend CLI tools.</li>
+        </ul>
+
+        <figure class="editorial-figure">
+          <img src="/templates/template_corporate_consulting-preview.webp" alt="Banana Slides Corporate Consulting 16:9 layout generated by self-hosted presentation stack" width="1280" height="720" loading="lazy" />
+          <figcaption>Self-hosted instances include all four studio themes, per-page custom templates, local OpenCV + RMBG-2.0 Editable PPTX (Beta) extraction, and FFmpeg narrated video export.</figcaption>
+        </figure>
+
+        <h2>Comparing All 4 Deployment Topologies</h2>
+        <div style="overflow-x: auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Deployment Option</th>
+                <th>Best Fit</th>
+                <th>Storage &amp; Auth</th>
+                <th>Estimated Hosting Cost</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Docker Compose (Local / VPS)</strong></td>
+                <td>Fastest private team deployment with FFmpeg &amp; OpenCV preinstalled</td>
+                <td>Local disk volume + SQLite / Postgres + optional Access Code</td>
+                <td>$0 locally (or existing VPS)</td>
+              </tr>
+              <tr>
+                <td><strong>Cloudflare + Supabase Stack</strong></td>
+                <td>Global low-latency web access with Google SSO &amp; R2 storage</td>
+                <td>Cloudflare Pages + Containers + R2 + Supabase Postgres</td>
+                <td>~$5 / month + API usage</td>
+              </tr>
+              <tr>
+                <td><strong>Desktop App</strong></td>
+                <td>Individual researchers, founders, and offline-first workflows</td>
+                <td>Local app data directory (zero cloud server setup)</td>
+                <td>$0 + API usage</td>
+              </tr>
+              <tr>
+                <td><strong><code>banana-slides-cli</code></strong></td>
+                <td>Scriptable slide builds and AI coding agent workflows</td>
+                <td>Local filesystem + Markdown / JSON inputs</td>
+                <td>$0 + API usage</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>5-Minute Local Docker Compose Quickstart</h2>
+        <p>All required Python backend dependencies—including OpenCV for Editable PPTX (Beta) background inpainting and FFmpeg with <code>libass</code> for narrated MP4 video export—are packaged inside the official Docker configuration:</p>
+        <pre><code>git clone https://github.com/trunganhvu/banana-slides
+cd banana-slides
+cp .env.example .env
+# Add your GOOGLE_API_KEY or OpenAI-compatible credentials inside .env
+docker compose up -d --build</code></pre>
+        <p>Once both containers report healthy, open <code>http://localhost:3011</code> in your browser. Verify backend readiness at <code>http://localhost:5011/health</code> and inspect real-time logs with <code>docker logs -f --tail 100 banana-slides-backend</code>.</p>
+
+        <h2>Production Hardening Checklist for Shared Team Instances</h2>
+        <ol>
+          <li><strong>Enable authentication or an access guard:</strong> Configure Google OAuth (<code>GOOGLE_CLIENT_ID</code>) or an instance access code so unauthorized visitors cannot burn your AI provider quota.</li>
+          <li><strong>Run a single backend process per data directory:</strong> Background export tasks (Editable PPTX and narrated MP4) track heartbeats in-process; never point two separate backend instances at the same local SQLite/data directory simultaneously.</li>
+          <li><strong>Cache the local RMBG-2.0 ONNX model:</strong> Mount a persistent volume at <code>~/.cache/banana-slides/models/</code> (or set <code>RMBG_MODEL_PATH</code>) so transparent icon extraction in Editable PPTX (Beta) does not redownload the ~512MB weights after container restarts.</li>
+          <li><strong>Configure explicit vision models for Editable PPTX:</strong> Ensure your image caption/vision configuration points to a vision-capable model (such as Gemini Vision) so text-layer extraction succeeds without <code>EXPORT_STYLE_MODEL_UNSUPPORTED</code> errors.</li>
+        </ol>
+
+        <h2>Frequently Asked Questions</h2>
+        <h3>Which AI API providers work with a self-hosted Banana Slides instance?</h3>
+        <p>Self-hosted Banana Slides supports both native Google Gemini APIs and OpenAI-compatible text and image endpoints, configured either via environment variables in .env or directly inside the in-app Settings screen.</p>
+
+        <h3>How much does it cost to host a private cloud instance of Banana Slides?</h3>
+        <p>Running locally via Docker Compose or Desktop costs zero hosting fees beyond your direct AI API usage. Hosting a public or team cloud stack on Cloudflare Pages, Cloudflare Containers, R2 object storage, and Supabase Postgres typically starts around $5 per month plus AI token costs.</p>
+
+        <div class="author-box">
+          <strong>About the Author:</strong> Written by <strong>Vu Trung Anh</strong>, maintainer of <a href="https://github.com/trunganhvu/banana-slides" target="_blank" rel="noopener" style="color:var(--accent-dark);">banana-slides</a>. Follow step-by-step cloud manifests in the <a href="https://docs.bananaslides.app/deployment" style="color:var(--accent-dark);">Cloud Deployment Guide</a> and <a href="https://docs.bananaslides.app/configuration" style="color:var(--accent-dark);">Configuration Reference</a>.
+        </div>
+
+        <div class="callout">
+          <strong>Read the full technical docs:</strong> Explore Docker, Cloudflare Containers, Supabase Postgres, and <code>banana-slides-cli</code> references at <code>docs.bananaslides.app</code>.
+          <br /><a href="https://docs.bananaslides.app/deployment" class="cta-btn">Open Cloud Deployment Docs &rarr;</a>
+        </div>
+      </article>
+    </main>
+
+    <aside class="editorial-sidebar" aria-label="English guides">
+      <div class="sidebar-card">
+        <h3 class="sidebar-title">English Guides</h3>
+        <ul class="sidebar-nav">
+          <li><a href="/">Open Banana Slides App</a></li>
+          <li><a href="/en/banana-slides-vs-gamma">Banana Slides vs Gamma AI</a></li>
+          <li><a href="/en/editable-pptx-ai-generator">PPTX &amp; Editable PPTX Guide</a></li>
+          <li><a href="/en/pdf-to-powerpoint-ai">Convert PDF &amp; DOCX to PPTX</a></li>
+          <li><a href="/en/pitch-deck-template-guide">10-Slide Pitch Deck Blueprint</a></li>
+          <li><a href="/en/presentation-design-rules">7 Studio Slide Design Rules</a></li>
+          <li><a href="/en/self-host-ai-presentation-maker">Self-Hosting Guide</a></li>
+        </ul>
+      </div>
+      <div class="sidebar-card">
+        <h3 class="sidebar-title">Developer Docs</h3>
+        <p style="font-size:0.88rem;color:var(--muted);margin:0 0 10px;">CLI references, environment variables, and source builds:</p>
+        <a href="https://docs.bananaslides.app/npm-cli" style="font-family:'JetBrains Mono',monospace;font-size:0.85rem;color:var(--accent-dark);font-weight:600;text-decoration:none;">docs.bananaslides.app/npm-cli &rarr;</a>
+      </div>
+    </aside>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-links">
+        <a href="/">App</a>
+        <a href="/en/banana-slides-vs-gamma">vs Gamma AI</a>
+        <a href="/en/editable-pptx-ai-generator">Editable PPTX</a>
+        <a href="/en/pdf-to-powerpoint-ai">PDF to PowerPoint</a>
+        <a href="/en/pitch-deck-template-guide">Pitch Deck</a>
+        <a href="/en/presentation-design-rules">Design Rules</a>
+        <a href="/en/self-host-ai-presentation-maker">Self-Host</a>
+        <a href="https://docs.bananaslides.app/">Documentation</a>
+        <a href="/about">About</a>
+        <a href="/contact">Contact</a>
+        <a href="/privacy">Privacy</a>
+        <a href="/terms">Terms</a>
+      </div>
+      <div class="footer-copy">&copy; 2026 Banana Slides (bananaslides.app) — Maintained by Vu Trung Anh.</div>
+    </div>
+  </footer>
+</body>
+</html>

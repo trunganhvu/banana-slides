@@ -47,7 +47,7 @@ export default defineConfig(({ mode }) => {
   const gitTag = env.VITE_APP_VERSION_TAG || gitValue('git describe --tags --exact-match HEAD')
   const gitSha = env.VITE_APP_COMMIT_SHA || gitValue('git rev-parse HEAD')
   const gitShortSha = env.VITE_APP_COMMIT_SHORT_SHA || gitSha.slice(0, 7)
-  
+
   return {
     base: './',
     envDir,
@@ -62,14 +62,22 @@ export default defineConfig(({ mode }) => {
         '@': path.resolve(__dirname, './src'),
       },
     },
+    build: {
+      rollupOptions: {
+        input: {
+          main: path.resolve(__dirname, 'index.html'),
+          app: path.resolve(__dirname, 'app.html'),
+        },
+      },
+    },
     server: {
       port: frontendPort,
-      host: true, // 
+      host: true, //
       watch: {
-        usePolling: true, // WSL 
+        usePolling: true, // WSL
       },
       hmr: {
-        overlay: true, // 
+        overlay: true, //
       },
       proxy: {
         // Logic

@@ -1,19 +1,44 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="google-adsense-account" content="ca-pub-6502646030432677" />
-  <title>Chính Sách Bảo Mật (Privacy Policy) - Banana Slides</title>
-  <meta name="description" content="Chính sách bảo mật dữ liệu người dùng, đăng nhập Google SSO và quy định cookie quảng cáo Google AdSense tại bananaslides.app." />
+  <title>Privacy Policy (Chính Sách Bảo Mật) — Banana Slides</title>
+  <meta name="description" content="Privacy Policy for bananaslides.app and docs.bananaslides.app covering Google Sign-In, uploaded documents, Cloudflare, Supabase, AI model providers, Google AdSense cookies, and data deletion rights." />
   <link rel="canonical" href="https://bananaslides.app/privacy" />
   <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Newsreader:opsz,wght@6..72,600;6..72,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/editorial.css?v=20261202" />
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6502646030432677" crossorigin="anonymous"></script>
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Banana Slides" />
+  <meta property="og:url" content="https://bananaslides.app/privacy" />
+  <meta property="og:title" content="Privacy Policy — Banana Slides (bananaslides.app)" />
+  <meta property="og:description" content="Transparent disclosure of account authentication, uploaded files, infrastructure providers (Cloudflare, Supabase, AI APIs), Google AdSense cookies, and your privacy rights." />
+  <meta property="og:image" content="https://bananaslides.app/banner.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Privacy Policy — Banana Slides" />
+  <meta name="twitter:description" content="How Banana Slides collects, processes, protects, and deletes user data across bananaslides.app and docs.bananaslides.app." />
+  <meta name="twitter:image" content="https://bananaslides.app/banner.png" />
+  <link rel="stylesheet" href="/editorial.css?v=20261223" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Privacy Policy — Banana Slides",
+    "url": "https://bananaslides.app/privacy",
+    "dateModified": "2026-12-23",
+    "inLanguage": ["en", "vi"],
+    "publisher": {
+      "@type": "Organization",
+      "name": "Banana Slides",
+      "url": "https://bananaslides.app/"
+    }
+  }
+  </script>
 </head>
 <body>
   <header class="navbar">
@@ -22,39 +47,62 @@
         <img src="/favicon.png" alt="Banana Slides" width="28" height="28" style="border-radius:6px;" />
         <span class="brand-name">Banana Slides</span>
       </a>
-      <nav class="top-nav" aria-label="Điều hướng chính">
-        <a href="/">Ứng dụng AI</a>
-        <a href="/guide">Cẩm nang</a>
-        <a href="/faq">FAQ</a>
-        <a href="/privacy" class="active">Bảo mật</a>
-        <a href="/terms">Điều khoản</a>
+      <nav class="top-nav" aria-label="Main navigation">
+        <a href="/">App</a>
+        <a href="/guide">Guides (VI)</a>
+        <a href="https://docs.bananaslides.app/">Docs</a>
+        <a href="/about">About</a>
+        <a href="/privacy" class="active">Privacy</a>
+        <a href="/terms">Terms</a>
       </nav>
     </div>
   </header>
 
-  <div class="editorial-shell" style="grid-template-columns: minmax(0, 1fr); max-width: 860px;">
+  <div class="editorial-shell" style="grid-template-columns: minmax(0, 1fr); max-width: 880px;">
     <main class="editorial-main">
       <article class="paper-card">
-        <h1>Chính Sách Bảo Mật (Privacy Policy)</h1>
-        <div class="lead-meta">Hiệu lực từ: 02/12/2026 &bull; Tên miền áp dụng: https://bananaslides.app</div>
+        <h1>Privacy Policy (Chính Sách Bảo Mật)</h1>
+        <div class="lead-meta">Effective Date: December 23, 2026 &bull; Scope: https://bananaslides.app &amp; https://docs.bananaslides.app &bull; Operator: Vu Trung Anh</div>
 
-        <p><strong>Banana Slides</strong> cam kết bảo vệ quyền riêng tư và dữ liệu cá nhân của bạn khi truy cập website và sử dụng công cụ tạo bài thuyết trình AI tại <code>https://bananaslides.app</code>.</p>
+        <p><strong>Banana Slides</strong> respects your privacy and is committed to transparent data practices across our hosted web application (<code>https://bananaslides.app</code>) and technical documentation site (<code>https://docs.bananaslides.app</code>). This policy explains what data we collect, which third-party infrastructure and advertising partners process data, and how you can control or delete your information.</p>
 
-        <h2>1. Dữ Liệu Tài Khoản &amp; Tài Liệu Người Dùng</h2>
+        <h2>1. Information We Collect</h2>
         <ul>
-          <li>Khi bạn đăng nhập bằng Google SSO, hệ thống chỉ thu thập thông tin định danh cơ bản (email, tên hiển thị, ảnh đại diện) nhằm xác thực phiên làm việc và lưu trữ các dự án slide của riêng bạn.</li>
-          <li>Nội dung dàn ý, câu lệnh (prompt) và tài liệu tải lên chỉ được dùng để thực thi yêu cầu tạo, chỉnh sửa và xuất slide theo thao tác của bạn.</li>
+          <li><strong>Browser-Only Sandbox &amp; Reading:</strong> You can read all guides, use the homepage Outline &amp; Prompt Builder, and export Markdown outlines without creating an account. Local browser preferences (such as selected language or light/dark theme) are stored solely in your browser's <code>localStorage</code>.</li>
+          <li><strong>Google Sign-In (OAuth 2.0):</strong> When you choose to sign in to the AI workspace, Google Sign-In provides your basic profile identifiers (email address, display name, and avatar URL) strictly to authenticate your session and isolate your private slide projects from other users.</li>
+          <li><strong>User Prompts, Outlines &amp; Uploaded Reference Files:</strong> Prompts, slide descriptions, and uploaded files (PDF, DOCX, PPTX, TXT, Markdown, or reference images) are processed solely to generate, edit, and export your requested presentations.</li>
+          <li><strong>User-Provided API Keys (BYO Keys):</strong> If you configure your own Gemini or OpenAI-compatible API keys in Settings, they are used strictly to execute your generation requests against your selected provider.</li>
         </ul>
 
-        <h2>2. Cookie Quảng Cáo &amp; Google AdSense</h2>
+        <h2>2. Infrastructure, Storage &amp; AI Service Providers</h2>
+        <p>To operate Banana Slides reliably and securely, we rely on the following infrastructure and sub-processing partners:</p>
         <ul>
-          <li>Chúng tôi sử dụng dịch vụ quảng cáo <strong>Google AdSense</strong> của bên thứ ba (nhà xuất bản <code>pub-6502646030432677</code>) để duy trì vận hành miễn phí công cụ.</li>
-          <li>Google sử dụng cookie (bao gồm cookie DART / Advertising cookies) để phân phát quảng cáo phù hợp dựa trên các lượt truy cập trước đây của người dùng tới trang web này hoặc các trang web khác trên Internet.</li>
-          <li>Người dùng có thể từ chối quảng cáo cá nhân hóa bất cứ lúc nào bằng cách truy cập <a href="https://adssettings.google.com/" target="_blank" rel="noopener noreferrer" style="color:var(--accent-dark);">Cài đặt Quảng cáo Google (Google Ads Settings)</a> hoặc <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer" style="color:var(--accent-dark);">aboutads.info</a>.</li>
+          <li><strong>Cloudflare (Pages, Workers, R2 &amp; CDN/Security):</strong> Serves static web assets, routes API traffic, protects against abuse/DDoS, and stores generated presentation assets and exports in isolated object storage.</li>
+          <li><strong>Supabase (Managed PostgreSQL):</strong> Stores authenticated user records, project outlines, slide metadata, and export task history.</li>
+          <li><strong>Google Identity Services (Google Sign-In):</strong> Handles OAuth authentication for workspace sign-in.</li>
+          <li><strong>AI Model Providers (Google Gemini &amp; OpenAI-Compatible APIs):</strong> Text outlines, image prompts, and vision-based Editable PPTX extraction requests are transmitted over HTTPS to the configured AI provider solely to fulfill your active project actions. Please avoid uploading regulated health, payment-card, or classified records to the public hosted instance; for strict internal confidentiality, use our <a href="/en/self-host-ai-presentation-maker" style="color:var(--accent-dark);">self-hosted open-source deployment</a>.</li>
         </ul>
 
-        <h2>3. Quyền Yêu Cầu Xóa Dữ Liệu</h2>
-        <p>Bạn có quyền yêu cầu xem lại hoặc xóa dữ liệu tài khoản của mình bằng cách gửi email tới <a href="mailto:vutrunganh.workit@gmail.com" style="color:var(--accent-dark);font-weight:600;">vutrunganh.workit@gmail.com</a>.</p>
+        <h2>3. Advertising &amp; Google AdSense Cookies</h2>
+        <ul>
+          <li>To keep public educational guides and tools free to access, we display advertising via <strong>Google AdSense</strong> (publisher ID <code>pub-6502646030432677</code>) on eligible public content pages. We intentionally exclude AdSense ad scripts from legal/policy pages, 404 error pages, and authenticated workspace routes.</li>
+          <li>Third-party vendors, including Google, use cookies and similar technologies to serve ads based on a user's prior visits to this website or other websites on the Internet.</li>
+          <li>Google's use of advertising cookies enables it and its partners to serve relevant ads to visitors. You can manage or opt out of personalized advertising at any time via <a href="https://adssettings.google.com/" target="_blank" rel="noopener noreferrer" style="color:var(--accent-dark);">Google Ads Settings</a>, learn how Google uses data across partner sites at <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer" style="color:var(--accent-dark);">Google Partner Sites Policy</a>, or visit the <a href="https://optout.networkadvertising.org/" target="_blank" rel="noopener noreferrer" style="color:var(--accent-dark);">Network Advertising Initiative Opt-Out Tool</a>.</li>
+        </ul>
+
+        <h2>4. Data Retention, Security &amp; Your Deletion Rights</h2>
+        <p>You can delete individual projects and exported files directly inside the Banana Slides History and Export Tasks panels at any time—deletion permanently removes project pages, descriptions, and generated slide images from active storage. To request full account deletion or a copy of your stored account metadata, email <a href="mailto:vutrunganh.workit@gmail.com" style="color:var(--accent-dark);font-weight:600;">vutrunganh.workit@gmail.com</a> with the subject <code>[Privacy]</code>. We process verified deletion requests within 7 business days.</p>
+
+        <h2>5. Children's Privacy &amp; Policy Updates</h2>
+        <p>Banana Slides is not directed to children under 13 years of age (or the applicable minimum digital consent age in your jurisdiction), and we do not knowingly collect personal data from children. If we update this Privacy Policy, we will revise the Effective Date at the top of this page.</p>
+
+        <h2>6. Tóm Tắt Chính Sách Bảo Mật (Tiếng Việt)</h2>
+        <ul>
+          <li><strong>Dữ liệu tài khoản &amp; tài liệu:</strong> Khi đăng nhập Google SSO, hệ thống chỉ dùng email, tên hiển thị và ảnh đại diện để tách biệt dự án cá nhân. Dàn ý, prompt và tệp PDF/DOCX/PPTX bạn tải lên chỉ phục vụ tạo và xuất slide theo yêu cầu của bạn.</li>
+          <li><strong>Hạ tầng &amp; bên xử lý phụ:</strong> Dữ liệu vận hành qua <strong>Cloudflare</strong> (Pages, Workers, R2, bảo mật mạng), <strong>Supabase</strong> (cơ sở dữ liệu PostgreSQL), <strong>Google Sign-In</strong> và nhà cung cấp mô hình AI bạn cấu hình (Google Gemini / OpenAI-compatible).</li>
+          <li><strong>Cookie quảng cáo Google AdSense:</strong> Quảng cáo Google AdSense (<code>pub-6502646030432677</code>) chỉ xuất hiện trên các trang nội dung công khai đủ điều kiện (không đặt quảng cáo trên trang chính sách, trang lỗi 404 hay màn hình làm việc yêu cầu đăng nhập). Bạn có thể tắt quảng cáo cá nhân hóa tại <a href="https://adssettings.google.com/" target="_blank" rel="noopener noreferrer" style="color:var(--accent-dark);">Cài đặt Quảng cáo Google</a>.</li>
+          <li><strong>Quyền xóa dữ liệu:</strong> Bạn có thể xóa trực tiếp từng dự án trong mục Lịch sử hoặc gửi yêu cầu xóa toàn bộ tài khoản tới <a href="mailto:vutrunganh.workit@gmail.com" style="color:var(--accent-dark);font-weight:600;">vutrunganh.workit@gmail.com</a>.</li>
+        </ul>
       </article>
     </main>
   </div>
@@ -62,15 +110,17 @@
   <footer class="site-footer">
     <div class="footer-inner">
       <div class="footer-links">
-        <a href="/">Trang chủ</a>
-        <a href="/guide">Cẩm nang</a>
+        <a href="/">Home</a>
+        <a href="/en/banana-slides-vs-gamma">vs Gamma AI</a>
+        <a href="/guide">Guides (VI)</a>
+        <a href="https://docs.bananaslides.app/">Docs</a>
         <a href="/faq">FAQ</a>
-        <a href="/about">Giới thiệu</a>
-        <a href="/contact">Liên hệ</a>
-        <a href="/privacy">Chính sách Bảo mật</a>
-        <a href="/terms">Điều khoản</a>
+        <a href="/about">About</a>
+        <a href="/contact">Contact</a>
+        <a href="/privacy">Privacy Policy</a>
+        <a href="/terms">Terms of Service</a>
       </div>
-      <div class="footer-copy">&copy; 2026 Banana Slides (bananaslides.app). Bảo lưu mọi quyền.</div>
+      <div class="footer-copy">&copy; 2026 Banana Slides (bananaslides.app) — Maintained by Vu Trung Anh.</div>
     </div>
   </footer>
 </body>

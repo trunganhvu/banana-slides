@@ -34,7 +34,8 @@ function interpolate(str: string, params?: Record<string, unknown>): string {
  */
 export function getT<T extends NestedRecord>(translations: Translations<T>) {
   return (key: string, params?: Record<string, unknown>): string => {
-    const isEn = i18n.language?.startsWith('en');
+    const activeLang = (i18n.resolvedLanguage || i18n.language || 'en').toLowerCase();
+    const isEn = !(activeLang.startsWith('vi') || activeLang.startsWith('zh'));
     const dict = isEn ? translations.en : (translations.vi ?? translations.zh ?? translations.en);
     const val = getByPath(dict, key);
     if (typeof val === 'string') {

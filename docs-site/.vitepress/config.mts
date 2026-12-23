@@ -1,5 +1,10 @@
-import { defineConfig, type DefaultTheme } from 'vitepress'
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { defineConfig, type DefaultTheme, type HeadConfig } from 'vitepress'
 
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
+const DOCS_ROOT = path.resolve(__dirname, '..')
 const HOSTNAME = 'https://docs.bananaslides.app'
 const ADSENSE_CLIENT = 'ca-pub-6502646030432677'
 
@@ -97,10 +102,14 @@ const viSidebar: DefaultTheme.SidebarItem[] = [
   },
 ]
 
+function toCanonicalPath(relativePath: string): string {
+  return relativePath.replace(/(^|\/)index\.md$/, '$1').replace(/\.md$/, '')
+}
+
 export default defineConfig({
   title: 'Banana Slides Docs',
   description:
-    'Official Banana Slides Documentation — AI-native presentation maker that turns prompts, outlines, and PDF/DOCX files into 100% editable native PowerPoint (.pptx) decks.',
+    'Official Banana Slides Documentation — Open-source AI-native presentation maker with two-stage outline control, region inpainting, Standard PPTX, Editable PPTX (Beta), PDF, and self-hosting.',
   outDir: './dist',
   cleanUrls: true,
   lastUpdated: false,
@@ -114,20 +123,11 @@ export default defineConfig({
     hostname: HOSTNAME,
   },
 
+  // Keep global head free of AdSense & index directives so 404.html NEVER loads ads or gets indexed
   head: [
     ['link', { rel: 'icon', type: 'image/svg+xml', href: '/logo/banana.svg' }],
     ['link', { rel: 'icon', type: 'image/png', href: '/favicon.png' }],
     ['meta', { name: 'theme-color', content: '#f59e0b' }],
-    ['meta', { name: 'robots', content: 'index, follow, max-image-preview:large' }],
-    ['meta', { name: 'google-adsense-account', content: ADSENSE_CLIENT }],
-    [
-      'script',
-      {
-        async: '',
-        src: `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`,
-        crossorigin: 'anonymous',
-      },
-    ],
     ['meta', { property: 'og:site_name', content: 'Banana Slides Docs' }],
     ['meta', { property: 'og:type', content: 'website' }],
     ['meta', { property: 'og:image', content: `${HOSTNAME}/banner.png` }],
@@ -135,18 +135,58 @@ export default defineConfig({
     ['meta', { name: 'twitter:image', content: `${HOSTNAME}/banner.png` }],
   ],
 
-  transformPageData(pageData) {
-    if (pageData.relativePath === '404.md') return
-    const canonicalPath = pageData.relativePath
-      .replace(/(^|\/)index\.md$/, '$1')
-      .replace(/\.md$/, '')
+  transformHead({ pageData, page }) {
+    const relPath = pageData.relativePath || page || ''
+    const is404 =
+      Boolean(pageData.isNotFound) ||
+      relPath === '404.md' ||
+      relPath === '404.html' ||
+      page === '404.md' ||
+      page === '404.html'
+
+    if (is404) {
+      return [['meta', { name: 'robots', content: 'noindex, follow' }]]
+    }
+
+    const canonicalPath = toCanonicalPath(relPath)
     const canonicalUrl = `${HOSTNAME}/${canonicalPath}`
 
-    pageData.frontmatter.head ??= []
-    pageData.frontmatter.head.push(
+    const extraHead: HeadConfig[] = [
+      ['meta', { name: 'robots', content: 'index, follow, max-image-preview:large' }],
+      ['meta', { name: 'google-adsense-account', content: ADSENSE_CLIENT }],
+      [
+        'script',
+        {
+          async: '',
+          src: `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`,
+          crossorigin: 'anonymous',
+        },
+      ],
       ['link', { rel: 'canonical', href: canonicalUrl }],
       ['meta', { property: 'og:url', content: canonicalUrl }],
-    )
+    ]
+
+    // Bidirectional hreflang alternates between root (en) and /vi/ pages
+    const isVi = relPath.startsWith('vi/')
+    const enRel = isVi ? relPath.slice(3) : relPath
+    const viRel = isVi ? relPath : `vi/${relPath}`
+
+    const enExists = fs.existsSync(path.join(DOCS_ROOT, enRel))
+    const viExists = fs.existsSync(path.join(DOCS_ROOT, viRel))
+
+    if (enExists) {
+      const enUrl = `${HOSTNAME}/${toCanonicalPath(enRel)}`
+      extraHead.push(
+        ['link', { rel: 'alternate', hreflang: 'en', href: enUrl }],
+        ['link', { rel: 'alternate', hreflang: 'x-default', href: enUrl }],
+      )
+    }
+    if (viExists) {
+      const viUrl = `${HOSTNAME}/${toCanonicalPath(viRel)}`
+      extraHead.push(['link', { rel: 'alternate', hreflang: 'vi', href: viUrl }])
+    }
+
+    return extraHead
   },
 
   themeConfig: {
@@ -163,8 +203,8 @@ export default defineConfig({
 
     footer: {
       message:
-        '<a href="https://bananaslides.app" target="_blank" rel="noopener">Open Web App</a> · <a href="https://bananaslides.app/about" target="_blank" rel="noopener">About</a> · <a href="https://bananaslides.app/contact" target="_blank" rel="noopener">Contact</a> · <a href="https://bananaslides.app/privacy" target="_blank" rel="noopener">Privacy Policy</a> · <a href="https://bananaslides.app/terms" target="_blank" rel="noopener">Terms of Service</a>',
-      copyright: '© 2026 Banana Slides. Self-hosted on Cloudflare Pages.',
+        '<a href="https://bananaslides.app/" target="_blank" rel="noopener">Open Web App</a> · <a href="https://bananaslides.app/about" target="_blank" rel="noopener">About</a> · <a href="https://bananaslides.app/contact" target="_blank" rel="noopener">Contact</a> · <a href="https://bananaslides.app/privacy" target="_blank" rel="noopener">Privacy Policy</a> · <a href="https://bananaslides.app/terms" target="_blank" rel="noopener">Terms of Service</a>',
+      copyright: '© 2026 Banana Slides — Maintained by Vu Trung Anh.',
     },
   },
 
@@ -179,7 +219,7 @@ export default defineConfig({
           { text: 'Comparison', link: '/comparison' },
           { text: 'npm CLI & Skills', link: '/npm-cli' },
           { text: 'CLI', link: '/cli' },
-          { text: 'Open App ↗', link: 'https://bananaslides.app' },
+          { text: 'Open App ↗', link: 'https://bananaslides.app/' },
         ],
         sidebar: enSidebar,
         outline: { label: 'On this page', level: [2, 3] },
@@ -191,7 +231,7 @@ export default defineConfig({
       lang: 'vi',
       title: 'Tài liệu Banana Slides',
       description:
-        'Tài liệu chính thức của Banana Slides — Nền tảng tạo slide PowerPoint bằng AI từ ý tưởng, dàn ý hoặc PDF/Word và xuất file PPTX chỉnh sửa 100%.',
+        'Tài liệu chính thức của Banana Slides — Nền tảng tạo slide PowerPoint 16:9 bằng AI từ ý tưởng, dàn ý hoặc PDF/Word với PPTX chuẩn, Editable PPTX (Beta) và tự triển khai mã nguồn mở.',
       themeConfig: {
         nav: [
           { text: 'Bắt đầu nhanh', link: '/vi/quickstart' },
@@ -199,7 +239,7 @@ export default defineConfig({
           { text: 'Triển khai Cloud', link: '/vi/deployment' },
           { text: 'npm CLI & Skills', link: '/vi/npm-cli' },
           { text: 'CLI', link: '/vi/cli' },
-          { text: 'Mở Ứng dụng ↗', link: 'https://bananaslides.app/?lang=vi' },
+          { text: 'Mở Ứng dụng ↗', link: 'https://bananaslides.app/' },
         ],
         sidebar: viSidebar,
         outline: { label: 'Trong trang này', level: [2, 3] },

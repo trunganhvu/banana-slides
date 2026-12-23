@@ -9,9 +9,11 @@ Disallow: /cdn-cgi/
 
 User-agent: Mediapartners-Google
 Allow: /
+Disallow: /cdn-cgi/
 
 User-agent: AdsBot-Google
 Allow: /
+Disallow: /cdn-cgi/
 
 User-agent: OAI-SearchBot
 Allow: /

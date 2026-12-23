@@ -39,7 +39,9 @@ function interpolate(str: string, params?: Record<string, unknown>): string {
  */
 export function useT<T extends NestedRecord>(translations?: Translations<T>) {
   const { t: globalT, i18n } = useTranslation();
-  const isEn = i18n.language?.startsWith('en');
+  const activeLang = (i18n.resolvedLanguage || i18n.language || 'en').toLowerCase();
+  const isVi = activeLang.startsWith('vi') || activeLang.startsWith('zh');
+  const isEn = !isVi;
 
   const t = useCallback(
     (key: string, params?: Record<string, unknown>): string => {

@@ -3,7 +3,7 @@
 /en / 301
 /en/ / 301
 /en/index.html / 301
-/history / 200
-/admin / 200
-/settings / 200
-/project/* / 200
+/history /app.html 200
+/admin /app.html 200
+/settings /app.html 200
+/project/* /app.html 200

@@ -12,9 +12,21 @@ Disallow: /cdn-cgi/
 
 User-agent: Mediapartners-Google
 Allow: /
+Disallow: /api/
+Disallow: /admin
+Disallow: /project/
+Disallow: /settings
+Disallow: /history
+Disallow: /cdn-cgi/
 
 User-agent: AdsBot-Google
 Allow: /
+Disallow: /api/
+Disallow: /admin
+Disallow: /project/
+Disallow: /settings
+Disallow: /history
+Disallow: /cdn-cgi/
 
 User-agent: Bingbot
 Allow: /
