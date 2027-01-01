@@ -6,7 +6,6 @@ import { defineConfig, type DefaultTheme, type HeadConfig } from 'vitepress'
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const DOCS_ROOT = path.resolve(__dirname, '..')
 const HOSTNAME = 'https://docs.bananaslides.app'
-const ADSENSE_CLIENT = 'ca-pub-6502646030432677'
 
 const enSidebar: DefaultTheme.SidebarItem[] = [
   {
@@ -153,15 +152,6 @@ export default defineConfig({
 
     const extraHead: HeadConfig[] = [
       ['meta', { name: 'robots', content: 'index, follow, max-image-preview:large' }],
-      ['meta', { name: 'google-adsense-account', content: ADSENSE_CLIENT }],
-      [
-        'script',
-        {
-          async: '',
-          src: `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`,
-          crossorigin: 'anonymous',
-        },
-      ],
       ['link', { rel: 'canonical', href: canonicalUrl }],
       ['meta', { property: 'og:url', content: canonicalUrl }],
     ]
@@ -213,7 +203,7 @@ export default defineConfig({
 
     footer: {
       message:
-        '<a href="https://bananaslides.app/" target="_blank" rel="noopener">Open Web App</a> · <a href="https://bananaslides.app/about" target="_blank" rel="noopener">About</a> · <a href="https://bananaslides.app/contact" target="_blank" rel="noopener">Contact</a> · <a href="https://bananaslides.app/privacy" target="_blank" rel="noopener">Privacy Policy</a> · <a href="https://bananaslides.app/terms" target="_blank" rel="noopener">Terms of Service</a>',
+        '<a href="https://bananaslides.app/" target="_blank" rel="noopener">Open Web App</a> · <a href="https://bananaslides.app/guides" target="_blank" rel="noopener">Editorial Guides</a> · <a href="https://bananaslides.app/about" target="_blank" rel="noopener">About</a> · <a href="https://bananaslides.app/contact" target="_blank" rel="noopener">Contact</a> · <a href="https://bananaslides.app/privacy" target="_blank" rel="noopener">Privacy Policy</a> · <a href="https://bananaslides.app/terms" target="_blank" rel="noopener">Terms of Service</a>',
       copyright: '© 2026 Banana Slides — Maintained by Vu Trung Anh.',
     },
   },

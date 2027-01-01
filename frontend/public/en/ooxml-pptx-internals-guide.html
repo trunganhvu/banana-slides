@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="google-adsense-account" content="ca-pub-6502646030432677" />
+  <title>Inside a PowerPoint (.pptx) File: OOXML Shapes, Slide Masters, Fonts &amp; EMU Coordinates</title>
+  <meta name="description" content="A deep engineering walkthrough of the .pptx OpenXML ZIP format: slideMasters vs slideLayouts, exact 16:9 EMU coordinate math (12,192,000 x 6,858,000), cross-platform font substitution, and a Python XML inspection script." />
+  <link rel="canonical" href="https://bananaslides.app/en/ooxml-pptx-internals-guide" />
+  <link rel="alternate" hreflang="en" href="https://bananaslides.app/en/ooxml-pptx-internals-guide" />
+  <link rel="alternate" hreflang="x-default" href="https://bananaslides.app/en/ooxml-pptx-internals-guide" />
+  <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Newsreader:opsz,wght@6..72,600;6..72,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Banana Slides" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:url" content="https://bananaslides.app/en/ooxml-pptx-internals-guide" />
+  <meta property="og:title" content="Inside a PowerPoint (.pptx) File: OOXML, Slide Masters &amp; EMU Math" />
+  <meta property="og:description" content="Understand how .pptx decks actually store widescreen geometry, inherited text styles, embedded media, and font tables across Windows, macOS, and Linux." />
+  <meta property="og:image" content="https://bananaslides.app/banner.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Inside a PowerPoint (.pptx) File: OOXML Engineering Guide" />
+  <meta name="twitter:description" content="ZIP package layout, EMU coordinate math, font substitution debugging, and Python inspection recipe for PresentationML (.pptx) files." />
+  <meta name="twitter:image" content="https://bananaslides.app/banner.png" />
+  <link rel="stylesheet" href="/editorial.css?v=20261223" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6502646030432677" crossorigin="anonymous"></script>
+  <script type="application/ld+json">
+  [
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Inside a PowerPoint (.pptx) File: OOXML Shapes, Slide Masters, Fonts & EMU Coordinates",
+      "image": "https://bananaslides.app/banner.png",
+      "description": "Engineering guide to the PresentationML (.pptx) ZIP container, EMU units, slideLayout inheritance, font substitution defects, and automated inspection scripts.",
+      "author": {
+        "@type": "Person",
+        "name": "Vu Trung Anh",
+        "url": "https://github.com/trunganhvu"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "Banana Slides",
+        "url": "https://bananaslides.app/"
+      },
+      "datePublished": "2027-01-01",
+      "dateModified": "2027-01-01",
+      "inLanguage": "en",
+      "mainEntityOfPage": "https://bananaslides.app/en/ooxml-pptx-internals-guide",
+      "speakable": {
+        "@type": "SpeakableSpecification",
+        "cssSelector": ["h1", ".tldr-box"]
+      }
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://bananaslides.app/" },
+        { "@type": "ListItem", "position": 2, "name": "Guides", "item": "https://bananaslides.app/guides" },
+        { "@type": "ListItem", "position": 3, "name": "OOXML PPTX Internals", "item": "https://bananaslides.app/en/ooxml-pptx-internals-guide" }
+      ]
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What size is a standard 16:9 PowerPoint slide in English Metric Units (EMU)?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Modern widescreen 16:9 PowerPoint decks measure 13.333 inches wide by 7.5 inches tall, which equals 12,192,000 by 6,858,000 EMU inside presentation.xml. Legacy 16:9 templates sometimes use 10 by 5.625 inches (9,144,000 by 5,143,500 EMU), which makes the same 18 pt font appear visually larger relative to the canvas."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why do PowerPoint presentations look different in LibreOffice Impress than in Microsoft PowerPoint?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Most visual drift comes from missing proprietary fonts (Calibri, Aptos, Segoe UI) triggering metric-incompatible font substitution, slight differences in line-spacing calculations inside DrawingML text bodies, and unimplemented OOXML animation or soft-edge effects in LibreOffice."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I inspect a .pptx file without installing Microsoft Office?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Every .pptx file is a standard ZIP archive containing UTF-8 XML parts and embedded binary media. You can rename a copy to .zip or read it with Python's built-in zipfile and xml.etree.ElementTree modules without installing Office or external packages."
+          }
+        }
+      ]
+    }
+  ]
+  </script>
+  <style id="geo-tldr-style">.tldr-box{margin:14px 0 22px;padding:14px 18px;border-left:4px solid #D97706;background:rgba(248, 250, 252, 0.96);border-radius:0 10px 10px 0;font-size:0.95rem;line-height:1.65;color:#1E293B;}.tldr-label{display:block;font-size:0.74rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#D97706;margin-bottom:4px;}</style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="navbar-inner">
+      <a href="/" class="brand-logo">
+        <img src="/favicon.png" alt="Banana Slides" width="28" height="28" style="border-radius:6px;" />
+        <span class="brand-name">Banana Slides</span>
+      </a>
+      <nav class="top-nav" aria-label="Main navigation">
+        <a href="/">App</a>
+        <a href="/guides">Guides</a>
+        <a href="/en/ooxml-pptx-internals-guide" class="active">PPTX Internals</a>
+        <a href="/en/data-visualization-for-slides">Data Viz</a>
+        <a href="/en/accessible-presentations-wcag-guide">Accessibility</a>
+        <a href="/guide">Tiếng Việt</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="editorial-shell">
+    <main class="editorial-main">
+      <article class="paper-card">
+        <h1>Inside a PowerPoint (.pptx) File: How OOXML Shapes, Slide Masters, Fonts &amp; EMU Coordinates Actually Work</h1>
+        <div class="lead-meta">By Vu Trung Anh &bull; Engineering Deep Dive &bull; Published: January 1, 2027 &bull; Reading time: 8 min</div>
+        <div class="tldr-box"><span class="tldr-label">Quick Summary</span>A <code>.pptx</code> presentation is a ZIP archive governed by ECMA-376 PresentationML. Understanding its three-layer inheritance chain (theme &rarr; slideMaster &rarr; slideLayout &rarr; slide), exact English Metric Unit (EMU) integers, and relationship files explains why text wraps differently across machines, why bloated media inflates file size, and how to debug generated decks with 20 lines of standard Python.</div>
+
+        <p>Anyone who automates slide generation or inherits messy corporate templates eventually hits a baffling PowerPoint failure: a deck looks balanced on Windows, overflows its text boxes on macOS, refuses to open in Keynote, or balloons to 85 MB despite holding twelve simple slides. Treating <code>.pptx</code> as an opaque binary guarantees guesswork. Once you unzip a deck and examine the XML underneath, nearly every layout glitch traces back to a handful of deterministic rules inside Office Open XML (PresentationML, ECMA-376).</p>
+
+        <h2>1. Anatomy of the PresentationML ZIP Package</h2>
+        <p>Rename any <code>deck.pptx</code> copy to <code>deck.zip</code> and extract it. Rather than storing coordinates inside a single monolithic file, PowerPoint splits content, visual themes, embedded images, and internal links into structured folders connected through relationship manifests (<code>.rels</code>). A healthy deck separates concerns cleanly so one theme swap updates every slide without rewriting slide copy.</p>
+        <div style="overflow-x: auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Package Path</th>
+                <th>Primary Responsibility</th>
+                <th>Common Engineering Failure</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>[Content_Types].xml</code></td>
+                <td>Declares MIME types for every XML part, PNG, JPEG, SVG, and font binary.</td>
+                <td>Missing content-type entry triggers PowerPoint's "unreadable content" repair dialog.</td>
+              </tr>
+              <tr>
+                <td><code>ppt/presentation.xml</code></td>
+                <td>Defines canonical slide dimensions (<code>p:sldSz</code>), ordered slide IDs, and note masters.</td>
+                <td>Mixing <code>10×5.625 in</code> legacy widescreen with <code>13.333×7.5 in</code> modern decks.</td>
+              </tr>
+              <tr>
+                <td><code>ppt/theme/theme1.xml</code></td>
+                <td>Stores the 12-slot color palette (<code>dk1</code>, <code>lt1</code>, <code>accent1..6</code>) plus major/minor font families.</td>
+                <td>Hardcoding RGB hex values on shapes breaks corporate theme switching later.</td>
+              </tr>
+              <tr>
+                <td><code>ppt/slideMasters/</code> &amp; <code>slideLayouts/</code></td>
+                <td>Holds placeholder geometry, default bullet indents, logos, and footer slots inherited by slides.</td>
+                <td>Copying slides across templates silently appends duplicate masters and unused images.</td>
+              </tr>
+              <tr>
+                <td><code>ppt/slides/slide1.xml</code></td>
+                <td>Contains shapes (<code>p:sp</code>), pictures (<code>p:pic</code>), graphic frames (tables/charts), and timings.</td>
+                <td>Orphaned <code>rId</code> references inside <code>_rels/slide1.xml.rels</code> crash viewers.</td>
+              </tr>
+              <tr>
+                <td><code>ppt/media/</code></td>
+                <td>Stores deduplicated image, audio, and video binaries referenced by slide relationship files.</td>
+                <td>Uncompressed 6000×4000 camera PNGs inflate 10-slide decks past email attachment limits.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Crucially, PowerPoint resolves cross-file links strictly by relationship ID (<code>rId3</code>) inside each part's companion <code>_rels/*.rels</code> file—never by hardcoding filenames inside <code>slide1.xml</code>. When developers copy raw XML fragments from one slide into another without rewriting <code>rId</code> tokens, the pasted picture either disappears or displays the wrong asset silently.</p>
+
+        <h2>2. Exact EMU Coordinate Math (Why Half-Pixels Don't Exist)</h2>
+        <p>HTML/CSS uses floating-point pixels, points, and percentages, which force browsers to round positions across DPI scales. OpenXML eliminates floating-point rounding drift between inches and metric centimeters by expressing every position (<code>x</code>, <code>y</code>) and dimension (<code>cx</code>, <code>cy</code>) as a signed 64-bit integer called an <strong>English Metric Unit (EMU)</strong>. The conversion factors are chosen specifically so both imperial and metric units divide cleanly into integers:</p>
+        <pre><code>1 inch       = 914,400 EMU
+1 centimeter = 360,000 EMU
+1 point (pt) =  12,700 EMU
+
+Standard 16:9 widescreen (13.333 in × 7.5 in) = 12,192,000 × 6,858,000 EMU
+Legacy   16:9 widescreen (10.000 in × 5.625 in) =  9,144,000 × 5,143,500 EMU
+Standard  4:3 deck       (10.000 in × 7.5 in) =  9,144,000 × 6,858,000 EMU</code></pre>
+        <p>Notice a subtle trap that wrecks programmatic layout templates: both <code>13.333 × 7.5 in</code> and <code>10 × 5.625 in</code> share an exact 16:9 aspect ratio, yet their physical point scales differ by a factor of <strong>1.333×</strong>. Placing an <code>18 pt</code> paragraph inside a <code>10 in</code>-wide slide consumes 33% more horizontal fraction than the exact same <code>18 pt</code> paragraph inside a <code>13.333 in</code>-wide slide. Whenever you merge decks from two teams or write an automated exporter, normalize <code>p:sldSz</code> to <code>12,192,000 × 6,858,000</code> first.</p>
+
+        <h2>3. Three-Layer Style Inheritance &amp; The "Invisible Bold" Bug</h2>
+        <p>Every text run (<code>a:r</code>) inside a slide inherits styling through a strict fallback cascade: direct run properties (<code>a:rPr</code>) override paragraph defaults (<code>a:pPr</code>), which override the shape's placeholder style in <code>slideLayout*.xml</code>, which overrides <code>slideMaster1.xml</code>, which finally consults <code>theme1.xml</code>. When a designer manually drags a placeholder slightly off-grid or clicks Clear Formatting inconsistently, invisible overrides persist in <code>slide*.xml</code>. Updating the Slide Master font later mysteriously works on eight slides and ignores two—not because PowerPoint is buggy, but because local <code>a:rPr</code> attributes always win the cascade.</p>
+        <p>Font sizes in OpenXML follow another quirk worth memorizing: they are stored in <strong>hundredths of a point</strong>. A 24-point heading serializes as <code>sz="2400"</code>, while an 11-point footnote serializes as <code>sz="1100"</code>. Similarly, angles for rotations and linear gradients are serialized in <strong>60,000ths of a degree</strong>, meaning a 90-degree rotation is written as <code>rot="5400000"</code>.</p>
+
+        <h2>4. Cross-Platform Font Substitution &amp; Diacritic Clipping</h2>
+        <p>Most cross-device layout failures stem from fonts rather than geometry. Microsoft Office decks frequently reference Windows-bundled faces such as <em>Aptos</em>, <em>Calibri</em>, or <em>Segoe UI</em>. On a Linux server running LibreOffice Impress to render PDF thumbnails—or on a macOS laptop missing those faces—the renderer swaps in a fallback font like <em>Liberation Sans</em> or <em>Carlito</em>. Even a 4% difference in average glyph advance width can push the last word of a two-line title onto a third line, colliding directly with the KPI card below it.</p>
+        <p>Multilingual decks face an extra layer of risk. Stacked diacritics in languages like Vietnamese (for example, <code>ệ</code>, <code>ổ</code>, <code>ữ</code>) extend higher above the cap height than standard ASCII letters. Fonts without properly tuned vertical ascent metrics clip acute and tilde accents when combined with aggressive line-spacing multipliers such as <code>spcPct val="90000"</code> (0.9×). Testing with metric-compatible open-source families—such as <em>Inter</em>, <em>Source Sans 3</em>, <em>Be Vietnam Pro</em>, or <em>Noto Sans</em>—keeps line breaks predictable across Windows, macOS, Linux, and browser viewers alike, while keeping at least 1.15×–1.25× line spacing protects diacritics.</p>
+
+        <h2>5. Inspect Any .pptx Deck With 25 Lines of Standard Python</h2>
+        <p>You do not need Office or heavyweight libraries to audit an incoming <code>.pptx</code> file for canvas mismatches, bloated media, or risky fonts. This zero-dependency snippet inspects dimensions, slide count, largest media binaries, and declared typefaces directly from the ZIP archive:</p>
+        <pre><code>import zipfile, xml.etree.ElementTree as ET
+
+NS = {
+    "p": "http://schemas.openxmlformats.org/presentationml/2006/main",
+    "a": "http://schemas.openxmlformats.org/drawingml/2006/main",
+}
+
+def audit_pptx(path: str) -> None:
+    with zipfile.ZipFile(path, "r") as z:
+        pres = ET.fromstring(z.read("ppt/presentation.xml"))
+        sz = pres.find("p:sldSz", NS)
+        w_in = int(sz.attrib["cx"]) / 914400
+        h_in = int(sz.attrib["cy"]) / 914400
+        slides = [n for n in z.namelist() if n.startswith("ppt/slides/slide") and n.endswith(".xml")]
+        media = sorted(
+            ((info.file_size, info.filename) for info in z.infolist() if info.filename.startswith("ppt/media/")),
+            reverse=True,
+        )
+        fonts = set()
+        for s in slides:
+            root = ET.fromstring(z.read(s))
+            for latin in root.findall(".//a:latin", NS):
+                fonts.add(latin.attrib.get("typeface", ""))
+        print(f"Canvas: {w_in:.3f} x {h_in:.3f} in | Slides: {len(slides)}")
+        print(f"Top media: {[(m[1], f'{m[0]/1024:.1f} KB') for m in media[:5]]}")
+        print(f"Fonts referenced: {sorted(fonts)}")
+
+audit_pptx("deck.pptx")</code></pre>
+        <p>Running this quick check inside a CI step or pre-meeting review immediately catches multi-megabyte uncompressed PNGs, rogue font families installed only on a single designer's laptop, and mismatched 10-inch vs. 13.333-inch canvases before anyone opens the deck on stage.</p>
+
+        <h2>Frequently Asked Questions</h2>
+        <h3>What size is a standard 16:9 PowerPoint slide in English Metric Units (EMU)?</h3>
+        <p>Modern widescreen 16:9 PowerPoint decks measure 13.333 inches wide by 7.5 inches tall, which equals 12,192,000 by 6,858,000 EMU inside presentation.xml. Legacy 16:9 templates sometimes use 10 by 5.625 inches (9,144,000 by 5,143,500 EMU), which makes the same 18 pt font appear visually larger relative to the canvas.</p>
+
+        <h3>Why do PowerPoint presentations look different in LibreOffice Impress than in Microsoft PowerPoint?</h3>
+        <p>Most visual drift comes from missing proprietary fonts (Calibri, Aptos, Segoe UI) triggering metric-incompatible font substitution, slight differences in line-spacing calculations inside DrawingML text bodies, and unimplemented OOXML animation or soft-edge effects in LibreOffice.</p>
+
+        <h3>Can I inspect a .pptx file without installing Microsoft Office?</h3>
+        <p>Yes. Every .pptx file is a standard ZIP archive containing UTF-8 XML parts and embedded binary media. You can rename a copy to .zip or read it with Python's built-in zipfile and xml.etree.ElementTree modules without installing Office or external packages.</p>
+
+        <div class="author-box">
+          <strong>About the Author:</strong> Written by <strong>Vu Trung Anh</strong>, software engineer maintaining presentation rendering and export tooling. Browse more vendor-neutral references in the <a href="/guides" style="color:var(--accent-dark);">Guides Hub</a>, or see how our <a href="/en/editable-pptx-ai-generator" style="color:var(--accent-dark);">Standard vs. Editable PPTX (Beta) pipeline</a> maps extracted text boxes back onto fixed 16:9 widescreen canvases.
+        </div>
+      </article>
+    </main>
+
+    <aside class="editorial-sidebar" aria-label="Related guides">
+      <div class="sidebar-card">
+        <h3 class="sidebar-title">Engineering &amp; Design</h3>
+        <ul class="sidebar-nav">
+          <li><a href="/guides">All Guides Hub</a></li>
+          <li><a href="/en/ooxml-pptx-internals-guide">OOXML PPTX Internals</a></li>
+          <li><a href="/en/data-visualization-for-slides">Executive Chart Selection</a></li>
+          <li><a href="/en/board-deck-financial-storytelling">12-Slide Board Deck &amp; QBR</a></li>
+          <li><a href="/en/accessible-presentations-wcag-guide">WCAG Contrast &amp; Legibility</a></li>
+        </ul>
+      </div>
+      <div class="sidebar-card">
+        <h3 class="sidebar-title">Practical Workflows</h3>
+        <ul class="sidebar-nav">
+          <li><a href="/en/editable-pptx-ai-generator">Standard vs Editable PPTX</a></li>
+          <li><a href="/en/banana-slides-vs-gamma">vs Gamma AI &amp; Canva</a></li>
+          <li><a href="/en/self-host-ai-presentation-maker">Self-Hosting Guide</a></li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-links">
+        <a href="/">App</a>
+        <a href="/guides">Guides</a>
+        <a href="/en/ooxml-pptx-internals-guide">PPTX Internals</a>
+        <a href="/en/data-visualization-for-slides">Data Viz</a>
+        <a href="/en/board-deck-financial-storytelling">Board Decks</a>
+        <a href="/en/accessible-presentations-wcag-guide">Accessibility</a>
+        <a href="/guide">Tiếng Việt</a>
+        <a href="/about">About</a>
+        <a href="/contact">Contact</a>
+        <a href="/privacy">Privacy</a>
+        <a href="/terms">Terms</a>
+      </div>
+      <div class="footer-copy">&copy; 2026–2027 Banana Slides (bananaslides.app) — Maintained by Vu Trung Anh.</div>
+    </div>
+  </footer>
+</body>
+</html>

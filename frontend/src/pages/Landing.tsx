@@ -429,15 +429,16 @@ export const Landing: React.FC = () => {
     ? [
         { label: 'Lập Dàn Ý', href: '#outline-sandbox' },
         { label: 'Cẩm nang', href: '/guide' },
-        { label: 'Pitch Deck', href: '/thiet-ke-pitch-deck-goi-von' },
+        { label: 'Luận văn', href: '/thiet-ke-slide-bao-ve-luan-van' },
+        { label: 'Dữ liệu', href: '/ke-chuyen-du-lieu-bao-cao-kinh-doanh' },
         { label: 'Tài liệu', href: 'https://docs.bananaslides.app/vi/' },
         { label: 'FAQ', href: '/faq' },
       ]
     : [
         { label: 'Outline Builder', href: '#outline-sandbox' },
+        { label: 'Guides', href: '/guides' },
         { label: 'vs Gamma', href: '/en/banana-slides-vs-gamma' },
-        { label: 'Guides', href: '/en/editable-pptx-ai-generator' },
-        { label: 'PDF to PPTX', href: '/en/pdf-to-powerpoint-ai' },
+        { label: 'PPTX Internals', href: '/en/ooxml-pptx-internals-guide' },
         { label: 'Docs', href: 'https://docs.bananaslides.app/' },
         { label: 'FAQ', href: '#faq-section' },
       ];
@@ -445,16 +446,28 @@ export const Landing: React.FC = () => {
   const guideCards = isVi
     ? [
         {
+          href: '/thiet-ke-slide-bao-ve-luan-van',
+          tag: 'Học thuật',
+          title: 'Thiết Kế Slide Bảo Vệ Khóa Luận & Luận Văn (15 Slide Chuẩn)',
+          desc: 'Phân bổ thời gian 15–20 phút, font tiếng Việt không vỡ dấu trên máy chiếu và slide dự phòng Q&A.',
+        },
+        {
+          href: '/ke-chuyen-du-lieu-bao-cao-kinh-doanh',
+          tag: 'Dữ liệu',
+          title: 'Kể Chuyện Bằng Dữ Liệu & Viết Action Title Báo Cáo',
+          desc: '8 ví dụ viết lại tiêu đề định hướng quyết định, chọn biểu đồ chuẩn và đơn vị VND/USD.',
+        },
+        {
           href: '/guide',
           tag: 'Toàn tập',
           title: 'Cẩm Nang Tạo Slide AI & Xuất PowerPoint (.pptx)',
-          desc: 'Quy trình 3 chế độ nhập liệu, 4 phong cách thiết kế và tinh chỉnh từng trang.',
+          desc: 'Quy trình 4 chế độ nhập liệu, 4 phong cách thiết kế và tinh chỉnh từng trang.',
         },
         {
-          href: '/ai-tao-slide-powerpoint',
-          tag: 'Prompt 4 yếu tố',
-          title: 'Biến Ý Tưởng & Dàn Ý Thành Slide Trong 30 Giây',
-          desc: 'Công thức prompt chuẩn xác và kỹ thuật rà soát dàn ý Outline Editor.',
+          href: '/chuyen-pdf-word-thanh-slide',
+          tag: 'Tài liệu dài',
+          title: 'Chuyển Báo Cáo PDF, Word (DOCX) & PPTX Cũ Thành Slide',
+          desc: 'Cách cô đọng báo cáo 40 trang, xử lý PDF scan so với PDF gốc và giữ nguyên số liệu.',
         },
         {
           href: '/thiet-ke-pitch-deck-goi-von',
@@ -463,25 +476,37 @@ export const Landing: React.FC = () => {
           desc: 'Checklist 10 trang kinh điển từ Problem, Solution đến TAM/SAM/SOM và Ask.',
         },
         {
-          href: '/chuyen-pdf-word-thanh-slide',
-          tag: 'Tài liệu dài',
-          title: 'Chuyển Báo Cáo PDF, Word (DOCX) & PPTX Cũ Thành Slide',
-          desc: 'Cách cô đọng báo cáo 40 trang mà vẫn giữ nguyên bảng số liệu định lượng.',
-        },
-        {
-          href: '/quy-tac-thiet-ke-slide-chuyen-nghiep',
-          tag: 'Mỹ thuật 16:9',
-          title: '7 Quy Tắc Thiết Kế Slide, Khoảng Trắng 35% & Phối Màu 60-30-10',
-          desc: 'Bảng cỡ chữ chuẩn phòng họp và cách chuyển bảng Excel dày thành thẻ KPI.',
-        },
-        {
-          href: 'https://docs.bananaslides.app/vi/',
-          tag: 'Tài liệu kỹ thuật',
-          title: 'Tự Triển Khai Docker, Cloudflare & banana-slides-cli',
-          desc: 'Tài liệu chính thức về API key, Export PPTX/Video MP4 và tự vận hành.',
+          href: '/guides',
+          tag: 'Thư viện',
+          title: 'Tất Cả 18 Cẩm Nang Thiết Kế, Kỹ Thuật OOXML & WCAG',
+          desc: 'Xem đầy đủ thư viện bài viết tiếng Việt và tiếng Anh cùng tài liệu kỹ thuật không quảng cáo.',
         },
       ]
     : [
+        {
+          href: '/en/ooxml-pptx-internals-guide',
+          tag: 'Engineering',
+          title: 'Inside a PowerPoint (.pptx) File: OOXML, Masters & EMU Math',
+          desc: 'ZIP XML parts, 12,192,000 × 6,858,000 EMU geometry, font substitution, and Python audit script.',
+        },
+        {
+          href: '/en/data-visualization-for-slides',
+          tag: 'Data Viz',
+          title: 'Choosing the Right Chart for Executive Slides',
+          desc: '7-chart decision matrix, truncated Y-axis distortion math, and Okabe-Ito colorblind-safe palettes.',
+        },
+        {
+          href: '/en/board-deck-financial-storytelling',
+          tag: 'Executive',
+          title: '12-Slide Board Deck & QBR Financial Storytelling Blueprint',
+          desc: 'Pyramid Principle framing, 8 action-title rewrites, SaaS KPI formulas, and 30-minute pacing.',
+        },
+        {
+          href: '/en/accessible-presentations-wcag-guide',
+          tag: 'Accessibility',
+          title: 'Accessible Presentations: WCAG AA Contrast & Projector Math',
+          desc: 'Computed luminance contrast ratios, reading order fixes, alt text, and safe room-distance sizing.',
+        },
         {
           href: '/en/banana-slides-vs-gamma',
           tag: 'Comparison',
@@ -489,34 +514,10 @@ export const Landing: React.FC = () => {
           desc: 'Side-by-side breakdown of fixed 16:9 slides, PPTX export modes, inpainting, and self-hosting.',
         },
         {
-          href: '/en/editable-pptx-ai-generator',
-          tag: 'PPTX Workflow',
-          title: 'AI Presentation Maker With Standard & Editable PPTX Export',
-          desc: 'Use the 4-element prompt formula, Outline Editor, and post-export PowerPoint checklist.',
-        },
-        {
-          href: '/en/pdf-to-powerpoint-ai',
-          tag: 'Document-to-Deck',
-          title: 'Convert PDF, Word (DOCX) & Markdown Reports to Slides',
-          desc: 'Distill 40-page reports and theses into balanced 16:9 slides without losing hard metrics.',
-        },
-        {
-          href: '/en/pitch-deck-template-guide',
-          tag: 'Fundraising',
-          title: '10-Slide Startup Pitch Deck Blueprint (Seed & Series A)',
-          desc: 'Investor-tested slide order, metric callouts, and Apple Liquid Glass layout examples.',
-        },
-        {
-          href: '/en/presentation-design-rules',
-          tag: 'Design Systems',
-          title: '7 Studio Slide Design Rules: 35% Whitespace & 60-30-10 Color',
-          desc: 'Typography sizing tables for 16:9 screens and how to refactor dense spreadsheets into KPI cards.',
-        },
-        {
-          href: '/en/self-host-ai-presentation-maker',
-          tag: 'Engineering',
-          title: 'Self-Host an Open-Source AI Slide Generator (Docker & Cloudflare)',
-          desc: 'Run Banana Slides privately with your own Gemini/OpenAI keys, R2 storage, and CLI workflows.',
+          href: '/guides',
+          tag: 'Resource Hub',
+          title: 'Browse All 18 Presentation Engineering & Design Guides',
+          desc: 'Full directory of vendor-neutral English and Vietnamese tutorials plus ad-free documentation.',
         },
       ];
 
@@ -1080,6 +1081,9 @@ export const Landing: React.FC = () => {
         <div className="max-w-7xl mx-auto px-4 flex flex-col items-center justify-center gap-4">
           {isVi ? (
             <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-medium text-slate-600 dark:text-slate-300">
+              <a href="/guides" className="hover:text-amber-600 dark:hover:text-amber-400 transition-colors">Thư viện Guides</a>
+              <a href="/thiet-ke-slide-bao-ve-luan-van" className="hover:text-amber-600 dark:hover:text-amber-400 transition-colors">Slide Luận văn</a>
+              <a href="/ke-chuyen-du-lieu-bao-cao-kinh-doanh" className="hover:text-amber-600 dark:hover:text-amber-400 transition-colors">Dữ liệu Kinh doanh</a>
               <a href="/guide" className="hover:text-amber-600 dark:hover:text-amber-400 transition-colors">Cẩm nang</a>
               <a href="/ai-tao-slide-powerpoint" className="hover:text-amber-600 dark:hover:text-amber-400 transition-colors">Tạo PPTX 30s</a>
               <a href="/thiet-ke-pitch-deck-goi-von" className="hover:text-amber-600 dark:hover:text-amber-400 transition-colors">Pitch Deck</a>
@@ -1094,6 +1098,11 @@ export const Landing: React.FC = () => {
             </div>
           ) : (
             <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-medium text-slate-600 dark:text-slate-300">
+              <a href="/guides" className="hover:text-amber-600 dark:hover:text-amber-400 transition-colors">All Guides</a>
+              <a href="/en/ooxml-pptx-internals-guide" className="hover:text-amber-600 dark:hover:text-amber-400 transition-colors">PPTX Internals</a>
+              <a href="/en/data-visualization-for-slides" className="hover:text-amber-600 dark:hover:text-amber-400 transition-colors">Data Viz</a>
+              <a href="/en/board-deck-financial-storytelling" className="hover:text-amber-600 dark:hover:text-amber-400 transition-colors">Board Decks</a>
+              <a href="/en/accessible-presentations-wcag-guide" className="hover:text-amber-600 dark:hover:text-amber-400 transition-colors">Accessibility</a>
               <a href="/en/banana-slides-vs-gamma" className="hover:text-amber-600 dark:hover:text-amber-400 transition-colors">vs Gamma AI</a>
               <a href="/en/editable-pptx-ai-generator" className="hover:text-amber-600 dark:hover:text-amber-400 transition-colors">Editable PPTX Guide</a>
               <a href="/en/pdf-to-powerpoint-ai" className="hover:text-amber-600 dark:hover:text-amber-400 transition-colors">PDF to PowerPoint</a>
